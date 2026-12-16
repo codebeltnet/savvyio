@@ -4,6 +4,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 For more details, please refer to `PackageReleaseNotes.txt` on a per assembly basis in the `.nuget` folder.
 
+## [6.0.1] - 2026-12-16
+
+This is a service update that focuses on package dependencies.
+
 ## [6.0.0] - 2026-11-12
 
 This is a major release that adds .NET 11 support, removes .NET 9 support, and moves configured options to the Microsoft Options pipeline. It also updates dependencies and development infrastructure and fixes NATS cancellation and documentation asset caching.
