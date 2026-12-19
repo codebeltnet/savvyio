@@ -437,6 +437,8 @@ jobs:
         uses: codebeltnet/install-dotnet@v3
 
       - name: Generate and validate DocFX run-action scripts
+        # Recovery can check out a release that predates run actions. New releases must always declare them.
+        if: ${{ github.event_name == 'push' || hashFiles('.docfx/run-actions.manifest.json', '.docfx/BuildRunActions.ps1') != '' }}
         shell: pwsh
         run: |
           & ./.docfx/BuildRunActions.ps1
@@ -453,7 +455,7 @@ jobs:
           sign-assembly: 'true'
           skip-sign-assembly: 'false'
           signing-key-path: savvyio.snk
-          verify-run-actions: 'true'
+          verify-run-actions: ${{ github.event_name == 'push' || hashFiles('.docfx/run-actions.manifest.json', '.docfx/BuildRunActions.ps1') != '' }}
 
       - name: Persist OCI image between release jobs
         uses: actions/upload-artifact@v7
