@@ -70,6 +70,8 @@ When working on Savvy I/O features:
 
 ## Build & CI
 
+- Use `snake_case` for job IDs, `UPPER_SNAKE_CASE` for environment variables and `kebab-case` for step IDs, workflow and action inputs and outputs, named arguments and environments. Distinguish commit SHAs, run IDs, artifact IDs, release IDs, OCI digests and package hashes.
+- Update declarations, references, output writes, scripts, tests and contributor instructions together. Preserve GitHub fields and published contracts. Confine legacy payload keys to the dispatch boundary and reject conflicting values.
 - Centralized package versions via `Directory.Packages.props`
 - Resolve new or updated `Directory.Packages.props` versions from NuGet.org and keep them on the latest stable listed releases
 - Centralized build configuration via `Directory.Build.props`
