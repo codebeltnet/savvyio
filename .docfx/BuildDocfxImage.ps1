@@ -11,9 +11,11 @@ $tools = $null
 Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
     $version = minver -i -t v -v w
+    & (Join-Path $PSScriptRoot 'BuildRunActions.ps1')
     # Ignored inputs are staged explicitly; Git metadata, tracked and untracked files are staged by the engine.
     $signed = Test-Path -LiteralPath savvyio.snk -PathType Leaf
-    $inputs = $signed ? @('savvyio.snk') : @()
+    $inputs = @('.docfx/run-actions')
+    if ($signed) { $inputs += 'savvyio.snk' }
 
     # Extract and run the same image ID so a floating tag refresh cannot change the builder mid-build.
     docker pull --quiet $builder
@@ -30,5 +32,6 @@ try {
 }
 finally {
     if ($tools) { Remove-Item -LiteralPath $tools -Recurse -Force -ErrorAction Ignore }
+    Remove-Item -LiteralPath (Join-Path $PSScriptRoot 'run-actions') -Recurse -Force -ErrorAction Ignore
     Pop-Location
 }

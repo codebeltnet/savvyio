@@ -222,6 +222,7 @@ ModelManifest.xml
 
 # DocFx
 /.docfx/wwwroot
+/.docfx/run-actions/
 /.docfx/api/**/*.yml
 /.docfx/**/*.manifest
 /.docfx/.vscode/docfx-assistant

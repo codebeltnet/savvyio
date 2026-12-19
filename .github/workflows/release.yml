@@ -435,6 +435,12 @@ jobs:
       - name: Install .NET
         uses: codebeltnet/install-dotnet@v3
 
+      - name: Generate DocFX run-action scripts
+        # Recovery can check out a release that predates run actions.
+        if: ${{ hashFiles('.docfx/run-actions.manifest.json') != '' }}
+        shell: pwsh
+        run: ./.docfx/BuildRunActions.ps1
+
       - name: Build and verify the multi-platform DocFX OCI artifact
         uses: codebeltnet/docfx-oci-build@v1
         with:
