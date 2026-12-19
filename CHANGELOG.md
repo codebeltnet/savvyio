@@ -4,24 +4,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 For more details, please refer to `PackageReleaseNotes.txt` on a per assembly basis in the `.nuget` folder.
 
-## [6.0.1] - 2026-12-16
+## [6.0.1] - 2026-12-19
 
-This is a patch release that updates package dependencies, splits the CI and release workflows, and moves the documentation image to the shared framework-view builder. It does not change the public API.
+This is a patch release that updates package dependencies, removes the central `System.Security.Cryptography.Pkcs` version pins and the `SQLitePCLRaw.bundle_e_sqlite3` test dependency, splits the CI and release workflows, and moves the documentation image to the shared `codebeltnet/docfx` builder. It does not change the public API.
 
 ### Added
 
 - Added GitHub Actions workflows `verify.yml`, `pr.yml`, `prerelease.yml`, `release.yml`, `deploy.yml` and `assurance.yml` for shared verification, pull requests, prereleases, releases, deployment and release assurance, with NuGet publication from `vX.Y.Z` tags through Trusted Publishing in the protected `nuget-org` environment,
 - Added `.github/scripts/resolve-docfx-completion.sh` and `.github/scripts/test-docfx-completion.sh` for resolving and testing DocFX completion,
-- Added DocFX framework-view image checks in `.docfx/TestDocfxImage.ps1`, including a browser layout test,
+- Added DocFX image checks in `.docfx/TestDocfxImage.ps1`, including a responsive layout check at 390, 768 and 1280 pixels,
 - Added a NuGet package overview to the documentation site in `.docfx/packages/index.md`, kept tracked through a `.gitignore` exception.
 
 ### Changed
 
-- Changed `.docfx/BuildDocfxImage.ps1` to build the documentation image with the shared `codebeltnet/docfx:2` builder, which renders net11.0 and net10.0 views,
+- Changed `.docfx/BuildDocfxImage.ps1` to build the documentation image with the shared `codebeltnet/docfx:2` builder instead of the local Dockerfile and NGINX configuration,
 - Changed `.docfx/docfx.json` to drop the hard-coded `TargetFramework` property from the API metadata builds, to include the package overview pages in the site content, to combine the namespace and type overwrite globs into one entry, and to load the Context7 widget from the site footer, which previously came from the removed layout template,
 - Changed `Directory.Packages.props` to upgrade AWSSDK.SQS and AWSSDK.SimpleNotificationService from 4.1.0 to 4.1.100.1, Azure.Storage.Queues from 12.28.1 to 12.28.2, Dapper.StrongName from 2.1.89 to 2.1.100, the three NATS.Client packages from 3.3.2 to 3.4.1 and RabbitMQ.Client from 7.2.2 to 7.3.1,
 - Changed `Directory.Packages.props` to upgrade the seven Cuemon packages, Codebelt.Extensions.Newtonsoft.Json and Codebelt.Extensions.YamlDotNet from 11.0.0 to 11.0.1,
-- Changed `Directory.Packages.props` to upgrade Microsoft.Extensions.Logging.Abstractions from 11.0.0 to 11.0.1, Microsoft.Data.Sqlite and System.Security.Cryptography.Pkcs from 11.0.0 to 11.0.1 for net11.0 and to 10.0.16 for net10.0, and the three Microsoft.EntityFrameworkCore packages from 11.0.0 to 11.0.1 for net11.0 and from 10.0.15 to 10.0.16 for net10.0,
+- Changed `Directory.Packages.props` to upgrade Microsoft.Extensions.Logging.Abstractions from 11.0.0 to 11.0.1, Microsoft.Data.Sqlite from 11.0.0 to 11.0.1 for net11.0 and to 10.0.16 for net10.0, and the three Microsoft.EntityFrameworkCore packages from 11.0.0 to 11.0.1 for net11.0 and from 10.0.15 to 10.0.16 for net10.0,
 - Changed `Directory.Packages.props` to upgrade Codebelt.Coverlet.MTP from 11.0.0 to 11.1.0, Codebelt.Extensions.Xunit.App from 13.0.0 to 13.0.1, Microsoft.NET.Test.Sdk from 18.12.0 to 18.13.0, SonarAnalyzer.CSharp from 10.36.0.15337 to 10.38.0.16364, xunit.runner.visualstudio from 4.0.1 to 4.0.2, and xunit.v3 and xunit.v3.runner.console from 4.0.3 to 4.0.4,
 - Changed the `service-update.yml` workflow to use kebab-case inputs `source-repo`, `source-version` and `dry-run`, to run only on `main`, and to reject conflicting legacy payload keys,
 - Changed the `trigger-downstream.yml` workflow to send the legacy `source_repo` and `source_version` keys beside `source-repo` and `source-version` during migration, to validate `dispatch-targets.json`, and to dispatch only after the assurance workflow succeeds,
@@ -32,9 +32,11 @@ This is a patch release that updates package dependencies, splits the CI and rel
 
 ### Removed
 
-- Removed `.github/workflows/ci-pipeline.yml`, replaced by the split verification and release workflows,
-- Removed `.docfx/Dockerfile.docfx`, `.docfx/nginx.conf` and `.docfx/.dockerignore`, replaced by the shared DocFX builder image,
-- Removed `.docfx/templates/savvyio/layout/_master.tmpl`, which the shared `ms-style` layout already overrode,
+- Removed `.github/workflows/ci-pipeline.yml`, which the split verification and release workflows replace,
+- Removed `.docfx/Dockerfile.docfx`, `.docfx/nginx.conf` and `.docfx/.dockerignore`, which the shared DocFX builder image replaces,
+- Removed `.docfx/templates/savvyio/layout/_master.tmpl`, whose layout loaded the Context7 widget,
+- Removed the central `System.Security.Cryptography.Pkcs` version pins for net11.0 and net10.0 from `Directory.Packages.props`, including the comment that described them as a vulnerability pin,
+- Removed the direct `SQLitePCLRaw.bundle_e_sqlite3` test dependency from `test/Savvyio.Assets.Dapper.Tests` and its central version in `Directory.Packages.props`,
 - Removed the documentation pages for `Savvyio.Reflection` and `Savvyio.Reflection.AssemblyContext`, which the library source does not declare.
 
 ### Fixed
