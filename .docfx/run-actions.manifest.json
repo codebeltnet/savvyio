@@ -2,6 +2,29 @@
   "schemaVersion": 1,
   "examples": [
     {
+      "id": "014852551e811ecd4ccbb269",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.NATS.EventDriven.NatsEventBus`1#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.NATS.EventDriven.NatsEventBus`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.NATS@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio.Extensions.DependencyInjection;\nusing Savvyio.Extensions.DependencyInjection.NATS;\nusing Savvyio.Extensions.DependencyInjection.NATS.EventDriven;\nusing Savvyio.Extensions.Text.Json;\n\nvar services = new ServiceCollection();\nservices.AddMarshaller<JsonMarshaller>();\nservices.AddNatsEventBus<AccountMarker>(options =>\n{\n    options.NatsUrl = new Uri(\"nats://localhost:4222\");\n    options.Subject = \"account-events\";\n});\n\nawait using var provider = services.BuildServiceProvider();\nvar bus = provider.GetRequiredService<NatsEventBus<AccountMarker>>();\nvar configure = provider.GetRequiredService<Action<NatsEventBusOptions<AccountMarker>>>();\nvar options = new NatsEventBusOptions<AccountMarker>();\nconfigure(options);\n\nConsole.WriteLine($\"BusResolved={bus is not null}\");\nConsole.WriteLine($\"Subject={options.Subject}\");\nConsole.WriteLine($\"NatsUrl={options.NatsUrl}\");\n\npublic sealed class AccountMarker { }"
+      }
+    },
+    {
       "id": "04516f8cc0b015501d0f6465",
       "exampleId": "Savvyio.Extensions.EFCore.EfCoreDataSource#1",
       "uid": "Savvyio.Extensions.EFCore.EfCoreDataSource",
@@ -90,6 +113,30 @@
       }
     },
     {
+      "id": "09189a0edc78abf1fa9b0024",
+      "exampleId": "Savvyio.Extensions.DapperExtensions.DapperExtensionsDataStore`1#1",
+      "uid": "Savvyio.Extensions.DapperExtensions.DapperExtensionsDataStore`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.Dapper@6.0.0",
+          "Savvyio.Extensions.DapperExtensions@6.0.0",
+          "DapperExtensions.StrongNameReference@1.12.0",
+          "Microsoft.Data.Sqlite@11.0.1"
+        ],
+        "source": "// Program.cs\nusing System;\nusing System.Linq;\nusing DapperExtensions;\nusing DapperExtensions.Sql;\nusing Microsoft.Data.Sqlite;\nusing Savvyio.Extensions.Dapper;\nusing Savvyio.Extensions.DapperExtensions;\n\nDapperAsyncExtensions.SqlDialect = new SqliteDialect();\n\nvar options = new DapperDataSourceOptions\n{\n    ConnectionFactory = () =>\n    {\n        var connection = new SqliteConnection(\"Data Source=:memory:\");\n        connection.Open();\n        using var command = connection.CreateCommand();\n        command.CommandText = \"CREATE TABLE OrderProjection (Id INTEGER PRIMARY KEY, Status VARCHAR(64))\";\n        command.ExecuteNonQuery();\n        return connection;\n    }\n};\n\nusing var source = new DapperDataSource(options);\nusing var store = new DapperExtensionsDataStore<OrderProjection>(source);\n\nawait store.CreateAsync(new OrderProjection { Status = \"Pending\" });\nawait store.CreateAsync(new OrderProjection { Status = \"Shipped\" });\n\nvar pending = await store.FindAllAsync(o =>\n{\n    o.Predicate = order => order.Status;\n    o.Value = \"Pending\";\n});\n\nvar first = pending.First();\nfirst.Status = \"Shipped\";\nawait store.UpdateAsync(first);\n\nvar shipped = await store.FindAllAsync(o =>\n{\n    o.Predicate = order => order.Status;\n    o.Value = \"Shipped\";\n});\n\nConsole.WriteLine($\"PendingRows={pending.Count()}\");\nConsole.WriteLine($\"ShippedRows={shipped.Count()}\");\n\npublic sealed class OrderProjection\n{\n    public long Id { get; set; }\n\n    public string Status { get; set; } = string.Empty;\n}"
+      }
+    },
+    {
       "id": "0bec15e442786f6c5173121e",
       "exampleId": "Savvyio.Extensions.QueueStorage.EventDriven.AzureEventBus#1",
       "uid": "Savvyio.Extensions.QueueStorage.EventDriven.AzureEventBus",
@@ -135,6 +182,119 @@
       }
     },
     {
+      "id": "113e05468f16580fca66e044",
+      "exampleId": "Savvyio.Extensions.Text.Json.Converters.MessageConverter#1",
+      "uid": "Savvyio.Extensions.Text.Json.Converters.MessageConverter",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "test",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0",
+          "Savvyio.Messaging@6.0.0",
+          "xunit.v3@4.0.3"
+        ],
+        "frameworkReferences": [
+          "Microsoft.NETCore.App"
+        ],
+        "source": "using System;\nusing System.Text.Json;\nusing Savvyio;\nusing Savvyio.Extensions.Text.Json.Converters;\nusing Savvyio.Messaging;\nusing Xunit;\n\nnamespace Savvyio.Extensions.Text.Json.Converters;\n\npublic class MessageConverterTest\n{\n    [Fact]\n    public void MessageConverter_ShouldRoundTripMessageEnvelope()\n    {\n        var options = new JsonSerializerOptions\n        {\n            PropertyNamingPolicy = JsonNamingPolicy.CamelCase\n        };\n        options.Converters.Add(new MessageConverter());\n        var message = new Message<ShipOrderCommand>(\n            \"msg-001\",\n            new Uri(\"urn:orders\"),\n            nameof(ShipOrderCommand),\n            new ShipOrderCommand(\"SO-42\"),\n            new DateTime(2026, 3, 15, 9, 30, 0, DateTimeKind.Utc));\n\n        var json = JsonSerializer.Serialize(message, options);\n        var restored = JsonSerializer.Deserialize<Message<ShipOrderCommand>>(json, options);\n\n        Assert.Contains(\"\\\"msg-001\\\"\", json);\n        Assert.Contains(\"SO-42\", json);\n        Assert.NotNull(restored);\n        Assert.Equal(\"msg-001\", restored!.Id);\n        Assert.Equal(\"SO-42\", restored.Data.OrderId);\n    }\n\n    public sealed record ShipOrderCommand(string OrderId) : IRequest;\n}"
+      }
+    },
+    {
+      "id": "1288917e9ed2a8e7c1725787",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.NATS.EventDriven.NatsEventBusOptions`1#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.NATS.EventDriven.NatsEventBusOptions`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection.NATS@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Savvyio.Extensions.DependencyInjection.NATS.EventDriven;\n\nvar options = new NatsEventBusOptions<AccountMarker>\n{\n    NatsUrl = new Uri(\"nats://localhost:4222\"),\n    Subject = \"account-events\"\n};\noptions.ValidateOptions();\n\nConsole.WriteLine($\"Subject={options.Subject}\");\nConsole.WriteLine($\"NatsUrl={options.NatsUrl}\");\n\npublic sealed class AccountMarker { }"
+      }
+    },
+    {
+      "id": "1346c5f6c5fb962286b373a9",
+      "exampleId": "Savvyio.Messaging.Cryptography.SignedMessageOptions#1",
+      "uid": "Savvyio.Messaging.Cryptography.SignedMessageOptions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Messaging@6.0.0",
+          "Cuemon.Security.Cryptography@11.0.1"
+        ],
+        "source": "using System;\nusing Cuemon.Security.Cryptography;\nusing Savvyio.Messaging.Cryptography;\n\nvar options = new SignedMessageOptions\n{\n    SignatureAlgorithm = KeyedCryptoAlgorithm.HmacSha256,\n    SignatureSecret = new byte[] { 1, 2, 3 }\n};\noptions.ValidateOptions();\n\nConsole.WriteLine($\"Algorithm={options.SignatureAlgorithm}\");\nConsole.WriteLine($\"SecretLength={options.SignatureSecret.Length}\");"
+      }
+    },
+    {
+      "id": "1436b0d7ed9ded3fa332c1db",
+      "exampleId": "Savvyio.MetadataDictionary#1",
+      "uid": "Savvyio.MetadataDictionary",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ],
+        "source": "using System;\nusing Savvyio;\n\nvar metadata = new MetadataDictionary\n{\n    [\"correlationid\"] = \"corr-42\",\n    [\"tenant\"] = \"north-europe\"\n};\nvar hasCorrelationId = metadata.ContainsKey(MetadataDictionary.CorrelationId);\n\nConsole.WriteLine($\"HasCorrelationId={hasCorrelationId}\");\nConsole.WriteLine($\"CorrelationId={metadata[MetadataDictionary.CorrelationId]}\");\nConsole.WriteLine($\"Tenant={metadata[\"tenant\"]}\");"
+      }
+    },
+    {
+      "id": "14ac54b18d1e47440aee86e4",
+      "exampleId": "Savvyio.Messaging.MessageAsyncEnumerable`1#1",
+      "uid": "Savvyio.Messaging.MessageAsyncEnumerable`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ],
+        "source": "using System;\nusing System.Linq;\nusing System.Threading.Tasks;\nusing Savvyio;\nusing Savvyio.Messaging;\n\nvar acknowledged = 0;\nvar messages = new[]\n{\n    new Message<CreateOrderCommand>(\n        \"msg-42\",\n        new Uri(\"urn:orders\"),\n        \"orders.created\",\n        new CreateOrderCommand(\"ORD-42\"),\n        new DateTime(2026, 3, 15, 9, 30, 0, DateTimeKind.Utc))\n};\nvar stream = new MessageAsyncEnumerable<CreateOrderCommand>(messages, options =>\n{\n    options.MessageCallback = async message =>\n    {\n        message.Properties[\"tenant\"] = \"eu-west\";\n        await message.AcknowledgeAsync();\n    };\n    options.AcknowledgedPropertiesCallback = properties =>\n    {\n        acknowledged = properties.Count();\n        return Task.CompletedTask;\n    };\n});\nvar count = 0;\nawait foreach (var message in stream)\n{\n    count++;\n    Console.WriteLine($\"Received={message.Data.OrderId}\");\n}\nConsole.WriteLine($\"Messages={count}\");\nConsole.WriteLine($\"Acknowledged={acknowledged}\");\n\npublic sealed record CreateOrderCommand(string OrderId) : Request;"
+      }
+    },
+    {
       "id": "15662f5c501794e8815fb922",
       "exampleId": "Savvyio.Extensions.DependencyInjection.SimpleQueueService.ServiceCollectionExtensions#1",
       "uid": "Savvyio.Extensions.DependencyInjection.SimpleQueueService.ServiceCollectionExtensions",
@@ -156,6 +316,31 @@
           "Savvyio.Extensions.SimpleQueueService@6.0.0"
         ],
         "source": "using System;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio.Extensions.DependencyInjection;\nusing Savvyio.Extensions.DependencyInjection.SimpleQueueService;\nusing Savvyio.Extensions.DependencyInjection.Text.Json;\nusing Savvyio.Extensions.SimpleQueueService.Commands;\nusing Savvyio.Extensions.SimpleQueueService.EventDriven;\n\nvar services = new ServiceCollection();\nservices.AddSavvyIO();\nservices.AddJsonMarshaller();\nservices.AddAmazonCommandQueue(options =>\n{\n    options.Credentials = new Amazon.Runtime.AnonymousAWSCredentials();\n    options.Endpoint = Amazon.RegionEndpoint.EUWest1;\n    options.SourceQueue = new Uri(\"https://sqs.eu-west-1.amazonaws.com/123456789012/account-commands\");\n});\nservices.AddAmazonEventBus(options =>\n{\n    options.Credentials = new Amazon.Runtime.AnonymousAWSCredentials();\n    options.Endpoint = Amazon.RegionEndpoint.EUWest1;\n    options.SourceQueue = new Uri(\"https://sqs.eu-west-1.amazonaws.com/123456789012/account-events\");\n});\nusing var provider = services.BuildServiceProvider();\nvar queue = provider.GetRequiredService<AmazonCommandQueue>();\nvar bus = provider.GetRequiredService<AmazonEventBus>();\n\nConsole.WriteLine($\"CommandQueue={queue.Options.SourceQueue}\");\nConsole.WriteLine($\"EventQueue={bus.Options.SourceQueue}\");"
+      }
+    },
+    {
+      "id": "165596a65650ec4f100c197d",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.QueueStorage.ServiceCollectionExtensions#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.QueueStorage.ServiceCollectionExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Commands@6.0.0",
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.QueueStorage@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio.Commands;\nusing Savvyio.EventDriven;\nusing Savvyio.Extensions.DependencyInjection;\nusing Savvyio.Extensions.DependencyInjection.QueueStorage;\nusing Savvyio.Extensions.Text.Json;\nusing Savvyio.Messaging;\n\nvar services = new ServiceCollection();\nservices.AddMarshaller<JsonMarshaller>();\nservices.AddAzureCommandQueue(options =>\n{\n    options.ConnectionString = \"UseDevelopmentStorage=true\";\n    options.QueueName = \"account-commands\";\n});\nservices.AddAzureEventBus(\n    azureQueueSetup: options =>\n    {\n        options.ConnectionString = \"UseDevelopmentStorage=true\";\n        options.QueueName = \"account-events\";\n    },\n    azureEventBusSetup: options =>\n    {\n        options.TopicEndpoint = new Uri(\"https://account.westeurope-1.eventgrid.azure.net/api/events\");\n    });\n\nawait using var provider = services.BuildServiceProvider();\nvar commandChannel = provider.GetRequiredService<IPointToPointChannel<ICommand>>();\nvar eventChannel = provider.GetRequiredService<IPublishSubscribeChannel<IIntegrationEvent>>();\n\nConsole.WriteLine($\"CommandChannel={commandChannel is not null}\");\nConsole.WriteLine($\"EventChannel={eventChannel is not null}\");"
       }
     },
     {
@@ -220,9 +405,9 @@
       }
     },
     {
-      "id": "1b0c9110ea4880d3577d5eda",
-      "exampleId": "Savvyio.Extensions.QueueStorage.AzureQueueSendOptions#1",
-      "uid": "Savvyio.Extensions.QueueStorage.AzureQueueSendOptions",
+      "id": "1c8ef6311701523d0088e79e",
+      "exampleId": "Savvyio.Handlers.FireForgetRegistryExtensions#1",
+      "uid": "Savvyio.Handlers.FireForgetRegistryExtensions",
       "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
@@ -235,9 +420,9 @@
         "mode": "console",
         "framework": "net10.0",
         "dependsOn": [
-          "Savvyio.Extensions.QueueStorage@6.0.0"
+          "Savvyio.Core@6.0.0"
         ],
-        "source": "using System;\nusing Savvyio.Extensions.QueueStorage;\n\nvar options = new AzureQueueOptions\n{\n    ConnectionString = \"UseDevelopmentStorage=true\",\n    QueueName = \"account-commands\"\n};\noptions.SendContext.TimeToLive = TimeSpan.FromDays(3);\noptions.SendContext.VisibilityTimeout = TimeSpan.FromSeconds(90);\noptions.ValidateOptions();\n\nConsole.WriteLine($\"TimeToLive={options.SendContext.TimeToLive}\");\nConsole.WriteLine($\"VisibilityTimeout={options.SendContext.VisibilityTimeout}\");"
+        "source": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\nusing System.Threading;\nusing System.Threading.Tasks;\nusing Savvyio;\nusing Savvyio.Handlers;\n\nvar registry = new RecordingRegistry();\nvar handled = new List<string>();\nregistry.RegisterAsync<CreateOrderCommand>(command =>\n{\n    handled.Add(command.OrderId);\n    return Task.CompletedTask;\n});\nawait registry.InvokeAsync(new CreateOrderCommand(\"ORD-42\"));\n\nConsole.WriteLine($\"Handled={handled.Single()}\");\n\npublic sealed record CreateOrderCommand(string OrderId) : Request;\n\npublic sealed class RecordingRegistry : IFireForgetRegistry<IRequest>\n{\n    private Func<CreateOrderCommand, CancellationToken, Task> _handler;\n\n    public void Register<T>(Action<T> handler) where T : class, IRequest\n    {\n    }\n\n    public void RegisterAsync<T>(Func<T, CancellationToken, Task> handler) where T : class, IRequest\n    {\n        if (typeof(T) == typeof(CreateOrderCommand))\n        {\n            _handler = (Func<CreateOrderCommand, CancellationToken, Task>)(object)handler;\n        }\n    }\n\n    public Task InvokeAsync(CreateOrderCommand command)\n    {\n        return _handler?.Invoke(command, CancellationToken.None) ?? Task.CompletedTask;\n    }\n}"
       }
     },
     {
@@ -260,6 +445,28 @@
           "Dapper.StrongName@2.1.100"
         ],
         "source": "// Program.cs\nusing System;\nusing System.Data;\nusing Dapper;\nusing Savvyio.Extensions.Dapper;\n\nvar options = new DapperQueryOptions\n{\n    CommandText = \"SELECT * FROM Orders WHERE Status = @Status\",\n    Parameters = new { Status = \"Pending\" },\n    CommandTimeout = TimeSpan.FromSeconds(15),\n    CommandType = CommandType.Text\n};\n\nCommandDefinition command = options;\nConsole.WriteLine($\"CommandText={command.CommandText}\");\nConsole.WriteLine($\"CommandTimeout={command.CommandTimeout}\");\nConsole.WriteLine($\"CommandType={command.CommandType}\");"
+      }
+    },
+    {
+      "id": "1e411b80b961b38812a31143",
+      "exampleId": "Savvyio.Extensions.Text.Json.JsonMarshaller#1",
+      "uid": "Savvyio.Extensions.Text.Json.JsonMarshaller",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System.Globalization;\nusing System.IO;\nusing System.Linq;\nusing System.Text.Json;\nusing System.Text;\nusing System.Threading.Tasks;\nusing System;\nusing Savvyio.Extensions.Text.Json;\nusing Savvyio;\n\nvar marshaller = JsonMarshaller.Create(options =>\n{\n    options.Settings.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;\n    options.Settings.WriteIndented = true;\n});\nusing var stream = marshaller.Serialize(new ShipOrderCommand(\"SO-42\"));\nusing var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: false, bufferSize: 1024, leaveOpen: true);\nvar json = await reader.ReadToEndAsync();\nstream.Position = 0;\n\nvar restored = marshaller.Deserialize<ShipOrderCommand>(stream);\n\nConsole.WriteLine(json);\nConsole.WriteLine(json);\nConsole.WriteLine(Convert.ToString(restored.OrderId, CultureInfo.InvariantCulture));\n\npublic sealed record ShipOrderCommand(string OrderId) : IRequest;"
       }
     },
     {
@@ -291,6 +498,58 @@
       }
     },
     {
+      "id": "1f4506c945189d91863fb6bd",
+      "exampleId": "Savvyio.Extensions.Text.Json.Converters.SingleValueObjectConverter#1",
+      "uid": "Savvyio.Extensions.Text.Json.Converters.SingleValueObjectConverter",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "test",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Domain@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0",
+          "xunit.v3@4.0.3"
+        ],
+        "frameworkReferences": [
+          "Microsoft.NETCore.App"
+        ],
+        "source": "using System.Text.Json;\nusing Savvyio.Domain;\nusing Savvyio.Extensions.Text.Json.Converters;\nusing Xunit;\n\nnamespace Savvyio.Extensions.Text.Json.Converters;\n\npublic class SingleValueObjectConverterTest\n{\n    [Fact]\n    public void SingleValueObjectConverter_ShouldSerializeUnderlyingValue()\n    {\n        var options = new JsonSerializerOptions\n        {\n            PropertyNamingPolicy = JsonNamingPolicy.CamelCase\n        };\n        options.Converters.Add(new SingleValueObjectConverter());\n        var orderNumber = new OrderNumber(\"SO-42\");\n\n        var json = JsonSerializer.Serialize(orderNumber, options);\n        var restored = JsonSerializer.Deserialize<OrderNumber>(json, options);\n\n        Assert.Equal(\"\\\"SO-42\\\"\", json);\n        Assert.NotNull(restored);\n        Assert.Equal(\"SO-42\", restored!.Value);\n    }\n\n    public sealed record OrderNumber : SingleValueObject<string>\n    {\n        public OrderNumber(string value) : base(value)\n        {\n        }\n    }\n}"
+      }
+    },
+    {
+      "id": "2145e0d349e269442b14c219",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.RabbitMQ.ServiceCollectionExtensions#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.RabbitMQ.ServiceCollectionExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Commands@6.0.0",
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.RabbitMQ@6.0.0",
+          "Savvyio.Extensions.RabbitMQ@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio.Commands;\nusing Savvyio.EventDriven;\nusing Savvyio.Extensions.DependencyInjection;\nusing Savvyio.Extensions.DependencyInjection.RabbitMQ;\nusing Savvyio.Extensions.RabbitMQ.Commands;\nusing Savvyio.Extensions.RabbitMQ.EventDriven;\nusing Savvyio.Extensions.Text.Json;\nusing Savvyio.Messaging;\n\nvar services = new ServiceCollection();\nservices.AddMarshaller<JsonMarshaller>();\nservices.AddRabbitMqCommandQueue(options =>\n{\n    options.AmqpUrl = new Uri(\"amqp://guest:guest@localhost:5672\");\n    options.QueueName = \"account-commands\";\n    options.Durable = true;\n});\nservices.AddRabbitMqEventBus(options =>\n{\n    options.AmqpUrl = new Uri(\"amqp://guest:guest@localhost:5672\");\n    options.ExchangeName = \"account-events\";\n});\n\nawait using var provider = services.BuildServiceProvider();\nvar commandChannel = provider.GetRequiredService<IPointToPointChannel<ICommand>>();\nvar eventChannel = provider.GetRequiredService<IPublishSubscribeChannel<IIntegrationEvent>>();\nvar configureCommand = provider.GetRequiredService<Action<RabbitMqCommandQueueOptions>>();\nvar commandOptions = new RabbitMqCommandQueueOptions();\nconfigureCommand(commandOptions);\nvar configureEvent = provider.GetRequiredService<Action<RabbitMqEventBusOptions>>();\nvar eventOptions = new RabbitMqEventBusOptions();\nconfigureEvent(eventOptions);\n\nConsole.WriteLine($\"CommandChannel={commandChannel is not null}\");\nConsole.WriteLine($\"EventChannel={eventChannel is not null}\");\nConsole.WriteLine($\"QueueName={commandOptions.QueueName}\");\nConsole.WriteLine($\"ExchangeName={eventOptions.ExchangeName}\");"
+      }
+    },
+    {
       "id": "22d8da7801ad9f98b65856dc",
       "exampleId": "Savvyio.Domain.EventSourcing.TracedDomainEventExtensions#1",
       "uid": "Savvyio.Domain.EventSourcing.TracedDomainEventExtensions",
@@ -310,6 +569,28 @@
           "Savvyio.Domain.EventSourcing@6.0.0"
         ],
         "source": "// Program.cs\nusing System;\nusing Savvyio.Domain.EventSourcing;\n\nvar e = new AccountStateCapturedEvent(\"ACC-42\")\n    .SetAggregateVersion(7);\ne.Metadata[Savvyio.MetadataDictionary.MemberType] = typeof(AccountStateCapturedEvent).FullName;\n\nConsole.WriteLine($\"Version={e.GetAggregateVersion<AccountStateCapturedEvent>()}\");\nConsole.WriteLine($\"MemberType={e.GetMemberType<AccountStateCapturedEvent>()}\");\n\npublic sealed record AccountStateCapturedEvent(string AccountId) : Savvyio.Request, ITracedDomainEvent;"
+      }
+    },
+    {
+      "id": "24c55c82f6d00faca3fc0407",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.SavvyioDependencyInjectionOptions#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.SavvyioDependencyInjectionOptions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing System.Linq;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio;\nusing Savvyio.Extensions.DependencyInjection;\n\nvar options = new SavvyioDependencyInjectionOptions();\noptions.AddAssemblyRangeToScan(typeof(SavvyioOptions).Assembly);\noptions.EnableDispatcherDiscovery();\noptions.EnableHandlerDiscovery();\noptions.EnableHandlerServicesDescriptor();\noptions.ServiceLocatorLifetime = ServiceLifetime.Singleton;\noptions.HandlerServicesLifetime = ServiceLifetime.Scoped;\noptions.DispatcherServicesLifetime = ServiceLifetime.Singleton;\n\nConsole.WriteLine($\"AssembliesToScan={options.AssembliesToScan.Count()}\");\nConsole.WriteLine($\"AllowDispatcherDiscovery={options.AllowDispatcherDiscovery}\");\nConsole.WriteLine($\"AllowHandlerDiscovery={options.AllowHandlerDiscovery}\");\nConsole.WriteLine($\"IncludeHandlerServicesDescriptor={options.IncludeHandlerServicesDescriptor}\");\nConsole.WriteLine($\"ServiceLocatorLifetime={options.ServiceLocatorLifetime}\");\nConsole.WriteLine($\"HandlerServicesLifetime={options.HandlerServicesLifetime}\");\nConsole.WriteLine($\"DispatcherServicesLifetime={options.DispatcherServicesLifetime}\");"
       }
     },
     {
@@ -333,6 +614,28 @@
           "Savvyio.Messaging@6.0.0"
         ],
         "source": "// Program.cs\nusing System;\nusing System.IO;\nusing System.Text;\nusing Savvyio;\nusing Savvyio.EventDriven;\nusing Savvyio.EventDriven.Messaging.CloudEvents;\nusing Savvyio.EventDriven.Messaging.CloudEvents.Cryptography;\nusing Savvyio.Messaging;\nusing Savvyio.Messaging.Cryptography;\n\nvar message = new Message<MemberCreatedEvent>(\n    \"msg-42\",\n    new Uri(\"https://api.example.com/members\"),\n    \"members.created\",\n    new MemberCreatedEvent(\"MEM-42\"),\n    new DateTime(2026, 7, 1, 0, 0, 0, DateTimeKind.Utc));\nvar marshaller = new DemoMarshaller();\nvar signed = message.ToCloudEvent().SignCloudEvent(marshaller, options => options.SignatureSecret = new byte[] { 1, 2, 3 });\nsigned.CheckCloudEventSignature(marshaller, options => options.SignatureSecret = new byte[] { 1, 2, 3 });\n\nConsole.WriteLine($\"SignatureLength={signed.Signature.Length}\");\nConsole.WriteLine($\"SignatureValid=True\");\n\npublic sealed class DemoMarshaller : IMarshaller\n{\n    public Stream Serialize<TValue>(TValue value) => new MemoryStream(Encoding.UTF8.GetBytes(value?.ToString() ?? string.Empty));\n    public Stream Serialize(object value, Type inputType) => Serialize(value?.ToString() ?? string.Empty);\n    public TValue Deserialize<TValue>(Stream data) => throw new NotSupportedException();\n    public object Deserialize(Stream data, Type returnType) => throw new NotSupportedException();\n}\n\npublic sealed record MemberCreatedEvent(string MemberId) : Request, IIntegrationEvent;"
+      }
+    },
+    {
+      "id": "275bdda95bb540d01ec128a2",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.Dapper.DapperDataSourceOptions`1#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.Dapper.DapperDataSourceOptions`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection.Dapper@6.0.0",
+          "Microsoft.Data.Sqlite@11.0.1"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Microsoft.Data.Sqlite;\nusing Savvyio.Extensions.DependencyInjection.Dapper;\n\nvar options = new DapperDataSourceOptions<OrdersMarker>\n{\n    ConnectionFactory = () => new SqliteConnection(\"Data Source=:memory:\")\n};\noptions.ValidateOptions();\n\nusing var connection = options.ConnectionFactory();\nconnection.Open();\nConsole.WriteLine($\"State={connection.State}\");\nConsole.WriteLine($\"Timeout={connection.ConnectionTimeout}\");\n\npublic sealed class OrdersMarker { }"
       }
     },
     {
@@ -486,6 +789,51 @@
       }
     },
     {
+      "id": "2fa32c0fb5a88181cd992840",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.NATS.ServiceCollectionExtensions#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.NATS.ServiceCollectionExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.NATS@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio.Extensions.DependencyInjection;\nusing Savvyio.Extensions.DependencyInjection.NATS;\nusing Savvyio.Extensions.Text.Json;\n\nvar services = new ServiceCollection();\nservices.AddMarshaller<JsonMarshaller>();\nservices.AddNatsCommandQueue(options =>\n{\n    options.NatsUrl = new Uri(\"nats://localhost:4222\");\n    options.Subject = \"account-commands\";\n    options.StreamName = \"savvyio-commands\";\n    options.ConsumerName = \"account-consumer\";\n});\nservices.AddNatsEventBus(options =>\n{\n    options.NatsUrl = new Uri(\"nats://localhost:4222\");\n    options.Subject = \"account-events\";\n});\n\nawait using var provider = services.BuildServiceProvider();\nvar commandChannel = provider.GetRequiredService<Savvyio.Messaging.IPointToPointChannel<Savvyio.Commands.ICommand>>();\nvar eventChannel = provider.GetRequiredService<Savvyio.Messaging.IPublishSubscribeChannel<Savvyio.EventDriven.IIntegrationEvent>>();\nvar configureCommand = provider.GetRequiredService<Action<Savvyio.Extensions.NATS.Commands.NatsCommandQueueOptions>>();\nvar commandOptions = new Savvyio.Extensions.NATS.Commands.NatsCommandQueueOptions();\nconfigureCommand(commandOptions);\nvar configureEvent = provider.GetRequiredService<Action<Savvyio.Extensions.NATS.EventDriven.NatsEventBusOptions>>();\nvar eventOptions = new Savvyio.Extensions.NATS.EventDriven.NatsEventBusOptions();\nconfigureEvent(eventOptions);\n\nConsole.WriteLine($\"CommandChannel={commandChannel is not null}\");\nConsole.WriteLine($\"EventChannel={eventChannel is not null}\");\nConsole.WriteLine($\"CommandSubject={commandOptions.Subject}\");\nConsole.WriteLine($\"EventSubject={eventOptions.Subject}\");"
+      }
+    },
+    {
+      "id": "2fa6f5ea1f3c20bfeb12b521",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.Newtonsoft.Json.ServiceCollectionExtensions#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.Newtonsoft.Json.ServiceCollectionExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.Newtonsoft.Json@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing System.IO;\nusing Microsoft.Extensions.DependencyInjection;\nusing Newtonsoft.Json;\nusing Savvyio;\nusing Savvyio.Extensions.DependencyInjection.Newtonsoft.Json;\n\nvar services = new ServiceCollection();\nservices.AddNewtonsoftJsonMarshaller(options =>\n{\n    options.Settings.Formatting = Formatting.Indented;\n    options.Settings.NullValueHandling = NullValueHandling.Ignore;\n});\n\nusing var provider = services.BuildServiceProvider();\nvar marshaller = provider.GetRequiredService<IMarshaller>();\nusing var stream = marshaller.Serialize(new OrderDocument { Id = \"ORD-42\", Note = null });\nusing var reader = new StreamReader(stream);\nvar json = reader.ReadToEnd().Replace(\"\\r\\n\", \"\\n\").Trim();\n\nConsole.WriteLine(json);\n\npublic sealed class OrderDocument\n{\n    public string Id { get; set; } = string.Empty;\n\n    public string Note { get; set; }\n}"
+      }
+    },
+    {
       "id": "3505bb6c9dd2cbdd2ed5e690",
       "exampleId": "Savvyio.Extensions.QueueStorage.Commands.AzureCommandQueue#1",
       "uid": "Savvyio.Extensions.QueueStorage.Commands.AzureCommandQueue",
@@ -573,6 +921,53 @@
           "Microsoft.Data.Sqlite@11.0.1"
         ],
         "source": "// Program.cs\nusing System;\nusing System.Data;\nusing Microsoft.Data.Sqlite;\nusing Savvyio.Extensions.Dapper;\n\nvar options = new DapperDataSourceOptions\n{\n    ConnectionFactory = () => new SqliteConnection(\"Data Source=:memory:\")\n};\noptions.ValidateOptions();\n\nusing var connection = options.ConnectionFactory();\nconnection.Open();\nConsole.WriteLine(\"ValidateOptions=Passed\");\nConsole.WriteLine($\"State={connection.State}\");"
+      }
+    },
+    {
+      "id": "3ba5841c2428c73d66d0eabe",
+      "exampleId": "Savvyio.Extensions.Text.Json.Converters.DateTimeConverter#1",
+      "uid": "Savvyio.Extensions.Text.Json.Converters.DateTimeConverter",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "test",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.Text.Json@6.0.0",
+          "xunit.v3@4.0.3"
+        ],
+        "frameworkReferences": [
+          "Microsoft.NETCore.App"
+        ],
+        "source": "using System;\nusing System.Text.Json;\nusing Savvyio.Extensions.Text.Json.Converters;\nusing Xunit;\n\nnamespace Savvyio.Extensions.Text.Json.Converters;\n\npublic class DateTimeConverterTest\n{\n    [Fact]\n    public void DateTimeConverter_ShouldRoundTripIso8601Timestamp()\n    {\n        var options = new JsonSerializerOptions\n        {\n            PropertyNamingPolicy = JsonNamingPolicy.CamelCase\n        };\n        options.Converters.Add(new DateTimeConverter());\n        var window = new SchedulingWindow(new DateTime(2026, 3, 15, 9, 30, 0, DateTimeKind.Utc));\n\n        var json = JsonSerializer.Serialize(window, options);\n        var restored = JsonSerializer.Deserialize<SchedulingWindow>(json, options);\n\n        Assert.Contains(\"2026-03-15T09:30:00.0000000Z\", json);\n        Assert.NotNull(restored);\n        Assert.Equal(window.StartsAt, restored!.StartsAt);\n    }\n\n    public sealed record SchedulingWindow(DateTime StartsAt);\n}"
+      }
+    },
+    {
+      "id": "3e6e61d13c0d08f9351da13f",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.ServiceLocatorOptions#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.ServiceLocatorOptions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio.Dispatchers;\nusing Savvyio.Extensions.DependencyInjection;\n\nvar services = new ServiceCollection();\nservices.AddSingleton(new OrderService(\"ORD-42\"));\nservices.AddServiceLocator(options =>\n{\n    options.Lifetime = ServiceLifetime.Singleton;\n    options.ImplementationFactory = provider => new ServiceLocator(type => provider.GetServices(type));\n});\n\nusing var provider = services.BuildServiceProvider();\nvar first = provider.GetRequiredService<IServiceLocator>();\nvar second = provider.GetRequiredService<IServiceLocator>();\nobject resolved = null;\nforeach (var service in first.GetServices(typeof(OrderService)))\n{\n    resolved = service;\n}\n\nConsole.WriteLine($\"Singleton={ReferenceEquals(first, second)}\");\nConsole.WriteLine($\"ResolvedOrder={((OrderService)resolved)?.OrderId}\");\n\npublic sealed record OrderService(string OrderId);"
       }
     },
     {
@@ -686,6 +1081,51 @@
       }
     },
     {
+      "id": "4364da2a43d14075ba28cd5a",
+      "exampleId": "Savvyio.Messaging.Cryptography.SignedMessage`1#1",
+      "uid": "Savvyio.Messaging.Cryptography.SignedMessage`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ],
+        "source": "using System;\nusing Savvyio;\nusing Savvyio.Messaging;\nusing Savvyio.Messaging.Cryptography;\n\nvar message = new Message<CreateOrderCommand>(\n    \"msg-42\",\n    new Uri(\"urn:orders\"),\n    \"orders.create\",\n    new CreateOrderCommand(\"ORD-42\"),\n    new DateTime(2026, 3, 15, 9, 30, 0, DateTimeKind.Utc));\nvar signed = new SignedMessage<CreateOrderCommand>(message, \"hmac-signature-value\");\n\nConsole.WriteLine($\"Id={signed.Id}\");\nConsole.WriteLine($\"Signature={signed.Signature}\");\nConsole.WriteLine($\"OrderId={signed.Data.OrderId}\");\n\npublic sealed record CreateOrderCommand(string OrderId) : Request;"
+      }
+    },
+    {
+      "id": "4396c139412d1e528f0e8f46",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.RabbitMQ.Commands.RabbitMqCommandQueue`1#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.RabbitMQ.Commands.RabbitMqCommandQueue`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.RabbitMQ@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio.Extensions.DependencyInjection;\nusing Savvyio.Extensions.DependencyInjection.RabbitMQ;\nusing Savvyio.Extensions.DependencyInjection.RabbitMQ.Commands;\nusing Savvyio.Extensions.Text.Json;\n\nvar services = new ServiceCollection();\nservices.AddMarshaller<JsonMarshaller>();\nservices.AddRabbitMqCommandQueue<AccountMarker>(options =>\n{\n    options.AmqpUrl = new Uri(\"amqp://guest:guest@localhost:5672\");\n    options.QueueName = \"account-commands\";\n    options.Durable = true;\n});\n\nawait using var provider = services.BuildServiceProvider();\nvar queue = provider.GetRequiredService<RabbitMqCommandQueue<AccountMarker>>();\nvar configure = provider.GetRequiredService<Action<RabbitMqCommandQueueOptions<AccountMarker>>>();\nvar options = new RabbitMqCommandQueueOptions<AccountMarker>();\nconfigure(options);\n\nConsole.WriteLine($\"QueueResolved={queue is not null}\");\nConsole.WriteLine($\"QueueName={options.QueueName}\");\nConsole.WriteLine($\"Durable={options.Durable}\");\n\npublic sealed class AccountMarker { }"
+      }
+    },
+    {
       "id": "44231426043cd447de4bc336",
       "exampleId": "Savvyio.Extensions.NATS.Commands.NatsCommandQueue#1",
       "uid": "Savvyio.Extensions.NATS.Commands.NatsCommandQueue",
@@ -707,6 +1147,96 @@
           "Savvyio.Extensions.Text.Json@6.0.0"
         ],
         "source": "using System;\nusing Savvyio.Commands;\nusing Savvyio.Extensions.NATS.Commands;\nusing Savvyio.Extensions.Text.Json;\nusing Savvyio.Messaging;\n\nvar options = new NatsCommandQueueOptions\n{\n    NatsUrl = new Uri(\"nats://localhost:4222\"),\n    Subject = \"account-commands\",\n    StreamName = \"savvyio-commands\",\n    ConsumerName = \"account-command-consumer\",\n    AutoAcknowledge = true\n};\nvar queue = new NatsCommandQueue(new JsonMarshaller(), options);\nIPointToPointChannel<ICommand> channel = queue;\n\nConsole.WriteLine($\"Subject={options.Subject}\");\nConsole.WriteLine($\"Stream={options.StreamName}\");\nConsole.WriteLine($\"Channel={channel is not null}\");"
+      }
+    },
+    {
+      "id": "44e601503179b9ca20b01f61",
+      "exampleId": "Savvyio.HandlerDiscoveryModel#1",
+      "uid": "Savvyio.HandlerDiscoveryModel",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Commands@6.0.0",
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0"
+        ],
+        "source": "using System;\nusing System.Linq;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio;\nusing Savvyio.Commands;\nusing Savvyio.Extensions.DependencyInjection;\nusing Savvyio.Handlers;\n\nvar services = new ServiceCollection();\nservices.AddSavvyIO(options => options.EnableHandlerServicesDescriptor().AddHandlers(typeof(CreateOrderHandler).Assembly));\nservices.AddHandlerServicesDescriptor();\nusing var provider = services.BuildServiceProvider();\nvar descriptor = provider.GetRequiredService<HandlerServicesDescriptor>();\nHandlerDiscoveryModel model = descriptor.GenerateHandlerDiscoveries().Single(discovery => discovery.AbstractionType == nameof(ICommandHandler));\n\nConsole.WriteLine($\"Abstraction={model.AbstractionType}\");\nConsole.WriteLine($\"Implementations={model.ImplementationsCount}\");\nConsole.WriteLine($\"Delegates={model.DelegatesCount}\");\nConsole.WriteLine($\"Assemblies={model.Assemblies.Count()}\");\n\npublic sealed class CreateOrderHandler : CommandHandler\n{\n    protected override void RegisterDelegates(IFireForgetRegistry<ICommand> handlers)\n    {\n        handlers.Register<CreateOrderCommand>(_ => { });\n    }\n}\n\npublic sealed record CreateOrderCommand(string OrderId) : Request, ICommand;"
+      }
+    },
+    {
+      "id": "48a0b16dd403b4f8a51aab9b",
+      "exampleId": "Savvyio.Extensions.Text.Json.Converters.DateTimeOffsetConverter#1",
+      "uid": "Savvyio.Extensions.Text.Json.Converters.DateTimeOffsetConverter",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "test",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.Text.Json@6.0.0",
+          "xunit.v3@4.0.3"
+        ],
+        "frameworkReferences": [
+          "Microsoft.NETCore.App"
+        ],
+        "source": "using System;\nusing System.IO;\nusing System.Text;\nusing System.Text.Json;\nusing Savvyio.Extensions.Text.Json.Converters;\nusing Xunit;\n\nnamespace Savvyio.Extensions.Text.Json.Converters;\n\npublic class DateTimeOffsetConverterTest\n{\n    [Fact]\n    public void DateTimeOffsetConverter_ShouldRoundTripOffsetAwareTimestamp()\n    {\n        var converter = new DateTimeOffsetConverter();\n        var options = new JsonSerializerOptions();\n        var scheduledAt = new DateTimeOffset(2026, 3, 15, 9, 30, 0, TimeSpan.FromHours(2));\n        using var stream = new MemoryStream();\n        using (var writer = new Utf8JsonWriter(stream))\n        {\n            converter.Write(writer, scheduledAt, options);\n        }\n        var json = Encoding.UTF8.GetString(stream.ToArray());\n        var reader = new Utf8JsonReader(stream.ToArray());\n        reader.Read();\n\n        var restored = converter.Read(ref reader, typeof(DateTimeOffset), options);\n        using var document = JsonDocument.Parse(json);\n\n        Assert.Equal(\"2026-03-15T09:30:00.0000000+02:00\", document.RootElement.GetString());\n        Assert.Equal(scheduledAt, restored);\n    }\n}"
+      }
+    },
+    {
+      "id": "48d083b9e8bc7e9caeffa06b",
+      "exampleId": "Savvyio.MetadataFactory#1",
+      "uid": "Savvyio.MetadataFactory",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ],
+        "source": "using System;\nusing Savvyio;\n\nvar command = new CreateOrderCommand(\"ORD-42\");\nMetadataFactory.Set(command, \"tenant\", \"eu-west\");\nvar tenant = (string)MetadataFactory.Get(command, \"tenant\");\n\nConsole.WriteLine($\"Tenant={tenant}\");\nConsole.WriteLine($\"MetadataCount={command.Metadata.Count}\");\n\npublic sealed record CreateOrderCommand(string OrderId) : Request;"
+      }
+    },
+    {
+      "id": "497d01fd357f1c528d28f6dd",
+      "exampleId": "Savvyio.MetadataExtensions#1",
+      "uid": "Savvyio.MetadataExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ],
+        "source": "using System;\nusing Savvyio;\n\nvar parent = new CreateOrderCommand(\"ORD-41\").SetCorrelationId(\"corr-41\").SaveMetadata(\"tenant\", \"eu-west\");\nvar command = new CreateOrderCommand(\"ORD-42\")\n    .SetCorrelationId(\"corr-42\")\n    .SetCausationId(\"checkout\")\n    .SetRequestId(\"req-42\")\n    .SetEventId(\"evt-42\")\n    .SetMemberType(typeof(CreateOrderCommand))\n    .SetTimestamp(new DateTime(2026, 7, 1, 0, 0, 0, DateTimeKind.Utc))\n    .MergeMetadata(parent);\n\nConsole.WriteLine($\"CorrelationId={command.GetCorrelationId()}\");\nConsole.WriteLine($\"CausationId={command.GetCausationId()}\");\nConsole.WriteLine($\"RequestId={command.GetRequestId()}\");\nConsole.WriteLine($\"EventId={MetadataFactory.Get(command, MetadataDictionary.EventId)}\");\nConsole.WriteLine($\"Tenant={command.Metadata[\"tenant\"]}\");\nConsole.WriteLine($\"MemberTypeMatches={command.GetMemberType().Contains(nameof(CreateOrderCommand))}\");\n\npublic sealed record CreateOrderCommand(string OrderId) : Request;"
       }
     },
     {
@@ -736,27 +1266,6 @@
           "Microsoft.NETCore.App"
         ],
         "source": "using System;\nusing System.Collections.Generic;\nusing Microsoft.EntityFrameworkCore;\nusing Microsoft.EntityFrameworkCore.InMemory;\nusing Savvyio.Domain.EventSourcing;\nusing Savvyio.Extensions.EFCore.Domain.EventSourcing;\nusing Savvyio.Handlers;\nusing Xunit;\n\nnamespace Savvyio.Extensions.EFCore.Domain.EventSourcing;\n\npublic class EfCoreTracedAggregateEntityOptionsTest\n{\n    [Fact]\n    public void AddEventSourcing_ShouldApplyConfiguredTableAndColumnNames()\n    {\n        var options = new DbContextOptionsBuilder<EventStoreContext>()\n            .UseInMemoryDatabase(\"orders-event-store-schema\")\n            .Options;\n        using var context = new EventStoreContext(options);\n        _ = context.Model;\n\n        var configured = context.EventOptions;\n\n        Assert.NotNull(configured);\n        Assert.Equal(\"OrderTimelineEvents\", configured!.TableName);\n        Assert.Equal(\"order_id\", configured.CompositePrimaryKeyIdColumnName);\n        Assert.Equal(\"aggregate_version\", configured.CompositePrimaryKeyVersionColumnName);\n        Assert.Equal(\"recorded_at\", configured.TimestampColumnName);\n        Assert.Equal(\"event_type\", configured.TypeColumnName);\n        Assert.Equal(\"event_payload\", configured.PayloadColumnName);\n    }\n\n    public sealed class EventStoreContext : DbContext\n    {\n        public EventStoreContext(DbContextOptions<EventStoreContext> options) : base(options)\n        {\n        }\n\n        public EfCoreTracedAggregateEntityOptions? EventOptions { get; private set; }\n\n        protected override void OnModelCreating(ModelBuilder modelBuilder)\n        {\n            modelBuilder.AddEventSourcing<OrderTimeline, Guid>(options =>\n            {\n                EventOptions = options;\n                options.TableName = \"OrderTimelineEvents\";\n                options.CompositePrimaryKeyIdColumnName = \"order_id\";\n                options.CompositePrimaryKeyVersionColumnName = \"aggregate_version\";\n                options.TimestampColumnName = \"recorded_at\";\n                options.TypeColumnName = \"event_type\";\n                options.PayloadColumnName = \"event_payload\";\n            });\n        }\n    }\n\n    public sealed class OrderTimeline : TracedAggregateRoot<Guid>\n    {\n        public OrderTimeline(Guid id, string orderNumber) : base()\n        {\n            AddEvent(new OrderPlaced(id, orderNumber));\n        }\n\n        private OrderTimeline(Guid id, IEnumerable<ITracedDomainEvent> events) : base(id, events)\n        {\n        }\n\n        protected override void RegisterDelegates(IFireForgetRegistry<ITracedDomainEvent> handler)\n        {\n            handler.Register<OrderPlaced>(_ => { });\n        }\n    }\n\n    public sealed record OrderPlaced(Guid OrderId, string OrderNumber) : TracedDomainEvent;\n}"
-      }
-    },
-    {
-      "id": "4d1efc327aa87a2eafd36d8b",
-      "exampleId": "Savvyio.Extensions.QueueStorage.AzureQueueReceiveOptions#1",
-      "uid": "Savvyio.Extensions.QueueStorage.AzureQueueReceiveOptions",
-      "fenceOrdinal": 1,
-      "strategy": "standalone",
-      "transports": [
-        "native",
-        "docker"
-      ],
-      "image": "codebeltnet/csrun:10",
-      "manifest": {
-        "schemaVersion": 1,
-        "mode": "console",
-        "framework": "net10.0",
-        "dependsOn": [
-          "Savvyio.Extensions.QueueStorage@6.0.0"
-        ],
-        "source": "using System;\nusing Savvyio.Extensions.QueueStorage;\n\nvar options = new AzureQueueOptions\n{\n    ConnectionString = \"UseDevelopmentStorage=true\",\n    QueueName = \"account-commands\"\n};\noptions.ReceiveContext.NumberOfMessagesToTakePerRequest = 20;\noptions.ReceiveContext.VisibilityTimeout = TimeSpan.FromMinutes(5);\noptions.ValidateOptions();\n\nConsole.WriteLine($\"BatchSize={options.ReceiveContext.NumberOfMessagesToTakePerRequest}\");\nConsole.WriteLine($\"VisibilityTimeout={options.ReceiveContext.VisibilityTimeout}\");"
       }
     },
     {
@@ -912,6 +1421,97 @@
       }
     },
     {
+      "id": "548e6ddc623c67596a48a918",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.DapperExtensions.DapperExtensionsDataStore`2#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.DapperExtensions.DapperExtensionsDataStore`2",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DapperExtensions@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.Dapper@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.DapperExtensions@6.0.0",
+          "Microsoft.Data.Sqlite@11.0.1"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Microsoft.Data.Sqlite;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio.Extensions.DapperExtensions;\nusing Savvyio.Extensions.DependencyInjection.Dapper;\nusing Savvyio.Extensions.DependencyInjection.DapperExtensions;\n\nvar services = new ServiceCollection();\nservices.AddDapperDataSource<OrdersMarker>(options => options.ConnectionFactory = () => new SqliteConnection(\"Data Source=:memory:\"));\nservices.AddDapperExtensionsDataStore<OrderProjection, OrdersMarker>();\n\nusing var provider = services.BuildServiceProvider();\nvar source = provider.GetRequiredService<IDapperDataSource<OrdersMarker>>();\nvar store = provider.GetRequiredService<Savvyio.Extensions.DependencyInjection.Data.IPersistentDataStore<OrderProjection, DapperExtensionsQueryOptions<OrderProjection>, OrdersMarker>>();\n\nConsole.WriteLine($\"Resolved={store is not null}\");\nConsole.WriteLine($\"DataSourceState={source.State}\");\n\npublic sealed class OrdersMarker { }\n\npublic sealed class OrderProjection\n{\n    public long Id { get; set; }\n\n    public string Status { get; set; } = string.Empty;\n}"
+      }
+    },
+    {
+      "id": "5857b294dfed2a03bc029f08",
+      "exampleId": "Savvyio.AsyncEventHandler`1#1",
+      "uid": "Savvyio.AsyncEventHandler`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ],
+        "source": "using System;\nusing System.Collections.Generic;\nusing System.Threading.Tasks;\nusing Savvyio;\n\nvar pump = new OrderMessagePump();\nIDictionary<string, object> observed = new Dictionary<string, object>();\npump.MessageReceived += async (_, args) =>\n{\n    args.Metadata[\"orderId\"] = args.OrderId;\n    args.Metadata[\"source\"] = \"message-pump\";\n    observed = args.Metadata;\n    await Task.CompletedTask;\n};\nawait pump.PublishAsync(\"ORD-42\");\n\nConsole.WriteLine($\"OrderId={observed[\"orderId\"]}\");\nConsole.WriteLine($\"Source={observed[\"source\"]}\");\n\npublic sealed class OrderMessagePump\n{\n    public event AsyncEventHandler<OrderMessageReceivedEventArgs> MessageReceived;\n\n    public Task PublishAsync(string orderId) => MessageReceived?.Invoke(this, new OrderMessageReceivedEventArgs(orderId)) ?? Task.CompletedTask;\n}\n\npublic sealed class OrderMessageReceivedEventArgs : EventArgs\n{\n    public OrderMessageReceivedEventArgs(string orderId)\n    {\n        OrderId = orderId;\n        Metadata = new Dictionary<string, object>();\n    }\n\n    public string OrderId { get; }\n\n    public IDictionary<string, object> Metadata { get; }\n}"
+      }
+    },
+    {
+      "id": "58acbcedb9329596820eedc9",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.Data.ServiceCollectionExtensions#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.Data.ServiceCollectionExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Cuemon.Extensions.IO@11.0.1"
+        ],
+        "source": "// Program.cs\nusing System;\nusing System.Collections.Generic;\nusing System.Linq;\nusing System.Threading.Tasks;\nusing Cuemon.Threading;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio;\nusing Savvyio.Extensions.DependencyInjection.Data;\n\nvar services = new ServiceCollection();\nSavvyio.Extensions.DependencyInjection.ServiceCollectionExtensions.AddDataSource<InMemoryDataSource>(services);\nservices.AddDataStore<OrderDataStore, OrderDocument>();\n\nusing var provider = services.BuildServiceProvider();\nvar store = provider.GetRequiredService<Savvyio.Data.IPersistentDataStore<OrderDocument, AsyncOptions>>();\nawait store.CreateAsync(new OrderDocument { Id = \"ORD-42\" });\nvar found = await store.GetByIdAsync(\"ORD-42\");\n\nConsole.WriteLine($\"Stored={found?.Id}\");\nConsole.WriteLine($\"Count={(await store.FindAllAsync()).Count()}\");\n\npublic sealed class InMemoryDataSource : Savvyio.IDataSource { }\n\npublic sealed class OrderDocument\n{\n    public string Id { get; init; } = string.Empty;\n}\n\npublic sealed class OrderDataStore : Savvyio.Data.IPersistentDataStore<OrderDocument, AsyncOptions>\n{\n    private readonly Dictionary<string, OrderDocument> _documents = new();\n\n    public OrderDataStore(Savvyio.IDataSource dataSource) { }\n\n    public Task CreateAsync(OrderDocument dto, Action<AsyncOptions> setup = null)\n    {\n        _documents[dto.Id] = dto;\n        return Task.CompletedTask;\n    }\n\n    public Task UpdateAsync(OrderDocument dto, Action<AsyncOptions> setup = null)\n    {\n        _documents[dto.Id] = dto;\n        return Task.CompletedTask;\n    }\n\n    public Task DeleteAsync(OrderDocument dto, Action<AsyncOptions> setup = null)\n    {\n        _documents.Remove(dto.Id);\n        return Task.CompletedTask;\n    }\n\n    public Task<IEnumerable<OrderDocument>> FindAllAsync(Action<AsyncOptions> setup = null)\n    {\n        return Task.FromResult<IEnumerable<OrderDocument>>(new List<OrderDocument>(_documents.Values));\n    }\n\n    public Task<OrderDocument> FindAsync(Action<AsyncOptions> setup = null)\n    {\n        foreach (var document in _documents.Values) return Task.FromResult(document);\n        return Task.FromResult<OrderDocument>(null);\n    }\n\n    public Task<OrderDocument> GetByIdAsync(object id, Action<AsyncOptions> setup = null)\n    {\n        _documents.TryGetValue(id?.ToString() ?? string.Empty, out var document);\n        return Task.FromResult(document);\n    }\n}"
+      }
+    },
+    {
+      "id": "5c3cc9c57ad95be66d3239ec",
+      "exampleId": "Savvyio.HandlerServiceTypeImplementationModel#1",
+      "uid": "Savvyio.HandlerServiceTypeImplementationModel",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Commands@6.0.0",
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0"
+        ],
+        "source": "using System;\nusing System.Linq;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio;\nusing Savvyio.Commands;\nusing Savvyio.Extensions.DependencyInjection;\nusing Savvyio.Handlers;\n\nvar services = new ServiceCollection();\nservices.AddSavvyIO(options => options.EnableHandlerServicesDescriptor().AddHandlers(typeof(CreateOrderHandler).Assembly));\nservices.AddHandlerServicesDescriptor();\nusing var provider = services.BuildServiceProvider();\nvar descriptor = provider.GetRequiredService<HandlerServicesDescriptor>();\nvar discovery = descriptor.GenerateHandlerDiscoveries().Single(model => model.AbstractionType == nameof(ICommandHandler));\nHandlerServiceTypeImplementationModel implementation = discovery.Assemblies.Single().Implementations.Single();\n\nConsole.WriteLine($\"Name={implementation.Name}\");\nConsole.WriteLine($\"Delegates={implementation.Delegates.Count()}\");\nConsole.WriteLine($\"FirstRequest={implementation.Delegates.First().Type}\");\n\npublic sealed class CreateOrderHandler : CommandHandler\n{\n    protected override void RegisterDelegates(IFireForgetRegistry<ICommand> handlers)\n    {\n        handlers.Register<CreateOrderCommand>(_ => { });\n    }\n}\n\npublic sealed record CreateOrderCommand(string OrderId) : Request, ICommand;"
+      }
+    },
+    {
       "id": "5fefb42af36729a7ca04106d",
       "exampleId": "Savvyio.EventDriven.Messaging.CloudEvents.CloudEvent`1#1",
       "uid": "Savvyio.EventDriven.Messaging.CloudEvents.CloudEvent`1",
@@ -932,6 +1532,27 @@
           "Savvyio.Messaging@6.0.0"
         ],
         "source": "// Program.cs\nusing System;\nusing Savvyio;\nusing Savvyio.EventDriven;\nusing Savvyio.EventDriven.Messaging.CloudEvents;\nusing Savvyio.Messaging;\n\nvar message = new Message<MemberCreatedEvent>(\"msg-42\", new Uri(\"https://api.example.com/members\"), \"members.created\", new MemberCreatedEvent(\"MEM-42\"));\nvar cloudEvent = (CloudEvent<MemberCreatedEvent>)message.ToCloudEvent();\ncloudEvent[\"partitionkey\"] = \"members\";\n\nConsole.WriteLine($\"Specversion={cloudEvent.Specversion}\");\nConsole.WriteLine($\"Partitionkey={cloudEvent[\"partitionkey\"]}\");\nConsole.WriteLine($\"MemberId={cloudEvent.Data.MemberId}\");\n\npublic sealed record MemberCreatedEvent(string MemberId) : Request, IIntegrationEvent;"
+      }
+    },
+    {
+      "id": "60b9571fd442f526610f7de3",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.RabbitMQ.Commands.RabbitMqCommandQueueOptions`1#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.RabbitMQ.Commands.RabbitMqCommandQueueOptions`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection.RabbitMQ@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Savvyio.Extensions.DependencyInjection.RabbitMQ.Commands;\n\nvar options = new RabbitMqCommandQueueOptions<AccountMarker>\n{\n    AmqpUrl = new Uri(\"amqp://guest:guest@localhost:5672\"),\n    QueueName = \"account-commands\",\n    Durable = true,\n    Persistent = true,\n    AutoAcknowledge = false\n};\noptions.ValidateOptions();\n\nConsole.WriteLine($\"QueueName={options.QueueName}\");\nConsole.WriteLine($\"Durable={options.Durable}\");\nConsole.WriteLine($\"Persistent={options.Persistent}\");\nConsole.WriteLine($\"AutoAcknowledge={options.AutoAcknowledge}\");\n\npublic sealed class AccountMarker { }"
       }
     },
     {
@@ -958,6 +1579,70 @@
       }
     },
     {
+      "id": "6154afa7d8c03b65969026c8",
+      "exampleId": "Savvyio.Extensions.QueueStorage.AzureQueueReceiveOptions#1",
+      "uid": "Savvyio.Extensions.QueueStorage.AzureQueueReceiveOptions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.QueueStorage@6.0.0"
+        ],
+        "source": "using System;\nusing Savvyio.Extensions.QueueStorage;\n\nvar options = new AzureQueueOptions\n{\n    ConnectionString = \"UseDevelopmentStorage=true\",\n    QueueName = \"account-commands\"\n};\nAzureQueueReceiveOptions receiveOptions = options.ReceiveContext;\nreceiveOptions.NumberOfMessagesToTakePerRequest = 20;\nreceiveOptions.VisibilityTimeout = TimeSpan.FromMinutes(5);\noptions.ValidateOptions();\n\nConsole.WriteLine($\"BatchSize={receiveOptions.NumberOfMessagesToTakePerRequest}\");\nConsole.WriteLine($\"VisibilityTimeout={receiveOptions.VisibilityTimeout}\");"
+      }
+    },
+    {
+      "id": "619479451900a52c4da2f908",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.Dapper.DapperDataSource`1#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.Dapper.DapperDataSource`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection.Dapper@6.0.0",
+          "Microsoft.Data.Sqlite@11.0.1"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Microsoft.Data.Sqlite;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio.Extensions.DependencyInjection.Dapper;\n\nvar services = new ServiceCollection();\nservices.AddDapperDataSource<OrdersMarker>(options => options.ConnectionFactory = () => new SqliteConnection(\"Data Source=:memory:\"));\n\nusing var provider = services.BuildServiceProvider();\nDapperDataSource<OrdersMarker> source = provider.GetRequiredService<DapperDataSource<OrdersMarker>>();\n\nConsole.WriteLine($\"State={source.State}\");\nConsole.WriteLine($\"Database={source.Database}\");\n\npublic sealed class OrdersMarker { }"
+      }
+    },
+    {
+      "id": "62b3478f5d38e617a8e53bf6",
+      "exampleId": "Savvyio.SavvyioOptionsExtensions#1",
+      "uid": "Savvyio.SavvyioOptionsExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ],
+        "source": "using System;\nusing System.Linq;\nusing Savvyio;\nusing Savvyio.Dispatchers;\nusing Savvyio.Handlers;\n\nvar options = new SavvyioOptions()\n    .AddHandlers(typeof(CreateOrderHandler).Assembly)\n    .AddDispatchers(typeof(CheckoutDispatcher).Assembly);\n\nConsole.WriteLine($\"HandlerRegistered={options.HandlerImplementationTypes.Contains(typeof(CreateOrderHandler))}\");\nConsole.WriteLine($\"HandlerContract={options.HandlerServiceTypes.Contains(typeof(IOrderHandler))}\");\nConsole.WriteLine($\"DispatcherRegistered={options.DispatcherImplementationTypes.Contains(typeof(CheckoutDispatcher))}\");\nConsole.WriteLine($\"DispatcherContract={options.DispatcherServiceTypes.Contains(typeof(ICheckoutDispatcher))}\");\n\npublic interface IOrderHandler : IFireForgetHandler<IRequest>\n{\n}\n\npublic sealed class CreateOrderHandler : IOrderHandler\n{\n    public IFireForgetActivator<IRequest> Delegates =>\n        HandlerFactory.CreateFireForget<IRequest>(registry => registry.Register<CreateOrderCommand>(_ => { }));\n}\n\npublic sealed record CreateOrderCommand(string OrderId) : Request;\n\npublic interface ICheckoutDispatcher : IDispatcher\n{\n}\n\npublic sealed class CheckoutDispatcher : ICheckoutDispatcher\n{\n}"
+      }
+    },
+    {
       "id": "6897c6223012fa7d63a44fa1",
       "exampleId": "Savvyio.Extensions.DependencyInjection.Text.Json.ServiceCollectionExtensions#1",
       "uid": "Savvyio.Extensions.DependencyInjection.Text.Json.ServiceCollectionExtensions",
@@ -981,6 +1666,29 @@
           "Microsoft.NETCore.App"
         ],
         "source": "using System.IO;\nusing System.Text.Json;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio;\nusing Savvyio.Extensions.DependencyInjection.Text.Json;\nusing Xunit;\n\nnamespace Savvyio.Extensions.DependencyInjection.Text.Json;\n\npublic class ServiceCollectionExtensionsTest\n{\n    [Fact]\n    public void AddJsonMarshaller_ShouldSerializeWithConfiguredJsonLayout()\n    {\n        var services = new ServiceCollection();\n        services.AddJsonMarshaller(options =>\n        {\n            options.Settings.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;\n            options.Settings.WriteIndented = true;\n        });\n\n        using var provider = services.BuildServiceProvider();\n        var marshaller = provider.GetRequiredService<IMarshaller>();\n        using var stream = marshaller.Serialize(new OrderDocument { Id = \"ORD-42\", Customer = \"alice\" });\n        using var reader = new StreamReader(stream);\n        var json = reader.ReadToEnd().Replace(\"\\r\\n\", \"\\n\").Trim();\n\n        Assert.Equal(\"{\\n  \\\"id\\\": \\\"ORD-42\\\",\\n  \\\"customer\\\": \\\"alice\\\"\\n}\", json);\n    }\n\n    public sealed class OrderDocument\n    {\n        public string Id { get; set; } = string.Empty;\n\n        public string Customer { get; set; } = string.Empty;\n    }\n}"
+      }
+    },
+    {
+      "id": "6c09d60635438bc931032d6c",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.NATS.Commands.NatsCommandQueue`1#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.NATS.Commands.NatsCommandQueue`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.NATS@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio.Extensions.DependencyInjection;\nusing Savvyio.Extensions.DependencyInjection.NATS;\nusing Savvyio.Extensions.DependencyInjection.NATS.Commands;\nusing Savvyio.Extensions.Text.Json;\n\nvar services = new ServiceCollection();\nservices.AddMarshaller<JsonMarshaller>();\nservices.AddNatsCommandQueue<AccountMarker>(options =>\n{\n    options.NatsUrl = new Uri(\"nats://localhost:4222\");\n    options.Subject = \"account-commands\";\n    options.StreamName = \"savvyio-commands\";\n    options.ConsumerName = \"account-consumer\";\n});\n\nawait using var provider = services.BuildServiceProvider();\nvar queue = provider.GetRequiredService<NatsCommandQueue<AccountMarker>>();\nvar configure = provider.GetRequiredService<Action<NatsCommandQueueOptions<AccountMarker>>>();\nvar options = new NatsCommandQueueOptions<AccountMarker>();\nconfigure(options);\n\nConsole.WriteLine($\"QueueResolved={queue is not null}\");\nConsole.WriteLine($\"Subject={options.Subject}\");\nConsole.WriteLine($\"StreamName={options.StreamName}\");\nConsole.WriteLine($\"ConsumerName={options.ConsumerName}\");\n\npublic sealed class AccountMarker { }"
       }
     },
     {
@@ -1014,6 +1722,27 @@
       }
     },
     {
+      "id": "6ed4e25e0f9d5ea59ea0965e",
+      "exampleId": "Savvyio.TaskExtensions#1",
+      "uid": "Savvyio.TaskExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ],
+        "source": "using System;\nusing System.Collections.Generic;\nusing System.Threading.Tasks;\nusing Savvyio;\n\nvar single = await Task.FromResult<IEnumerable<OrderProjection>>(new[] { new OrderProjection(\"ORD-42\") }).SingleOrDefaultAsync();\nvar empty = await Task.FromResult<IEnumerable<OrderProjection>>(Array.Empty<OrderProjection>()).SingleOrDefaultAsync();\n\nConsole.WriteLine($\"Single={single?.OrderId}\");\nConsole.WriteLine($\"EmptyIsNull={empty is null}\");\n\npublic sealed record OrderProjection(string OrderId);"
+      }
+    },
+    {
       "id": "7084a757093641ce54557d82",
       "exampleId": "Savvyio.Extensions.Newtonsoft.Json.Converters.ValueObjectConverter#1",
       "uid": "Savvyio.Extensions.Newtonsoft.Json.Converters.ValueObjectConverter",
@@ -1038,6 +1767,29 @@
           "Microsoft.NETCore.App"
         ],
         "source": "using Newtonsoft.Json;\nusing Savvyio.Domain;\nusing Savvyio.Extensions.Newtonsoft.Json.Converters;\nusing Xunit;\n\nnamespace Savvyio.Extensions.Newtonsoft.Json.Converters;\n\npublic class ValueObjectConverterTest\n{\n    [Fact]\n    public void ValueObjectConverter_ShouldRoundTripValueObject()\n    {\n        var settings = new JsonSerializerSettings();\n        settings.Converters.Add(new ValueObjectConverter());\n        var json = JsonConvert.SerializeObject(new Money(\"USD\", 12m), settings);\n        var roundTripped = JsonConvert.DeserializeObject<Money>(json, settings);\n\n        Assert.NotNull(roundTripped);\n        Assert.Equal(\"USD\", roundTripped!.Currency);\n        Assert.Equal(12m, roundTripped.Amount);\n    }\n\n    public sealed record Money : ValueObject\n    {\n        public Money(string currency, decimal amount)\n        {\n            Currency = currency;\n            Amount = amount;\n        }\n\n        public string Currency { get; }\n\n        public decimal Amount { get; }\n    }\n}"
+      }
+    },
+    {
+      "id": "730bcd27d728706208bd13d7",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.QueueStorage.Commands.AzureCommandQueue`1#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.QueueStorage.Commands.AzureCommandQueue`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.QueueStorage@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio.Extensions.DependencyInjection;\nusing Savvyio.Extensions.DependencyInjection.QueueStorage;\nusing Savvyio.Extensions.DependencyInjection.QueueStorage.Commands;\nusing Savvyio.Extensions.Text.Json;\n\nvar services = new ServiceCollection();\nservices.AddMarshaller<JsonMarshaller>();\nservices.AddAzureCommandQueue<AccountMarker>(options =>\n{\n    options.ConnectionString = \"UseDevelopmentStorage=true\";\n    options.QueueName = \"account-commands\";\n});\n\nawait using var provider = services.BuildServiceProvider();\nvar queue = provider.GetRequiredService<AzureCommandQueue<AccountMarker>>();\nvar configure = provider.GetRequiredService<Action<AzureQueueOptions<AccountMarker>>>();\nvar options = new AzureQueueOptions<AccountMarker>();\nconfigure(options);\n\nConsole.WriteLine($\"QueueResolved={queue is not null}\");\nConsole.WriteLine($\"QueueName={options.QueueName}\");\nConsole.WriteLine($\"ConnectionString={options.ConnectionString}\");\n\npublic sealed class AccountMarker { }"
       }
     },
     {
@@ -1214,6 +1966,31 @@
       }
     },
     {
+      "id": "79613bfbc121a30ae1a01237",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.Domain.ServiceCollectionExtensions#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.Domain.ServiceCollectionExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Domain@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.Domain@6.0.0",
+          "Cuemon.Extensions.IO@11.0.1"
+        ],
+        "source": "// Program.cs\nusing System;\nusing System.Collections.Generic;\nusing System.Linq.Expressions;\nusing System.Threading.Tasks;\nusing Cuemon.Threading;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio.Domain;\nusing Savvyio.Extensions.DependencyInjection;\nusing Savvyio.Extensions.DependencyInjection.Domain;\nusing IDataSource = Savvyio.IDataSource;\nusing IUnitOfWork = Savvyio.Domain.IUnitOfWork;\nusing IAggregateRepository = Savvyio.Domain.IAggregateRepository<OrderAggregate, System.Guid>;\nusing IRepository = Savvyio.Domain.IRepository<OrderAggregate, System.Guid>;\n\nvar services = new ServiceCollection();\nservices.AddDataSource<OrderDataSource>();\nservices.AddUnitOfWork<OrderDataSource>();\nservices.AddAggregateRepository<OrderRepository, OrderAggregate, Guid>();\nservices.AddRepository<OrderRepository, OrderAggregate, Guid>();\n\nusing var provider = services.BuildServiceProvider();\nusing var scope = provider.CreateScope();\nvar aggregateRepository = scope.ServiceProvider.GetRequiredService<IAggregateRepository>();\nvar repository = scope.ServiceProvider.GetRequiredService<IRepository>();\nvar orderId = Guid.Parse(\"11111111-1111-1111-1111-111111111111\");\nvar aggregate = await aggregateRepository.GetByIdAsync(orderId);\n\nConsole.WriteLine($\"AggregateCustomer={aggregate.CustomerId}\");\nConsole.WriteLine($\"RepositoryRegistered={repository is not null}\");\n\npublic sealed class OrderDataSource : IDataSource, IUnitOfWork\n{\n    public Task SaveChangesAsync(Action<AsyncOptions> setup = null) => Task.CompletedTask;\n}\n\npublic sealed class OrderAggregate : AggregateRoot<Guid>\n{\n    public OrderAggregate(Guid id, string customerId) : base(id)\n    {\n        CustomerId = customerId;\n    }\n\n    public string CustomerId { get; private set; }\n}\n\npublic sealed class OrderRepository : IAggregateRepository\n{\n    public OrderRepository(IDataSource dataSource) { }\n\n    public void Add(OrderAggregate entity) { }\n    public void AddRange(IEnumerable<OrderAggregate> entities) { }\n    public Task<IEnumerable<OrderAggregate>> FindAllAsync(Expression<Func<OrderAggregate, bool>> predicate = null, Action<AsyncOptions> setup = null) => Task.FromResult<IEnumerable<OrderAggregate>>(Array.Empty<OrderAggregate>());\n    public Task<OrderAggregate> FindAsync(Expression<Func<OrderAggregate, bool>> predicate, Action<AsyncOptions> setup = null) => Task.FromResult(new OrderAggregate(Guid.NewGuid(), \"ALFKI\"));\n    public Task<OrderAggregate> GetByIdAsync(Guid id, Action<AsyncOptions> setup = null) => Task.FromResult(new OrderAggregate(id, \"ALFKI\"));\n    public void Remove(OrderAggregate entity) { }\n    public void RemoveRange(IEnumerable<OrderAggregate> entities) { }\n}"
+      }
+    },
+    {
       "id": "7c27ae070876d27e467e0f43",
       "exampleId": "Savvyio.Extensions.Newtonsoft.Json.Converters.RequestConverter#1",
       "uid": "Savvyio.Extensions.Newtonsoft.Json.Converters.RequestConverter",
@@ -1238,6 +2015,96 @@
           "Microsoft.NETCore.App"
         ],
         "source": "using Newtonsoft.Json;\nusing Savvyio;\nusing Savvyio.Extensions.Newtonsoft.Json;\nusing Savvyio.Extensions.Newtonsoft.Json.Converters;\nusing Xunit;\n\nnamespace Savvyio.Extensions.Newtonsoft.Json.Converters;\n\npublic class RequestConverterTest\n{\n    [Fact]\n    public void RequestConverter_ShouldRehydrateRequestWithReadOnlyProperties()\n    {\n        var settings = new JsonSerializerSettings();\n        settings.Converters.AddMetadataDictionaryConverter();\n        settings.Converters.Add(new RequestConverter());\n        var json = JsonConvert.SerializeObject(new CreateOrderCommand(\"SO-42\", 2), settings);\n        var roundTripped = JsonConvert.DeserializeObject<CreateOrderCommand>(json, settings);\n\n        Assert.NotNull(roundTripped);\n        Assert.Equal(\"SO-42\", roundTripped!.OrderId);\n        Assert.Equal(2, roundTripped.Quantity);\n    }\n\n    public sealed record CreateOrderCommand(string OrderId, int Quantity) : Request;\n}"
+      }
+    },
+    {
+      "id": "7f79694ad80d5128efcad2f9",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.DapperExtensions.ServiceCollectionExtensions#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.DapperExtensions.ServiceCollectionExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DapperExtensions@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.Dapper@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.DapperExtensions@6.0.0",
+          "Microsoft.Data.Sqlite@11.0.1"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Microsoft.Data.Sqlite;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio.Data;\nusing Savvyio.Extensions.DapperExtensions;\nusing Savvyio.Extensions.DependencyInjection.Dapper;\nusing Savvyio.Extensions.DependencyInjection.DapperExtensions;\n\nvar services = new ServiceCollection();\nservices.AddDapperDataSource(options => options.ConnectionFactory = () => new SqliteConnection(\"Data Source=:memory:\"));\nservices.AddDapperExtensionsDataStore<OrderProjection>();\n\nusing var provider = services.BuildServiceProvider();\nvar source = provider.GetRequiredService<Savvyio.Extensions.Dapper.IDapperDataSource>();\nvar store = provider.GetRequiredService<IPersistentDataStore<OrderProjection, DapperExtensionsQueryOptions<OrderProjection>>>();\n\nConsole.WriteLine($\"Resolved={store is not null}\");\nConsole.WriteLine($\"DataSourceState={source.State}\");\n\npublic sealed class OrderProjection\n{\n    public long Id { get; set; }\n\n    public string Status { get; set; } = string.Empty;\n}"
+      }
+    },
+    {
+      "id": "80b83edf0b78672621097003",
+      "exampleId": "Savvyio.HandlerFactory#1",
+      "uid": "Savvyio.HandlerFactory",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ],
+        "source": "using System;\nusing System.Threading.Tasks;\nusing Savvyio;\nusing Savvyio.Handlers;\n\nvar notifications = HandlerFactory.CreateFireForget<IRequest>(registry =>\n{\n    registry.Register<CreateOrderCommand>(command => Console.WriteLine($\"SyncProcessing={command.OrderId}\"));\n    registry.RegisterAsync<CreateOrderCommand>((command, _) =>\n    {\n        Console.WriteLine($\"AsyncProcessing={command.OrderId}\");\n        return Task.CompletedTask;\n    });\n});\nvar command = new CreateOrderCommand(\"ORD-42\");\nvar invokedSync = notifications.TryInvoke(command);\nvar invokedAsync = await notifications.TryInvokeAsync(command);\n\nConsole.WriteLine($\"InvokedSync={invokedSync}\");\nConsole.WriteLine($\"InvokedAsync={invokedAsync.Succeeded}\");\n\npublic sealed record CreateOrderCommand(string OrderId) : Request;"
+      }
+    },
+    {
+      "id": "818ee278515f2d71b84eaf9d",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.RabbitMQ.EventDriven.RabbitMqEventBus`1#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.RabbitMQ.EventDriven.RabbitMqEventBus`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.RabbitMQ@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio.Extensions.DependencyInjection;\nusing Savvyio.Extensions.DependencyInjection.RabbitMQ;\nusing Savvyio.Extensions.DependencyInjection.RabbitMQ.EventDriven;\nusing Savvyio.Extensions.Text.Json;\n\nvar services = new ServiceCollection();\nservices.AddMarshaller<JsonMarshaller>();\nservices.AddRabbitMqEventBus<AccountMarker>(options =>\n{\n    options.AmqpUrl = new Uri(\"amqp://guest:guest@localhost:5672\");\n    options.ExchangeName = \"account-events\";\n    options.Persistent = true;\n});\n\nawait using var provider = services.BuildServiceProvider();\nvar bus = provider.GetRequiredService<RabbitMqEventBus<AccountMarker>>();\nvar configure = provider.GetRequiredService<Action<RabbitMqEventBusOptions<AccountMarker>>>();\nvar options = new RabbitMqEventBusOptions<AccountMarker>();\nconfigure(options);\n\nConsole.WriteLine($\"BusResolved={bus is not null}\");\nConsole.WriteLine($\"ExchangeName={options.ExchangeName}\");\nConsole.WriteLine($\"Persistent={options.Persistent}\");\n\npublic sealed class AccountMarker { }"
+      }
+    },
+    {
+      "id": "83b2747d4c141fe606bbf274",
+      "exampleId": "Savvyio.Messaging.SubscribeAsyncOptions#1",
+      "uid": "Savvyio.Messaging.SubscribeAsyncOptions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ],
+        "source": "using System;\nusing Savvyio.Messaging;\n\nvar options = new SubscribeAsyncOptions\n{\n    ThrowIfCancellationWasRequested = true\n};\n\nConsole.WriteLine($\"ThrowIfCancellationWasRequested={options.ThrowIfCancellationWasRequested}\");"
       }
     },
     {
@@ -1320,6 +2187,33 @@
       }
     },
     {
+      "id": "856528d3ef3dceccb4231bc4",
+      "exampleId": "Savvyio.Extensions.Text.Json.JsonConverterExtensions#1",
+      "uid": "Savvyio.Extensions.Text.Json.JsonConverterExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "test",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0",
+          "Savvyio.Messaging@6.0.0",
+          "xunit.v3@4.0.3"
+        ],
+        "frameworkReferences": [
+          "Microsoft.NETCore.App"
+        ],
+        "source": "using System;\nusing System.Text.Json;\nusing System.Text.Json.Serialization;\nusing Savvyio;\nusing Savvyio.Extensions.Text.Json;\nusing Savvyio.Messaging;\nusing Xunit;\n\nnamespace Savvyio.Extensions.Text.Json;\n\npublic class JsonConverterExtensionsTest\n{\n    [Fact]\n    public void AddConverters_ShouldRegisterAllSavvyioConvertersForMessageRoundTrip()\n    {\n        var options = new JsonSerializerOptions\n        {\n            PropertyNamingPolicy = JsonNamingPolicy.CamelCase\n        };\n        options.Converters.RemoveAllOf<JsonConverter>();\n        options.Converters.RemoveAllOf(typeof(JsonConverter));\n        options.Converters.AddMetadataDictionaryConverter();\n        options.Converters.AddMessageConverter();\n        options.Converters.AddRequestConverter();\n        options.Converters.AddSingleValueObjectConverter();\n        options.Converters.AddDateTimeConverter();\n        options.Converters.AddDateTimeOffsetConverter();\n        var message = new Message<PlaceOrderCommand>(\n            \"msg-001\",\n            new Uri(\"urn:orders\"),\n            nameof(PlaceOrderCommand),\n            new PlaceOrderCommand(\"SO-42\"),\n            new DateTime(2026, 3, 15, 9, 30, 0, DateTimeKind.Utc));\n\n        var json = JsonSerializer.Serialize(message, options);\n        var restored = JsonSerializer.Deserialize<Message<PlaceOrderCommand>>(json, options);\n\n        Assert.Equal(6, options.Converters.Count);\n        Assert.Contains(\"SO-42\", json);\n        Assert.NotNull(restored);\n        Assert.Equal(\"msg-001\", restored!.Id);\n        Assert.Equal(\"SO-42\", restored.Data.OrderId);\n    }\n\n    public sealed record PlaceOrderCommand(string OrderId) : IRequest;\n}"
+      }
+    },
+    {
       "id": "86cafdfcf0236176d5f7187a",
       "exampleId": "Savvyio.Extensions.NATS.EventDriven.NatsEventBusOptions#1",
       "uid": "Savvyio.Extensions.NATS.EventDriven.NatsEventBusOptions",
@@ -1341,6 +2235,27 @@
       }
     },
     {
+      "id": "86fa93917e3c90a2df0f776b",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.QueueStorage.EventDriven.AzureEventBusOptions`1#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.QueueStorage.EventDriven.AzureEventBusOptions`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection.QueueStorage@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Savvyio.Extensions.DependencyInjection.QueueStorage.EventDriven;\n\nvar options = new AzureEventBusOptions<AccountMarker>\n{\n    TopicEndpoint = new Uri(\"https://account.westeurope-1.eventgrid.azure.net/api/events\")\n};\noptions.ValidateOptions();\n\nConsole.WriteLine($\"TopicEndpoint={options.TopicEndpoint}\");\nConsole.WriteLine($\"HasCredential={options.Credential is not null}\");\n\npublic sealed class AccountMarker { }"
+      }
+    },
+    {
       "id": "8bed31cb8a88ef92c90408ef",
       "exampleId": "Savvyio.Extensions.RabbitMQ.RabbitMqMessageOptions#1",
       "uid": "Savvyio.Extensions.RabbitMQ.RabbitMqMessageOptions",
@@ -1359,6 +2274,27 @@
           "Savvyio.Extensions.RabbitMQ@6.0.0"
         ],
         "source": "using System;\nusing Savvyio.Extensions.RabbitMQ;\n\nvar options = new RabbitMqMessageOptions\n{\n    AmqpUrl = new Uri(\"amqp://guest:guest@localhost:5672\"),\n    Persistent = true\n};\noptions.ValidateOptions();\n\nConsole.WriteLine($\"AmqpUrl={options.AmqpUrl}\");\nConsole.WriteLine($\"Persistent={options.Persistent}\");"
+      }
+    },
+    {
+      "id": "8e28590fd1bcff0e4fe24272",
+      "exampleId": "Savvyio.Extensions.QueueStorage.AzureQueueSendOptions#1",
+      "uid": "Savvyio.Extensions.QueueStorage.AzureQueueSendOptions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.QueueStorage@6.0.0"
+        ],
+        "source": "using System;\nusing Savvyio.Extensions.QueueStorage;\n\nvar options = new AzureQueueOptions\n{\n    ConnectionString = \"UseDevelopmentStorage=true\",\n    QueueName = \"account-commands\"\n};\nAzureQueueSendOptions sendOptions = options.SendContext;\nsendOptions.TimeToLive = TimeSpan.FromDays(3);\nsendOptions.VisibilityTimeout = TimeSpan.FromSeconds(90);\noptions.ValidateOptions();\n\nConsole.WriteLine($\"TimeToLive={sendOptions.TimeToLive}\");\nConsole.WriteLine($\"VisibilityTimeout={sendOptions.VisibilityTimeout}\");"
       }
     },
     {
@@ -1413,6 +2349,94 @@
       }
     },
     {
+      "id": "91e5453775b9b08f39cb0df2",
+      "exampleId": "Savvyio.Messaging.MessageAsyncEnumerableOptions`1#1",
+      "uid": "Savvyio.Messaging.MessageAsyncEnumerableOptions`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ],
+        "source": "using System;\nusing System.Threading.Tasks;\nusing Savvyio;\nusing Savvyio.Messaging;\n\nvar options = new MessageAsyncEnumerableOptions<CreateOrderCommand>\n{\n    MessageCallback = message => message.AcknowledgeAsync(),\n    AcknowledgedPropertiesCallback = acknowledged => Task.CompletedTask\n};\noptions.ValidateOptions();\n\nConsole.WriteLine($\"HasMessageCallback={options.MessageCallback is not null}\");\nConsole.WriteLine($\"HasAcknowledgedCallback={options.AcknowledgedPropertiesCallback is not null}\");\nConsole.WriteLine($\"AcknowledgedProperties={options.AcknowledgedProperties.Count}\");\n\npublic sealed record CreateOrderCommand(string OrderId) : Request;"
+      }
+    },
+    {
+      "id": "9840ce6006023ce3fab6ac57",
+      "exampleId": "Savvyio.HandlerServiceTypeImplementationDelegatesModel#1",
+      "uid": "Savvyio.HandlerServiceTypeImplementationDelegatesModel",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ],
+        "source": "using System;\nusing Savvyio;\n\nvar entry = new HandlerServiceTypeImplementationDelegatesModel(nameof(CreateOrderCommand), \"RegisterDelegates\");\n\nConsole.WriteLine($\"Request={entry.Type}\");\nConsole.WriteLine($\"Handler={entry.Handler}\");\n\npublic sealed record CreateOrderCommand(string OrderId);"
+      }
+    },
+    {
+      "id": "991ab1728fcca2c7f305c4d8",
+      "exampleId": "Savvyio.Handlers.RequestReplyRegistryExtensions#1",
+      "uid": "Savvyio.Handlers.RequestReplyRegistryExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ],
+        "source": "using System;\nusing System.Threading;\nusing System.Threading.Tasks;\nusing Savvyio;\nusing Savvyio.Handlers;\n\nvar registry = new RecordingRegistry();\nregistry.RegisterAsync<GetOrderQuery, string>(query => Task.FromResult($\"Order {query.OrderId}\"));\nvar result = await registry.InvokeAsync(new GetOrderQuery(\"ORD-42\"));\n\nConsole.WriteLine($\"Result={result}\");\n\npublic sealed record GetOrderQuery(string OrderId) : Request;\n\npublic sealed class RecordingRegistry : IRequestReplyRegistry<IRequest>\n{\n    private Func<GetOrderQuery, CancellationToken, Task<string>> _handler;\n\n    public void Register<T, TResponse>(Func<T, TResponse> handler) where T : class, IRequest\n    {\n    }\n\n    public void RegisterAsync<T, TResponse>(Func<T, CancellationToken, Task<TResponse>> handler) where T : class, IRequest\n    {\n        if (typeof(T) == typeof(GetOrderQuery) && typeof(TResponse) == typeof(string))\n        {\n            _handler = (Func<GetOrderQuery, CancellationToken, Task<string>>)(object)handler;\n        }\n    }\n\n    public Task<string> InvokeAsync(GetOrderQuery query)\n    {\n        return _handler(query, CancellationToken.None);\n    }\n}"
+      }
+    },
+    {
+      "id": "99893237118458f3abd6def9",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.Domain.EventSourcing.ServiceCollectionExtensions#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.Domain.EventSourcing.ServiceCollectionExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.Domain@6.0.0",
+          "Cuemon.Extensions.IO@11.0.1"
+        ],
+        "source": "// Program.cs\nusing System;\nusing System.Collections.Generic;\nusing System.Linq.Expressions;\nusing System.Threading.Tasks;\nusing Cuemon.Threading;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio;\nusing Savvyio.Domain;\nusing Savvyio.Domain.EventSourcing;\nusing Savvyio.Extensions.DependencyInjection;\nusing Savvyio.Extensions.DependencyInjection.Domain;\nusing Savvyio.Extensions.DependencyInjection.Domain.EventSourcing;\nusing IDataSource = Savvyio.IDataSource;\nusing IUnitOfWork = Savvyio.Domain.IUnitOfWork;\nusing ITracedAggregateRepository = Savvyio.Domain.EventSourcing.ITracedAggregateRepository<OrderHistory, System.Guid>;\n\nvar services = new ServiceCollection();\nservices.AddDataSource<EventStoreSource>();\nservices.AddUnitOfWork<EventStoreSource>();\nservices.AddTracedAggregateRepository<OrderHistoryRepository, OrderHistory, Guid>();\n\nusing var provider = services.BuildServiceProvider();\nusing var scope = provider.CreateScope();\nvar repository = scope.ServiceProvider.GetRequiredService<ITracedAggregateRepository>();\nvar orderId = Guid.Parse(\"11111111-1111-1111-1111-111111111111\");\nvar history = await repository.GetByIdAsync(orderId);\n\nConsole.WriteLine($\"LoadedOrder={history.Id}\");\nConsole.WriteLine($\"Version={history.Version}\");\n\npublic sealed class EventStoreSource : IDataSource, IUnitOfWork\n{\n    public Task SaveChangesAsync(Action<AsyncOptions> setup = null) => Task.CompletedTask;\n}\n\npublic sealed class OrderHistory : ITracedAggregateRoot<Guid>\n{\n    public OrderHistory() { }\n\n    public OrderHistory(Guid id)\n    {\n        Id = id;\n    }\n\n    public long Version => 0;\n    public IReadOnlyList<ITracedDomainEvent> Events => Array.Empty<ITracedDomainEvent>();\n    public void RemoveAllEvents() { }\n    public IMetadataDictionary Metadata { get; } = new MetadataDictionary();\n    public Guid Id { get; } = Guid.NewGuid();\n}\n\npublic sealed class OrderHistoryRepository : ITracedAggregateRepository\n{\n    public OrderHistoryRepository(Savvyio.IDataSource source) { }\n    public void Add(OrderHistory entity) { }\n    public void AddRange(IEnumerable<OrderHistory> entities) { }\n    public void Remove(OrderHistory entity) { }\n    public void RemoveRange(IEnumerable<OrderHistory> entities) { }\n    public Task<OrderHistory> FindAsync(Expression<Func<OrderHistory, bool>> predicate, Action<AsyncOptions> setup = null) => Task.FromResult(new OrderHistory());\n    public Task<IEnumerable<OrderHistory>> FindAllAsync(Expression<Func<OrderHistory, bool>> predicate = null, Action<AsyncOptions> setup = null) => Task.FromResult<IEnumerable<OrderHistory>>(Array.Empty<OrderHistory>());\n    public Task<OrderHistory> GetByIdAsync(Guid id, Action<AsyncOptions> setup = null) => Task.FromResult(new OrderHistory(id));\n}"
+      }
+    },
+    {
       "id": "9abd260834af782c4a002592",
       "exampleId": "Savvyio.Commands.CommandDispatcher#1",
       "uid": "Savvyio.Commands.CommandDispatcher",
@@ -1456,6 +2480,51 @@
           "Savvyio.Extensions.Text.Json@6.0.0"
         ],
         "source": "using System;\nusing Savvyio.Commands;\nusing Savvyio.Extensions.RabbitMQ.Commands;\nusing Savvyio.Extensions.Text.Json;\nusing Savvyio.Messaging;\n\nvar options = new RabbitMqCommandQueueOptions\n{\n    AmqpUrl = new Uri(\"amqp://guest:guest@localhost:5672\"),\n    QueueName = \"account-commands\",\n    Durable = true,\n    Persistent = true\n};\nvar queue = new RabbitMqCommandQueue(new JsonMarshaller(), options);\nIPointToPointChannel<ICommand> channel = queue;\n\nConsole.WriteLine($\"QueueName={options.QueueName}\");\nConsole.WriteLine($\"Durable={options.Durable}\");\nConsole.WriteLine($\"Channel={channel is not null}\");"
+      }
+    },
+    {
+      "id": "9d7d53a83f36223e157b3979",
+      "exampleId": "Savvyio.HandlerServicesDescriptor#1",
+      "uid": "Savvyio.HandlerServicesDescriptor",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Commands@6.0.0",
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0"
+        ],
+        "source": "using System;\nusing System.Linq;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio;\nusing Savvyio.Commands;\nusing Savvyio.Extensions.DependencyInjection;\nusing Savvyio.Handlers;\n\nvar services = new ServiceCollection();\nservices.AddSavvyIO(options => options.EnableHandlerServicesDescriptor().AddHandlers(typeof(CreateOrderHandler).Assembly));\nservices.AddHandlerServicesDescriptor();\nusing var provider = services.BuildServiceProvider();\nvar descriptor = provider.GetRequiredService<HandlerServicesDescriptor>();\nvar discovery = descriptor.GenerateHandlerDiscoveries().Single(model => model.AbstractionType == nameof(ICommandHandler));\n\nConsole.WriteLine($\"Abstraction={discovery.AbstractionType}\");\nConsole.WriteLine($\"Implementations={discovery.ImplementationsCount}\");\nConsole.WriteLine($\"ReportHasHandler={descriptor.ToString().Contains(\"<CreateOrderHandler>\")}\");\n\npublic sealed class CreateOrderHandler : CommandHandler\n{\n    protected override void RegisterDelegates(IFireForgetRegistry<ICommand> handlers)\n    {\n        handlers.Register<CreateOrderCommand>(_ => { });\n    }\n}\n\npublic sealed record CreateOrderCommand(string OrderId) : Request, ICommand;"
+      }
+    },
+    {
+      "id": "9e5a78077f9e929a17bb8b9b",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.ServiceCollectionExtensions#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.ServiceCollectionExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing System.IO;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio;\nusing Savvyio.Dispatchers;\nusing Savvyio.Extensions.DependencyInjection;\n\nvar services = new ServiceCollection();\nservices.AddSavvyIO(options => options.EnableHandlerServicesDescriptor());\nservices.AddHandlerServicesDescriptor();\nservices.AddServiceLocator();\nservices.AddDataSource<AppDataSource>();\nservices.AddMarshaller<AppMarshaller>(provider => new AppMarshaller());\n\nusing var provider = services.BuildServiceProvider();\nvar locator = provider.GetRequiredService<IServiceLocator>();\nvar dataSource = provider.GetRequiredService<Savvyio.IDataSource>();\nvar marshaller = provider.GetRequiredService<IMarshaller>();\nvar descriptor = provider.GetRequiredService<Savvyio.IHandlerServicesDescriptor>();\n\nConsole.WriteLine($\"ServiceLocator={locator is not null}\");\nConsole.WriteLine($\"DataSource={dataSource is not null}\");\nConsole.WriteLine($\"Marshaller={marshaller is not null}\");\nConsole.WriteLine($\"HandlerDescriptor={descriptor is not null}\");\n\npublic sealed class AppDataSource : Savvyio.IDataSource { }\n\npublic sealed class AppMarshaller : IMarshaller\n{\n    public Stream Serialize<TValue>(TValue value) => Stream.Null;\n    public Stream Serialize(object value, Type inputType) => Stream.Null;\n    public TValue Deserialize<TValue>(Stream data) => default!;\n    public object Deserialize(Stream data, Type returnType) => null!;\n}"
       }
     },
     {
@@ -1507,6 +2576,98 @@
           "Microsoft.NETCore.App"
         ],
         "source": "using System;\nusing System.Linq;\nusing Microsoft.EntityFrameworkCore;\nusing Microsoft.EntityFrameworkCore.InMemory;\nusing Savvyio;\nusing Savvyio.Extensions.EFCore;\nusing Xunit;\n\nnamespace Savvyio.Extensions.EFCore;\n\npublic class EfCoreDbContextTest\n{\n    [Fact]\n    public async Task SaveChangesAsync_ShouldStoreProductInDatabase()\n    {\n        var options = new EfCoreDataSourceOptions\n        {\n            ContextConfigurator = builder => builder.UseInMemoryDatabase(\"catalog-context\"),\n            ModelConstructor = modelBuilder => modelBuilder.Entity<Product>().HasKey(product => product.Id)\n        };\n        using var context = new CatalogDbContext(options);\n        context.Products.Add(new Product(Guid.Parse(\"11111111-1111-1111-1111-111111111111\"), \"Starter kit\"));\n        await context.SaveChangesAsync();\n\n        var stored = context.Products.Single();\n\n        Assert.Equal(1, context.Products.Count());\n        Assert.Equal(\"Starter kit\", stored.Name);\n    }\n\n    public sealed class CatalogDbContext : EfCoreDbContext\n    {\n        public CatalogDbContext(EfCoreDataSourceOptions options) : base(options)\n        {\n        }\n\n        public DbSet<Product> Products => Set<Product>();\n\n        protected override void OnModelCreating(ModelBuilder modelBuilder)\n        {\n            base.OnModelCreating(modelBuilder);\n            modelBuilder.Entity<Product>().HasKey(product => product.Id);\n        }\n    }\n\n    public sealed class Product : IIdentity<Guid>\n    {\n        private Product()\n        {\n        }\n\n        public Product(Guid id, string name)\n        {\n            Id = id;\n            Name = name;\n        }\n\n        public Guid Id { get; private set; }\n\n        public string Name { get; private set; } = string.Empty;\n    }\n}"
+      }
+    },
+    {
+      "id": "a6012d25e6b57fdb7de66c3c",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.NATS.Commands.NatsCommandQueueOptions`1#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.NATS.Commands.NatsCommandQueueOptions`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection.NATS@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Savvyio.Extensions.DependencyInjection.NATS.Commands;\n\nvar options = new NatsCommandQueueOptions<AccountMarker>\n{\n    NatsUrl = new Uri(\"nats://localhost:4222\"),\n    Subject = \"account-commands\",\n    StreamName = \"savvyio-commands\",\n    ConsumerName = \"account-consumer\",\n    Expires = TimeSpan.FromSeconds(30)\n};\noptions.ValidateOptions();\n\nConsole.WriteLine($\"Subject={options.Subject}\");\nConsole.WriteLine($\"StreamName={options.StreamName}\");\nConsole.WriteLine($\"ConsumerName={options.ConsumerName}\");\nConsole.WriteLine($\"MaxMessages={options.MaxMessages}\");\nConsole.WriteLine($\"Heartbeat={options.Heartbeat}\");\n\npublic sealed class AccountMarker { }"
+      }
+    },
+    {
+      "id": "a70b3c76a6c3f5d578222441",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.Messaging.ServiceCollectionExtensions#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.Messaging.ServiceCollectionExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Commands@6.0.0",
+          "Savvyio.Commands.Messaging@6.0.0",
+          "Savvyio.Core@6.0.0",
+          "Savvyio.EventDriven@6.0.0",
+          "Savvyio.EventDriven.Messaging@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Cuemon.Extensions.IO@11.0.1"
+        ],
+        "source": "// Program.cs\nusing System;\nusing System.Collections.Generic;\nusing System.Threading;\nusing System.Threading.Tasks;\nusing Cuemon.Threading;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio;\nusing Savvyio.Commands;\nusing Savvyio.Commands.Messaging;\nusing Savvyio.EventDriven;\nusing Savvyio.EventDriven.Messaging;\nusing Savvyio.Extensions.DependencyInjection.Messaging;\nusing Savvyio.Messaging;\nusing IPointToPointChannel = Savvyio.Messaging.IPointToPointChannel<Savvyio.Commands.ICommand>;\nusing IPublishSubscribeChannel = Savvyio.Messaging.IPublishSubscribeChannel<Savvyio.EventDriven.IIntegrationEvent>;\n\nvar services = new ServiceCollection();\nservices.AddMessageQueue<OrderCommandQueue, ICommand>();\nservices.AddMessageBus<OrderEventBus, IIntegrationEvent>();\n\nusing var provider = services.BuildServiceProvider();\nvar queue = provider.GetRequiredService<IPointToPointChannel>();\nvar bus = provider.GetRequiredService<IPublishSubscribeChannel>();\n\nawait queue.SendAsync(new[] { new CreateOrderCommand(\"ORD-42\").ToMessage(new Uri(\"https://api.example.com/commands/orders\"), nameof(CreateOrderCommand)) });\nawait foreach (var message in queue.ReceiveAsync())\n{\n    Console.WriteLine($\"Queued={((CreateOrderCommand)message.Data).OrderId}\");\n}\n\nawait bus.SubscribeAsync((message, _) =>\n{\n    Console.WriteLine($\"Published={((OrderPlacedEvent)message.Data).OrderId}\");\n    return Task.CompletedTask;\n});\nawait bus.PublishAsync(new OrderPlacedEvent(\"ORD-42\").ToMessage(new Uri(\"https://api.example.com/events/orders\"), nameof(OrderPlacedEvent)));\n\npublic sealed class OrderCommandQueue : IPointToPointChannel<ICommand>\n{\n    private readonly Queue<IMessage<ICommand>> _messages = new();\n\n    public async IAsyncEnumerable<IMessage<ICommand>> ReceiveAsync(Action<AsyncOptions> setup = null)\n    {\n        await Task.CompletedTask;\n        while (_messages.Count > 0)\n        {\n            yield return _messages.Dequeue();\n        }\n    }\n\n    public Task SendAsync(IEnumerable<IMessage<ICommand>> messages, Action<AsyncOptions> setup = null)\n    {\n        foreach (var message in messages)\n        {\n            _messages.Enqueue(message);\n        }\n        return Task.CompletedTask;\n    }\n}\n\npublic sealed class OrderEventBus : IPublishSubscribeChannel<IIntegrationEvent>\n{\n    private Func<IMessage<IIntegrationEvent>, CancellationToken, Task> _handler;\n\n    public async Task PublishAsync(IMessage<IIntegrationEvent> message, Action<AsyncOptions> setup = null)\n    {\n        if (_handler != null)\n        {\n            await _handler(message, CancellationToken.None);\n        }\n    }\n\n    public Task SubscribeAsync(Func<IMessage<IIntegrationEvent>, CancellationToken, Task> asyncHandler, Action<SubscribeAsyncOptions> setup = null)\n    {\n        _handler = asyncHandler;\n        return Task.CompletedTask;\n    }\n}\n\npublic sealed record CreateOrderCommand(string OrderId) : Command;\n\npublic sealed record OrderPlacedEvent(string OrderId) : IntegrationEvent;"
+      }
+    },
+    {
+      "id": "a73dc3525419aade6456116a",
+      "exampleId": "Savvyio.Messaging.Cryptography.MessageExtensions#1",
+      "uid": "Savvyio.Messaging.Cryptography.MessageExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ],
+        "source": "using System;\nusing System.IO;\nusing System.Text;\nusing Savvyio;\nusing Savvyio.Messaging;\nusing Savvyio.Messaging.Cryptography;\n\nvar message = new Message<CreateOrderCommand>(\n    \"msg-42\",\n    new Uri(\"urn:orders\"),\n    \"orders.created\",\n    new CreateOrderCommand(\"ORD-42\"),\n    new DateTime(2026, 3, 15, 9, 30, 0, DateTimeKind.Utc));\nISignedMessage<CreateOrderCommand> signed = message.Sign(new DemoMarshaller(), options => options.SignatureSecret = new byte[] { 1, 2, 3 });\n\nConsole.WriteLine($\"Id={signed.Id}\");\nConsole.WriteLine($\"OrderId={signed.Data.OrderId}\");\nConsole.WriteLine($\"SignatureLength={signed.Signature.Length}\");\n\npublic sealed record CreateOrderCommand(string OrderId) : Request;\n\npublic sealed class DemoMarshaller : IMarshaller\n{\n    public Stream Serialize<TValue>(TValue value) => new MemoryStream(Encoding.UTF8.GetBytes(value?.ToString() ?? string.Empty));\n\n    public Stream Serialize(object value, Type inputType) => Serialize(value?.ToString() ?? string.Empty);\n\n    public TValue Deserialize<TValue>(Stream data) => throw new NotSupportedException();\n\n    public object Deserialize(Stream data, Type returnType) => throw new NotSupportedException();\n}"
+      }
+    },
+    {
+      "id": "a7d2fd9f11988ae957c0193e",
+      "exampleId": "Savvyio.Messaging.Message`1#1",
+      "uid": "Savvyio.Messaging.Message`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ],
+        "source": "using System;\nusing Savvyio;\nusing Savvyio.Messaging;\n\nvar message = new Message<CreateOrderCommand>(\n    \"msg-42\",\n    new Uri(\"urn:orders\"),\n    \"orders.create\",\n    new CreateOrderCommand(\"ORD-42\"),\n    new DateTime(2026, 3, 15, 9, 30, 0, DateTimeKind.Utc));\n\nConsole.WriteLine($\"Id={message.Id}\");\nConsole.WriteLine($\"Source={message.Source}\");\nConsole.WriteLine($\"Type={message.Type}\");\nConsole.WriteLine($\"OrderId={message.Data.OrderId}\");\n\npublic sealed record CreateOrderCommand(string OrderId) : Request;"
       }
     },
     {
@@ -1598,6 +2759,27 @@
       }
     },
     {
+      "id": "b2678345dde81e6f3bcec234",
+      "exampleId": "Savvyio.Extensions.SimpleQueueService.AmazonMessageReceiveOptions#1",
+      "uid": "Savvyio.Extensions.SimpleQueueService.AmazonMessageReceiveOptions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.SimpleQueueService@6.0.0"
+        ],
+        "source": "using System;\nusing Savvyio.Extensions.SimpleQueueService;\n\nvar options = new AmazonMessageOptions\n{\n    Credentials = new Amazon.Runtime.AnonymousAWSCredentials(),\n    Endpoint = Amazon.RegionEndpoint.EUWest1,\n    SourceQueue = new Uri(\"https://sqs.eu-west-1.amazonaws.com/123456789012/account-commands\")\n};\nAmazonMessageReceiveOptions receiveOptions = options.ReceiveContext;\nreceiveOptions.NumberOfMessagesToTakePerRequest = 50;\nreceiveOptions.PollingTimeout = TimeSpan.FromSeconds(45);\nreceiveOptions.VisibilityTimeout = TimeSpan.FromSeconds(90);\nreceiveOptions.AssumeMessageProcessed = false;\nreceiveOptions.RemoveProcessedMessages = false;\nreceiveOptions.UseApproximateNumberOfMessages = true;\noptions.ValidateOptions();\n\nConsole.WriteLine($\"BatchSize={receiveOptions.NumberOfMessagesToTakePerRequest}\");\nConsole.WriteLine($\"PollingTimeout={receiveOptions.PollingTimeout}\");\nConsole.WriteLine($\"VisibilityTimeout={receiveOptions.VisibilityTimeout}\");\nConsole.WriteLine($\"UseApproximate={receiveOptions.UseApproximateNumberOfMessages}\");"
+      }
+    },
+    {
       "id": "b4c7a849798c2c71a901e2e6",
       "exampleId": "Savvyio.Domain.DomainEventDispatcherExtensions#1",
       "uid": "Savvyio.Domain.DomainEventDispatcherExtensions",
@@ -1678,6 +2860,50 @@
       }
     },
     {
+      "id": "bba01ba05f48fabe119c77e4",
+      "exampleId": "Savvyio.EventDriven.Messaging.InMemoryEventBus#1",
+      "uid": "Savvyio.EventDriven.Messaging.InMemoryEventBus",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.EventDriven@6.0.0",
+          "Savvyio.EventDriven.Messaging@6.0.0"
+        ],
+        "source": "using System;\nusing System.Collections.Generic;\nusing System.Threading.Tasks;\nusing Savvyio.EventDriven;\nusing Savvyio.EventDriven.Messaging;\nusing Savvyio.Messaging;\n\nvar bus = new InMemoryEventBus();\nvar delivered = new List<string>();\nIMessage<IIntegrationEvent> message = new MemberInvitedEvent(\"jane@example.com\")\n    .ToMessage(new Uri(\"https://api.example.com/invitations\"), nameof(MemberInvitedEvent));\nawait bus.PublishAsync(message);\nawait bus.SubscribeAsync((received, _) =>\n{\n    if (received.Data is MemberInvitedEvent invited)\n    {\n        delivered.Add(invited.EmailAddress);\n    }\n\n    return Task.CompletedTask;\n});\n\nConsole.WriteLine($\"Delivered={string.Join(\",\", delivered)}\");\n\npublic sealed record MemberInvitedEvent(string EmailAddress) : IntegrationEvent;"
+      }
+    },
+    {
+      "id": "bfedf7ba8fbab1d9825a82a8",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.RabbitMQ.EventDriven.RabbitMqEventBusOptions`1#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.RabbitMQ.EventDriven.RabbitMqEventBusOptions`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection.RabbitMQ@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Savvyio.Extensions.DependencyInjection.RabbitMQ.EventDriven;\n\nvar options = new RabbitMqEventBusOptions<AccountMarker>\n{\n    AmqpUrl = new Uri(\"amqp://guest:guest@localhost:5672\"),\n    ExchangeName = \"account-events\",\n    Persistent = true\n};\noptions.ValidateOptions();\n\nConsole.WriteLine($\"ExchangeName={options.ExchangeName}\");\nConsole.WriteLine($\"Persistent={options.Persistent}\");\nConsole.WriteLine($\"AmqpUrl={options.AmqpUrl}\");\n\npublic sealed class AccountMarker { }"
+      }
+    },
+    {
       "id": "c35e2387a4ae767d7a60c5f7",
       "exampleId": "Savvyio.EventDriven.Messaging.CloudEvents.MessageExtensions#1",
       "uid": "Savvyio.EventDriven.Messaging.CloudEvents.MessageExtensions",
@@ -1698,6 +2924,28 @@
           "Savvyio.Messaging@6.0.0"
         ],
         "source": "// Program.cs\nusing System;\nusing Savvyio;\nusing Savvyio.EventDriven;\nusing Savvyio.EventDriven.Messaging.CloudEvents;\nusing Savvyio.Messaging;\n\nvar message = new Message<MemberCreatedEvent>(\"msg-42\", new Uri(\"https://api.example.com/members\"), \"members.created\", new MemberCreatedEvent(\"MEM-42\"));\nICloudEvent<MemberCreatedEvent> cloudEvent = message.ToCloudEvent();\n\nConsole.WriteLine($\"Specversion={cloudEvent.Specversion}\");\nConsole.WriteLine($\"Id={cloudEvent.Id}\");\nConsole.WriteLine($\"Type={cloudEvent.Type}\");\nConsole.WriteLine($\"MemberId={cloudEvent.Data.MemberId}\");\n\npublic sealed record MemberCreatedEvent(string MemberId) : Request, IIntegrationEvent;"
+      }
+    },
+    {
+      "id": "c3aca6bbade7b5fde6619ea7",
+      "exampleId": "Savvyio.Messaging.AcknowledgedEventArgs#1",
+      "uid": "Savvyio.Messaging.AcknowledgedEventArgs",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ],
+        "source": "using System;\nusing System.Threading.Tasks;\nusing Savvyio;\nusing Savvyio.Messaging;\n\nvar message = new Message<CreateOrderCommand>(\n    \"msg-42\",\n    new Uri(\"urn:orders\"),\n    \"orders.created\",\n    new CreateOrderCommand(\"ORD-42\"),\n    new DateTime(2026, 3, 15, 9, 30, 0, DateTimeKind.Utc));\nmessage.Properties[\"tenant\"] = \"eu-west\";\nAcknowledgedEventArgs observed = null;\nmessage.Acknowledged += (_, args) =>\n{\n    observed = args;\n    return Task.CompletedTask;\n};\nawait message.AcknowledgeAsync();\n\nConsole.WriteLine($\"Tenant={observed.Properties[\"tenant\"]}\");\nConsole.WriteLine($\"PropertiesCount={observed.Properties.Count}\");\n\npublic sealed record CreateOrderCommand(string OrderId) : Request;"
       }
     },
     {
@@ -1768,6 +3016,27 @@
           "Microsoft.NETCore.App"
         ],
         "source": "using System;\nusing Microsoft.EntityFrameworkCore;\nusing Microsoft.EntityFrameworkCore.InMemory;\nusing Savvyio;\nusing Savvyio.Extensions.EFCore;\nusing Xunit;\n\nnamespace Savvyio.Extensions.EFCore;\n\npublic class EfCoreDataSourceOptionsTest\n{\n    [Fact]\n    public void ModelConstructor_ShouldConfigureModelWithRequiredProperties()\n    {\n        var options = new EfCoreDataSourceOptions\n        {\n            ContextConfigurator = builder => builder.UseInMemoryDatabase(\"catalog-options\"),\n            ModelConstructor = modelBuilder =>\n            {\n                modelBuilder.Entity<Product>().HasKey(product => product.Id);\n                modelBuilder.Entity<Product>().Property(product => product.Name).IsRequired();\n            }\n        };\n        using var source = new EfCoreDataSource(options);\n        var entityType = source.DbContext.Model.FindEntityType(typeof(Product));\n\n        Assert.NotNull(entityType);\n        var nameProperty = entityType!.FindProperty(nameof(Product.Name));\n        Assert.NotNull(nameProperty);\n        Assert.Equal(\"Microsoft.EntityFrameworkCore.InMemory\", source.DbContext.Database.ProviderName);\n        Assert.Equal(typeof(Product), entityType.ClrType);\n        Assert.False(nameProperty!.IsNullable);\n    }\n\n    public sealed class Product : IIdentity<Guid>\n    {\n        private Product()\n        {\n        }\n\n        public Product(Guid id, string name)\n        {\n            Id = id;\n            Name = name;\n        }\n\n        public Guid Id { get; private set; }\n\n        public string Name { get; private set; } = string.Empty;\n    }\n}"
+      }
+    },
+    {
+      "id": "c96b5bfaeea38126660e879e",
+      "exampleId": "Savvyio.Handlers.OrphanedHandlerException#1",
+      "uid": "Savvyio.Handlers.OrphanedHandlerException",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ],
+        "source": "using System;\nusing Savvyio;\nusing Savvyio.Commands;\nusing Savvyio.Handlers;\n\nvar request = new PlaceOrderCommand(\"ORD-42\");\ntry\n{\n    throw OrphanedHandlerException.Create<ICommand, ICommandHandler>(request, nameof(request));\n}\ncatch (OrphanedHandlerException exception)\n{\n    Console.WriteLine($\"Parameter={exception.ParamName}\");\n    Console.WriteLine($\"Message={exception.Message}\");\n}\n\npublic sealed record PlaceOrderCommand(string OrderId) : Request, ICommand;"
       }
     },
     {
@@ -1871,9 +3140,9 @@
       }
     },
     {
-      "id": "ce9bd9ce012710e6d571f1a9",
-      "exampleId": "Savvyio.Extensions.SimpleQueueService.AmazonMessageReceiveOptions#1",
-      "uid": "Savvyio.Extensions.SimpleQueueService.AmazonMessageReceiveOptions",
+      "id": "d2c41943d689be3ef12798a0",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.ServiceProviderExtensions#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.ServiceProviderExtensions",
       "fenceOrdinal": 1,
       "strategy": "standalone",
       "transports": [
@@ -1886,9 +3155,56 @@
         "mode": "console",
         "framework": "net10.0",
         "dependsOn": [
-          "Savvyio.Extensions.SimpleQueueService@6.0.0"
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Microsoft.Extensions.Logging.Abstractions@11.0.1"
         ],
-        "source": "using System;\nusing Savvyio.Extensions.SimpleQueueService;\n\nvar options = new AmazonMessageOptions\n{\n    Credentials = new Amazon.Runtime.AnonymousAWSCredentials(),\n    Endpoint = Amazon.RegionEndpoint.EUWest1,\n    SourceQueue = new Uri(\"https://sqs.eu-west-1.amazonaws.com/123456789012/account-commands\")\n};\noptions.ReceiveContext.NumberOfMessagesToTakePerRequest = 50;\noptions.ReceiveContext.PollingTimeout = TimeSpan.FromSeconds(45);\noptions.ReceiveContext.VisibilityTimeout = TimeSpan.FromSeconds(90);\noptions.ReceiveContext.AssumeMessageProcessed = false;\noptions.ReceiveContext.RemoveProcessedMessages = false;\noptions.ReceiveContext.UseApproximateNumberOfMessages = true;\noptions.ValidateOptions();\n\nConsole.WriteLine($\"BatchSize={options.ReceiveContext.NumberOfMessagesToTakePerRequest}\");\nConsole.WriteLine($\"PollingTimeout={options.ReceiveContext.PollingTimeout}\");\nConsole.WriteLine($\"VisibilityTimeout={options.ReceiveContext.VisibilityTimeout}\");\nConsole.WriteLine($\"UseApproximate={options.ReceiveContext.UseApproximateNumberOfMessages}\");"
+        "source": "// Program.cs\nusing System;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Logging;\nusing Savvyio.Extensions.DependencyInjection;\n\nvar services = new ServiceCollection();\nservices.AddSavvyIO(options => options.EnableHandlerServicesDescriptor());\nservices.AddHandlerServicesDescriptor();\nvar logger = new CapturingLogger();\nservices.AddSingleton<ILogger<HandlerDiscoveryLogCategory>>(logger);\n\nusing var provider = services.BuildServiceProvider();\nprovider.WriteHandlerDiscoveriesToLog<HandlerDiscoveryLogCategory>();\n\nConsole.WriteLine($\"Logged={logger.LastMessage is not null}\");\n\npublic sealed class HandlerDiscoveryLogCategory { }\n\npublic sealed class CapturingLogger : ILogger<HandlerDiscoveryLogCategory>\n{\n    public string LastMessage { get; private set; }\n\n    public IDisposable BeginScope<TState>(TState state) where TState : notnull => null;\n\n    public bool IsEnabled(LogLevel logLevel) => true;\n\n    public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception exception, Func<TState, Exception, string> formatter)\n    {\n        LastMessage = formatter(state, exception);\n    }\n}"
+      }
+    },
+    {
+      "id": "d434d38c735c13ccc8a5c226",
+      "exampleId": "Savvyio.Messaging.MessageOptions#1",
+      "uid": "Savvyio.Messaging.MessageOptions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Messaging@6.0.0"
+        ],
+        "source": "using System;\nusing Savvyio.Messaging;\n\nvar options = new MessageOptions\n{\n    MessageId = \"msg-42\",\n    Time = new DateTime(2026, 7, 1, 0, 0, 0, DateTimeKind.Utc)\n};\noptions.ValidateOptions();\n\nConsole.WriteLine($\"MessageId={options.MessageId}\");\nConsole.WriteLine($\"Time={options.Time.Value:O}\");"
+      }
+    },
+    {
+      "id": "d578d6daedaf51f628be73a1",
+      "exampleId": "Savvyio.Extensions.Text.Json.JsonSerializerOptionsExtensions#1",
+      "uid": "Savvyio.Extensions.Text.Json.JsonSerializerOptionsExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "test",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.Text.Json@6.0.0",
+          "xunit.v3@4.0.3"
+        ],
+        "frameworkReferences": [
+          "Microsoft.NETCore.App"
+        ],
+        "source": "using System.Text.Json;\nusing Savvyio.Extensions.Text.Json;\nusing Savvyio.Extensions.Text.Json.Converters;\nusing Xunit;\n\nnamespace Savvyio.Extensions.Text.Json;\n\npublic class JsonSerializerOptionsExtensionsTest\n{\n    [Fact]\n    public void Clone_ShouldCopyOptionsAndApplySetupWithoutChangingSource()\n    {\n        var options = new JsonSerializerOptions\n        {\n            PropertyNamingPolicy = JsonNamingPolicy.CamelCase\n        };\n        options.Converters.Add(new DateTimeConverter());\n\n        var clone = options.Clone(copy => copy.WriteIndented = true);\n        var json = JsonSerializer.Serialize(new OrderDocument(\"ORD-42\"), clone);\n\n        Assert.NotSame(options, clone);\n        Assert.Equal(JsonNamingPolicy.CamelCase, clone.PropertyNamingPolicy);\n        Assert.True(clone.WriteIndented);\n        Assert.False(options.WriteIndented);\n        Assert.Single(clone.Converters);\n        Assert.Single(options.Converters);\n        Assert.Contains(\"\\\"id\\\": \\\"ORD-42\\\"\", json);\n        Assert.Contains(\"\\n\", json);\n    }\n\n    public sealed record OrderDocument(string Id);\n}"
       }
     },
     {
@@ -1917,6 +3233,72 @@
           "Microsoft.NETCore.App"
         ],
         "source": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\nusing Savvyio.Domain.EventSourcing;\nusing Savvyio.Extensions.EFCore.Domain.EventSourcing;\nusing Savvyio.Extensions.Text.Json;\nusing Savvyio.Handlers;\nusing Xunit;\n\nnamespace Savvyio.Extensions.EFCore.Domain.EventSourcing;\n\npublic class EfCoreTracedAggregateEntityExtensionsTest\n{\n    [Fact]\n    public void ToTracedDomainEvent_ShouldRehydrateSerializedDomainEvent()\n    {\n        var id = Guid.Parse(\"11111111-1111-1111-1111-111111111111\");\n        var aggregate = new OrderTimeline(id, \"PO-7001\");\n        var marshaller = new JsonMarshaller();\n        var entity = new EfCoreTracedAggregateEntity<OrderTimeline, Guid>(aggregate, aggregate.Events.Single(), marshaller);\n        var rehydrated = (OrderPlaced)entity.ToTracedDomainEvent(typeof(OrderPlaced), marshaller);\n\n        Assert.Equal(id, rehydrated.OrderId);\n        Assert.Equal(\"PO-7001\", rehydrated.OrderNumber);\n    }\n\n    public sealed class OrderTimeline : TracedAggregateRoot<Guid>\n    {\n        public OrderTimeline(Guid id, string orderNumber) : base()\n        {\n            AddEvent(new OrderPlaced(id, orderNumber));\n        }\n\n        private OrderTimeline(Guid id, IEnumerable<ITracedDomainEvent> events) : base(id, events)\n        {\n        }\n\n        public string OrderNumber { get; private set; } = string.Empty;\n\n        protected override void RegisterDelegates(IFireForgetRegistry<ITracedDomainEvent> handler)\n        {\n            handler.Register<OrderPlaced>(orderEvent =>\n            {\n                Id = orderEvent.OrderId;\n                OrderNumber = orderEvent.OrderNumber;\n            });\n        }\n    }\n\n    public sealed record OrderPlaced(Guid OrderId, string OrderNumber) : TracedDomainEvent;\n}"
+      }
+    },
+    {
+      "id": "d6b92d01ac2afeb82780fbe1",
+      "exampleId": "Savvyio.HandlerServiceAssemblyModel#1",
+      "uid": "Savvyio.HandlerServiceAssemblyModel",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Commands@6.0.0",
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0"
+        ],
+        "source": "using System;\nusing System.Linq;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio;\nusing Savvyio.Commands;\nusing Savvyio.Extensions.DependencyInjection;\nusing Savvyio.Handlers;\n\nvar services = new ServiceCollection();\nservices.AddSavvyIO(options => options.EnableHandlerServicesDescriptor().AddHandlers(typeof(CreateOrderHandler).Assembly));\nservices.AddHandlerServicesDescriptor();\nusing var provider = services.BuildServiceProvider();\nvar descriptor = provider.GetRequiredService<HandlerServicesDescriptor>();\nvar discovery = descriptor.GenerateHandlerDiscoveries().Single(model => model.AbstractionType == nameof(ICommandHandler));\nHandlerServiceAssemblyModel assemblyModel = discovery.Assemblies.Single();\n\nConsole.WriteLine($\"HasAssemblyName={!string.IsNullOrWhiteSpace(assemblyModel.Name)}\");\nConsole.WriteLine($\"Implementations={assemblyModel.Implementations.Count()}\");\n\npublic sealed class CreateOrderHandler : CommandHandler\n{\n    protected override void RegisterDelegates(IFireForgetRegistry<ICommand> handlers)\n    {\n        handlers.Register<CreateOrderCommand>(_ => { });\n    }\n}\n\npublic sealed record CreateOrderCommand(string OrderId) : Request, ICommand;"
+      }
+    },
+    {
+      "id": "d6f2365d6b8f89510504e667",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.QueueStorage.AzureQueueOptions`1#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.QueueStorage.AzureQueueOptions`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection.QueueStorage@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Savvyio.Extensions.DependencyInjection.QueueStorage;\n\nvar options = new AzureQueueOptions<AccountMarker>\n{\n    ConnectionString = \"UseDevelopmentStorage=true\",\n    QueueName = \"account-commands\"\n};\noptions.ValidateOptions();\n\nConsole.WriteLine($\"QueueName={options.QueueName}\");\nConsole.WriteLine($\"ConnectionString={options.ConnectionString}\");\nConsole.WriteLine($\"MaxNumberOfMessages={Savvyio.Extensions.QueueStorage.AzureQueueOptions.MaxNumberOfMessages}\");\n\npublic sealed class AccountMarker { }"
+      }
+    },
+    {
+      "id": "d7de3750b7fcf79c799f29c9",
+      "exampleId": "Savvyio.Queries.SavvyioOptionsExtensions#1",
+      "uid": "Savvyio.Queries.SavvyioOptionsExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Queries@6.0.0"
+        ],
+        "source": "using System;\nusing System.Linq;\nusing Savvyio;\nusing Savvyio.Handlers;\nusing Savvyio.Queries;\n\nvar options = new SavvyioOptions()\n    .AddQueryHandler<GetOrderTotalHandler>()\n    .AddQueryDispatcher();\n\nConsole.WriteLine($\"HandlerRegistered={options.HandlerImplementationTypes.Contains(typeof(GetOrderTotalHandler))}\");\nConsole.WriteLine($\"DispatcherRegistered={options.DispatcherImplementationTypes.Contains(typeof(QueryDispatcher))}\");\nConsole.WriteLine($\"Handlers={options.HandlerImplementationTypes.Count}\");\nConsole.WriteLine($\"Dispatchers={options.DispatcherImplementationTypes.Count}\");\n\npublic sealed class GetOrderTotalHandler : QueryHandler\n{\n    protected override void RegisterDelegates(IRequestReplyRegistry<IQuery> handlers)\n    {\n        handlers.Register<GetOrderTotalQuery, decimal>(_ => 42m);\n    }\n}\n\npublic sealed record GetOrderTotalQuery(string OrderId) : Request, IQuery<decimal>;"
       }
     },
     {
@@ -1989,6 +3371,54 @@
       }
     },
     {
+      "id": "e0209611bbcdecb4939629be",
+      "exampleId": "Savvyio.Extensions.Text.Json.Converters.MetadataDictionaryConverter#1",
+      "uid": "Savvyio.Extensions.Text.Json.Converters.MetadataDictionaryConverter",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "test",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0",
+          "xunit.v3@4.0.3"
+        ],
+        "frameworkReferences": [
+          "Microsoft.NETCore.App"
+        ],
+        "source": "using System.Text.Json;\nusing Savvyio;\nusing Savvyio.Extensions.Text.Json.Converters;\nusing Xunit;\n\nnamespace Savvyio.Extensions.Text.Json.Converters;\n\npublic class MetadataDictionaryConverterTest\n{\n    [Fact]\n    public void MetadataDictionaryConverter_ShouldRoundTripMetadataValues()\n    {\n        var options = new JsonSerializerOptions\n        {\n            PropertyNamingPolicy = JsonNamingPolicy.CamelCase\n        };\n        options.Converters.Add(new MetadataDictionaryConverter());\n        IMetadataDictionary metadata = new MetadataDictionary\n        {\n            [\"tenant\"] = \"northwind\",\n            [\"attempts\"] = 3L\n        };\n\n        var json = JsonSerializer.Serialize(metadata, options);\n        var restored = JsonSerializer.Deserialize<IMetadataDictionary>(json, options);\n\n        Assert.Contains(\"\\\"tenant\\\":\\\"northwind\\\"\", json);\n        Assert.NotNull(restored);\n        Assert.Equal(\"northwind\", restored![\"tenant\"]);\n        Assert.Equal(3L, restored[\"attempts\"]);\n    }\n}"
+      }
+    },
+    {
+      "id": "e0c8d4c08db1e72e9fc3d188",
+      "exampleId": "Savvyio.Messaging.Cryptography.SignedMessageExtensions#1",
+      "uid": "Savvyio.Messaging.Cryptography.SignedMessageExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ],
+        "source": "using System;\nusing System.IO;\nusing System.Text;\nusing Savvyio;\nusing Savvyio.Messaging;\nusing Savvyio.Messaging.Cryptography;\n\nvar message = new Message<CreateOrderCommand>(\n    \"msg-42\",\n    new Uri(\"urn:orders\"),\n    \"orders.created\",\n    new CreateOrderCommand(\"ORD-42\"),\n    new DateTime(2026, 3, 15, 9, 30, 0, DateTimeKind.Utc));\nvar signed = message.Sign(new DemoMarshaller(), options => options.SignatureSecret = new byte[] { 1, 2, 3 });\nsigned.CheckSignature(new DemoMarshaller(), options => options.SignatureSecret = new byte[] { 1, 2, 3 });\nvar wrongSecretRejected = false;\ntry\n{\n    signed.CheckSignature(new DemoMarshaller(), options => options.SignatureSecret = new byte[] { 9, 8, 7 });\n}\ncatch (ArgumentOutOfRangeException)\n{\n    wrongSecretRejected = true;\n}\n\nConsole.WriteLine($\"SignatureValid=True\");\nConsole.WriteLine($\"WrongSecretRejected={wrongSecretRejected}\");\n\npublic sealed record CreateOrderCommand(string OrderId) : Request;\n\npublic sealed class DemoMarshaller : IMarshaller\n{\n    public Stream Serialize<TValue>(TValue value) => new MemoryStream(Encoding.UTF8.GetBytes(value?.ToString() ?? string.Empty));\n\n    public Stream Serialize(object value, Type inputType) => Serialize(value?.ToString() ?? string.Empty);\n\n    public TValue Deserialize<TValue>(Stream data) => throw new NotSupportedException();\n\n    public object Deserialize(Stream data, Type returnType) => throw new NotSupportedException();\n}"
+      }
+    },
+    {
       "id": "e2518eddbe89aae635907ae5",
       "exampleId": "Savvyio.EventDriven.SavvyioOptionsExtensions#1",
       "uid": "Savvyio.EventDriven.SavvyioOptionsExtensions",
@@ -2011,6 +3441,27 @@
       }
     },
     {
+      "id": "e5a787320b876e9944455e42",
+      "exampleId": "Savvyio.SavvyioOptions#1",
+      "uid": "Savvyio.SavvyioOptions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ],
+        "source": "using System;\nusing Savvyio;\nusing Savvyio.Dispatchers;\nusing Savvyio.Handlers;\n\nvar options = new SavvyioOptions()\n    .EnableHandlerDiscovery()\n    .EnableDispatcherDiscovery()\n    .EnableHandlerServicesDescriptor()\n    .AddHandler<IFireForgetHandler<IRequest>, IRequest, CreateOrderHandler>()\n    .AddDispatcher<IDispatcher, RecordingDispatcher>();\n\nConsole.WriteLine($\"Handlers={options.HandlerImplementationTypes.Count}\");\nConsole.WriteLine($\"Dispatchers={options.DispatcherImplementationTypes.Count}\");\nConsole.WriteLine($\"HandlerDiscovery={options.AllowHandlerDiscovery}\");\nConsole.WriteLine($\"DispatcherDiscovery={options.AllowDispatcherDiscovery}\");\nConsole.WriteLine($\"Descriptor={options.IncludeHandlerServicesDescriptor}\");\n\npublic sealed class RecordingDispatcher : IDispatcher\n{\n}\n\npublic sealed class CreateOrderHandler : IFireForgetHandler<IRequest>\n{\n    public IFireForgetActivator<IRequest> Delegates =>\n        HandlerFactory.CreateFireForget<IRequest>(registry => registry.Register<CreateOrderCommand>(_ => { }));\n}\n\npublic sealed record CreateOrderCommand(string OrderId) : Request;"
+      }
+    },
+    {
       "id": "eafd30bd9ad30384ce157968",
       "exampleId": "Savvyio.Extensions.Mediator#1",
       "uid": "Savvyio.Extensions.Mediator",
@@ -2030,6 +3481,30 @@
           "Savvyio.Extensions.Dispatchers@6.0.0"
         ],
         "source": "using System;\nusing System.Collections.Generic;\nusing Savvyio;\nusing Savvyio.Commands;\nusing Savvyio.Dispatchers;\nusing Savvyio.Extensions;\nusing Savvyio.Handlers;\n\nvar handler = new CreateOrderHandler();\nvar locator = new ServiceLocator(serviceType =>\n    serviceType == typeof(ICommandHandler) ? new ICommandHandler[] { handler } : Array.Empty<object>());\nvar mediator = new Mediator(locator);\nmediator.Commit(new CreateOrderCommand(\"SO-42\"));\n\nConsole.WriteLine($\"ProcessedOrders={handler.ProcessedOrders.Count}\");\nConsole.WriteLine($\"LastOrder={handler.ProcessedOrders[0]}\");\n\npublic sealed class CreateOrderHandler : ICommandHandler\n{\n    public List<string> ProcessedOrders { get; } = new();\n\n    public IFireForgetActivator<ICommand> Delegates =>\n        HandlerFactory.CreateFireForget<ICommand>(r =>\n            r.Register<CreateOrderCommand>(cmd => ProcessedOrders.Add(cmd.OrderId)));\n}\n\npublic sealed record CreateOrderCommand(string OrderId) : Request, ICommand;"
+      }
+    },
+    {
+      "id": "eb3e8007c6fcfd4fcf76e0c3",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.Dapper.ServiceCollectionExtensions#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.Dapper.ServiceCollectionExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.Dapper@6.0.0",
+          "Cuemon.Extensions.IO@11.0.1",
+          "Microsoft.Data.Sqlite@11.0.1"
+        ],
+        "source": "// Program.cs\nusing System;\nusing System.Collections.Generic;\nusing System.Threading.Tasks;\nusing Cuemon.Threading;\nusing Microsoft.Data.Sqlite;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio.Data;\nusing Savvyio.Extensions.DependencyInjection.Dapper;\n\nvar services = new ServiceCollection();\nservices.AddDapperDataSource(options => options.ConnectionFactory = () => new SqliteConnection(\"Data Source=:memory:\"));\nservices.AddDapperDataStore<OrderProjectionStore, OrderProjection>();\n\nusing var provider = services.BuildServiceProvider();\nvar source = provider.GetRequiredService<Savvyio.Extensions.Dapper.IDapperDataSource>();\nvar store = provider.GetRequiredService<IPersistentDataStore<OrderProjection, Savvyio.Extensions.Dapper.DapperQueryOptions>>();\nvar projection = await store.GetByIdAsync(42);\n\nConsole.WriteLine($\"DataSourceState={source.State}\");\nConsole.WriteLine($\"Projection={projection.Id}:{projection.Status}\");\n\npublic sealed class OrderProjection\n{\n    public long Id { get; set; }\n\n    public string Status { get; set; } = string.Empty;\n}\n\npublic sealed class OrderProjectionStore : Savvyio.Extensions.Dapper.DapperDataStore<OrderProjection, Savvyio.Extensions.Dapper.DapperQueryOptions>\n{\n    public OrderProjectionStore(Savvyio.Extensions.Dapper.IDapperDataSource source) : base(source)\n    {\n    }\n\n    public override Task CreateAsync(OrderProjection dto, Action<AsyncOptions> setup = null) => Task.CompletedTask;\n\n    public override Task UpdateAsync(OrderProjection dto, Action<AsyncOptions> setup = null) => Task.CompletedTask;\n\n    public override Task<OrderProjection> GetByIdAsync(object id, Action<AsyncOptions> setup = null)\n    {\n        return Task.FromResult(new OrderProjection { Id = Convert.ToInt64(id), Status = \"Pending\" });\n    }\n\n    public override Task<IEnumerable<OrderProjection>> FindAllAsync(Action<Savvyio.Extensions.Dapper.DapperQueryOptions> setup = null)\n    {\n        return Task.FromResult<IEnumerable<OrderProjection>>(Array.Empty<OrderProjection>());\n    }\n\n    public override Task DeleteAsync(OrderProjection dto, Action<AsyncOptions> setup = null) => Task.CompletedTask;\n}"
       }
     },
     {
@@ -2075,6 +3550,32 @@
           "Savvyio.EventDriven@6.0.0"
         ],
         "source": "// Program.cs\nusing System;\nusing System.Collections.Generic;\nusing Savvyio;\nusing Savvyio.Dispatchers;\nusing Savvyio.EventDriven;\nusing Savvyio.Handlers;\n\nvar handler = new AccountCreatedHandler();\nvar locator = new ServiceLocator(serviceType =>\n    serviceType == typeof(IIntegrationEventHandler) ? new[] { handler } : Array.Empty<object>());\nvar dispatcher = new IntegrationEventDispatcher(locator);\ndispatcher.Publish(new AccountCreatedEvent(\"ACC-42\", \"alice@example.com\"));\n\nConsole.WriteLine($\"NotifiedEmails={string.Join(\",\", handler.NotifiedEmails)}\");\n\npublic sealed class AccountCreatedHandler : IIntegrationEventHandler\n{\n    public List<string> NotifiedEmails { get; } = new();\n\n    public IFireForgetActivator<IIntegrationEvent> Delegates =>\n        HandlerFactory.CreateFireForget<IIntegrationEvent>(r =>\n            r.Register<AccountCreatedEvent>(e => NotifiedEmails.Add(e.Email)));\n}\n\npublic sealed record AccountCreatedEvent(string AccountId, string Email) : Request, IIntegrationEvent;"
+      }
+    },
+    {
+      "id": "eec614dc6b41db8ac6a49c2d",
+      "exampleId": "Savvyio.Extensions.Text.Json.Converters.RequestConverter#1",
+      "uid": "Savvyio.Extensions.Text.Json.Converters.RequestConverter",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "test",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0",
+          "xunit.v3@4.0.3"
+        ],
+        "frameworkReferences": [
+          "Microsoft.NETCore.App"
+        ],
+        "source": "using System.Text.Json;\nusing Savvyio;\nusing Savvyio.Extensions.Text.Json.Converters;\nusing Xunit;\n\nnamespace Savvyio.Extensions.Text.Json.Converters;\n\npublic class RequestConverterTest\n{\n    [Fact]\n    public void RequestConverter_ShouldRoundTripCommandThroughRequestInterface()\n    {\n        var options = new JsonSerializerOptions\n        {\n            PropertyNamingPolicy = JsonNamingPolicy.CamelCase\n        };\n        options.Converters.Add(new RequestConverter());\n        IRequest request = new CreateOrderCommand(\"SO-42\", 2);\n\n        var json = JsonSerializer.Serialize(request, options);\n        var restored = JsonSerializer.Deserialize<CreateOrderCommand>(json, options);\n\n        Assert.Contains(\"\\\"orderId\\\":\\\"SO-42\\\"\", json);\n        Assert.NotNull(restored);\n        Assert.Equal(\"SO-42\", restored!.OrderId);\n        Assert.Equal(2, restored.Quantity);\n    }\n\n    public sealed record CreateOrderCommand(string OrderId, int Quantity) : IRequest;\n}"
       }
     },
     {
@@ -2127,6 +3628,28 @@
           "Microsoft.NETCore.App"
         ],
         "source": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\nusing Microsoft.EntityFrameworkCore;\nusing Microsoft.EntityFrameworkCore.InMemory;\nusing Savvyio.Domain.EventSourcing;\nusing Savvyio.Extensions.EFCore;\nusing Savvyio.Extensions.EFCore.Domain.EventSourcing;\nusing Savvyio.Extensions.Text.Json;\nusing Savvyio.Handlers;\nusing Xunit;\n\nnamespace Savvyio.Extensions.EFCore.Domain.EventSourcing;\n\npublic class EfCoreTracedAggregateRepositoryTest\n{\n    [Fact]\n    public async Task GetByIdAsync_ShouldRehydrateTracedAggregate()\n    {\n        var id = Guid.Parse(\"11111111-1111-1111-1111-111111111111\");\n        var options = new EfCoreDataSourceOptions\n        {\n            ContextConfigurator = builder => builder.UseInMemoryDatabase(\"orders-event-sourcing\"),\n            ModelConstructor = modelBuilder => modelBuilder.AddEventSourcing<OrderTimeline, Guid>()\n        };\n        using var source = new EfCoreDataSource(options);\n        var repository = new EfCoreTracedAggregateRepository<OrderTimeline, Guid>(source, new JsonMarshaller());\n        repository.Add(new OrderTimeline(id, \"PO-8001\"));\n        await source.SaveChangesAsync();\n\n        var loaded = await repository.GetByIdAsync(id);\n\n        Assert.NotNull(loaded);\n        Assert.Equal(\"PO-8001\", loaded!.OrderNumber);\n        Assert.Equal(1L, loaded.Version);\n    }\n\n    public sealed class OrderTimeline : TracedAggregateRoot<Guid>\n    {\n        public OrderTimeline(Guid id, string orderNumber) : base()\n        {\n            AddEvent(new OrderPlaced(id, orderNumber));\n        }\n\n        private OrderTimeline(Guid id, IEnumerable<ITracedDomainEvent> events) : base(id, events)\n        {\n        }\n\n        public string OrderNumber { get; private set; } = string.Empty;\n\n        protected override void RegisterDelegates(IFireForgetRegistry<ITracedDomainEvent> handler)\n        {\n            handler.Register<OrderPlaced>(orderEvent =>\n            {\n                Id = orderEvent.OrderId;\n                OrderNumber = orderEvent.OrderNumber;\n            });\n        }\n    }\n\n    public sealed record OrderPlaced(Guid OrderId, string OrderNumber) : TracedDomainEvent;\n}"
+      }
+    },
+    {
+      "id": "f2583d7dff0e3bf025fc7a2a",
+      "exampleId": "Savvyio.Messaging.MessageExtensions#1",
+      "uid": "Savvyio.Messaging.MessageExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ],
+        "source": "using System;\nusing Savvyio;\nusing Savvyio.Messaging;\n\nvar original = new Message<CreateOrderCommand>(\n    \"msg-42\",\n    new Uri(\"urn:orders\"),\n    \"orders.created\",\n    new CreateOrderCommand(\"ORD-42\"),\n    new DateTime(2026, 3, 15, 9, 30, 0, DateTimeKind.Utc));\nvar clone = original.Clone();\n\nConsole.WriteLine($\"NewInstance={!ReferenceEquals(original, clone)}\");\nConsole.WriteLine($\"ClonedId={clone.Id}\");\nConsole.WriteLine($\"ClonedOrder={clone.Data.OrderId}\");\n\npublic sealed record CreateOrderCommand(string OrderId) : Request;"
       }
     },
     {
@@ -2219,6 +3742,28 @@
       }
     },
     {
+      "id": "f91210d081dbb1fbec7ac08f",
+      "exampleId": "Savvyio.Queries.QueryDispatcher#1",
+      "uid": "Savvyio.Queries.QueryDispatcher",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Queries@6.0.0"
+        ],
+        "source": "using System;\nusing Savvyio;\nusing Savvyio.Dispatchers;\nusing Savvyio.Handlers;\nusing Savvyio.Queries;\n\nvar handler = new GetOrderTotalHandler();\nvar dispatcher = new QueryDispatcher(new ServiceLocator(serviceType =>\n    serviceType == typeof(IQueryHandler) ? new IQueryHandler[] { handler } : Array.Empty<object>()));\nvar total = dispatcher.Query(new GetOrderTotalQuery(\"ORD-42\"));\n\nConsole.WriteLine($\"Total={total}\");\n\npublic sealed class GetOrderTotalHandler : QueryHandler\n{\n    protected override void RegisterDelegates(IRequestReplyRegistry<IQuery> handlers)\n    {\n        handlers.Register<GetOrderTotalQuery, decimal>(query => query.OrderId.Length * 10m);\n    }\n}\n\npublic sealed record GetOrderTotalQuery(string OrderId) : Request, IQuery<decimal>;"
+      }
+    },
+    {
       "id": "f961fac3e52d8f0bb3aa0c1b",
       "exampleId": "Savvyio.Commands.SavvyioOptionsExtensions#1",
       "uid": "Savvyio.Commands.SavvyioOptionsExtensions",
@@ -2238,6 +3783,29 @@
           "Savvyio.Core@6.0.0"
         ],
         "source": "// Program.cs\nusing System;\nusing Savvyio;\nusing Savvyio.Commands;\nusing Savvyio.Handlers;\n\nvar options = new SavvyioOptions()\n    .AddCommandHandler<CreateOrderHandler>()\n    .AddCommandDispatcher();\n\nConsole.WriteLine($\"HandlerServiceTypes={options.HandlerServiceTypes.Count}\");\nConsole.WriteLine($\"HandlerImplementationTypes={options.HandlerImplementationTypes.Count}\");\nConsole.WriteLine($\"DispatcherServiceTypes={options.DispatcherServiceTypes.Count}\");\nConsole.WriteLine($\"DispatcherImplementationTypes={options.DispatcherImplementationTypes.Count}\");\n\npublic sealed class CreateOrderHandler : ICommandHandler\n{\n    public IFireForgetActivator<ICommand> Delegates => HandlerFactory.CreateFireForget<ICommand>(registry => registry.Register<CreateOrderCommand>(_ => { }));\n}\n\npublic sealed record CreateOrderCommand(string OrderId) : Request, ICommand;"
+      }
+    },
+    {
+      "id": "fc529c727a5f0e5786e35941",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.QueueStorage.EventDriven.AzureEventBus`1#1",
+      "uid": "Savvyio.Extensions.DependencyInjection.QueueStorage.EventDriven.AzureEventBus`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.QueueStorage@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Microsoft.Extensions.DependencyInjection;\nusing Savvyio.Extensions.DependencyInjection;\nusing Savvyio.Extensions.DependencyInjection.QueueStorage;\nusing Savvyio.Extensions.DependencyInjection.QueueStorage.EventDriven;\nusing Savvyio.Extensions.Text.Json;\n\nvar services = new ServiceCollection();\nservices.AddMarshaller<JsonMarshaller>();\nservices.AddAzureEventBus<AccountMarker>(\n    azureQueueSetup: options =>\n    {\n        options.ConnectionString = \"UseDevelopmentStorage=true\";\n        options.QueueName = \"account-events\";\n    },\n    azureEventBusSetup: options =>\n    {\n        options.TopicEndpoint = new Uri(\"https://account.westeurope-1.eventgrid.azure.net/api/events\");\n    });\n\nawait using var provider = services.BuildServiceProvider();\nvar bus = provider.GetRequiredService<AzureEventBus<AccountMarker>>();\nvar configureQueue = provider.GetRequiredService<Action<AzureQueueOptions<AccountMarker>>>();\nvar queueOptions = new AzureQueueOptions<AccountMarker>();\nconfigureQueue(queueOptions);\nvar configureBus = provider.GetRequiredService<Action<AzureEventBusOptions<AccountMarker>>>();\nvar busOptions = new AzureEventBusOptions<AccountMarker>();\nconfigureBus(busOptions);\n\nConsole.WriteLine($\"EventBusResolved={bus is not null}\");\nConsole.WriteLine($\"QueueName={queueOptions.QueueName}\");\nConsole.WriteLine($\"TopicEndpoint={busOptions.TopicEndpoint}\");\n\npublic sealed class AccountMarker { }"
       }
     }
   ]

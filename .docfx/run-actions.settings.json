@@ -329,8 +329,8 @@
       "uid": "Savvyio.Extensions.Dapper.DapperDataSource",
       "exampleId": "Savvyio.Extensions.Dapper.DapperDataSource#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "2F6686E3EDB4D2EC4E5BAC9449F1CB2CE44D26A10247AB590B95EE6D7C8CCDD4",
-      "whitespaceSha256": "2F6686E3EDB4D2EC4E5BAC9449F1CB2CE44D26A10247AB590B95EE6D7C8CCDD4",
+      "sourceSha256": "46D2652AFF4F47DEAAB052E2BABD712AE96C6DA007B84B4DA60B6C2355E68AE8",
+      "whitespaceSha256": "46D2652AFF4F47DEAAB052E2BABD712AE96C6DA007B84B4DA60B6C2355E68AE8",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -345,8 +345,8 @@
       "uid": "Savvyio.Extensions.Dapper.DapperDataSourceOptions",
       "exampleId": "Savvyio.Extensions.Dapper.DapperDataSourceOptions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "360616E69B3065DDF7D4A817E1F118A8BCDA8D73FB9FCCDDF36B1919AC4E0787",
-      "whitespaceSha256": "360616E69B3065DDF7D4A817E1F118A8BCDA8D73FB9FCCDDF36B1919AC4E0787",
+      "sourceSha256": "AB3CFD6243D9E43978B7AA6A3696309A3DCB15492B22F0B1DB1404569C43BDFD",
+      "whitespaceSha256": "AB3CFD6243D9E43978B7AA6A3696309A3DCB15492B22F0B1DB1404569C43BDFD",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -393,8 +393,8 @@
       "uid": "Savvyio.Extensions.DependencyInjection.Dapper.DapperDataSourceOptions`1",
       "exampleId": "Savvyio.Extensions.DependencyInjection.Dapper.DapperDataSourceOptions`1#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "0AF7EDD4E41D01678A755F1BA976827F01642CDCE38C377C4CA7264814DEED58",
-      "whitespaceSha256": "0AF7EDD4E41D01678A755F1BA976827F01642CDCE38C377C4CA7264814DEED58",
+      "sourceSha256": "D9D5EB091C9C2B11847A2C887422F21BD26D03AFEDDD6874DC92AA02A87F6570",
+      "whitespaceSha256": "D9D5EB091C9C2B11847A2C887422F21BD26D03AFEDDD6874DC92AA02A87F6570",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -409,8 +409,8 @@
       "uid": "Savvyio.Extensions.DependencyInjection.Dapper.DapperDataSource`1",
       "exampleId": "Savvyio.Extensions.DependencyInjection.Dapper.DapperDataSource`1#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "D54D488C40DB2F16AC7F61372CBF14DE10864A14AEB6C92D9437F755636DB6CA",
-      "whitespaceSha256": "D54D488C40DB2F16AC7F61372CBF14DE10864A14AEB6C92D9437F755636DB6CA",
+      "sourceSha256": "C8FE4F040A5C2F2CF269885A9BF9F1CB01B7E4E010F2535EF16A481FB6E3F30F",
+      "whitespaceSha256": "C8FE4F040A5C2F2CF269885A9BF9F1CB01B7E4E010F2535EF16A481FB6E3F30F",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -425,8 +425,8 @@
       "uid": "Savvyio.Extensions.DependencyInjection.Dapper.ServiceCollectionExtensions",
       "exampleId": "Savvyio.Extensions.DependencyInjection.Dapper.ServiceCollectionExtensions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "180E3ADD734520B86C756CA4B799CBB65A436E77D7C8AA9A19D72204A88FF994",
-      "whitespaceSha256": "180E3ADD734520B86C756CA4B799CBB65A436E77D7C8AA9A19D72204A88FF994",
+      "sourceSha256": "1F7F0E3714B255C2A05AA903FAB5B4DC51020B2EBA3C03AA76195A66E0759737",
+      "whitespaceSha256": "1F7F0E3714B255C2A05AA903FAB5B4DC51020B2EBA3C03AA76195A66E0759737",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -443,8 +443,8 @@
       "uid": "Savvyio.Extensions.DependencyInjection.DapperExtensions.DapperExtensionsDataStore`2",
       "exampleId": "Savvyio.Extensions.DependencyInjection.DapperExtensions.DapperExtensionsDataStore`2#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "D2892CD475F85D55138159EE94A1EE8001424FD05CA47B1BD156E8662F10EEF8",
-      "whitespaceSha256": "D2892CD475F85D55138159EE94A1EE8001424FD05CA47B1BD156E8662F10EEF8",
+      "sourceSha256": "069237D483023A3028792D6F92A7CE79F148FA008B7E7BF4AFD104C34072E982",
+      "whitespaceSha256": "069237D483023A3028792D6F92A7CE79F148FA008B7E7BF4AFD104C34072E982",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -461,8 +461,8 @@
       "uid": "Savvyio.Extensions.DependencyInjection.DapperExtensions.ServiceCollectionExtensions",
       "exampleId": "Savvyio.Extensions.DependencyInjection.DapperExtensions.ServiceCollectionExtensions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "3AAD280392A2EFAE77DD04FC8D8F6B14DD49303702D93402A8E29B11EC61A264",
-      "whitespaceSha256": "3AAD280392A2EFAE77DD04FC8D8F6B14DD49303702D93402A8E29B11EC61A264",
+      "sourceSha256": "7CBE59D09625DC50E087884D04D92AE97431378F011735630F30F2FFF78295CA",
+      "whitespaceSha256": "7CBE59D09625DC50E087884D04D92AE97431378F011735630F30F2FFF78295CA",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -883,19 +883,15 @@
       "uid": "Savvyio.Extensions.DependencyInjection.Text.Json.ServiceCollectionExtensions",
       "exampleId": "Savvyio.Extensions.DependencyInjection.Text.Json.ServiceCollectionExtensions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "B117BF120589A046390605545BEFD8FBDEBE36D831C67161A89FEF31BE083064",
-      "whitespaceSha256": "B117BF120589A046390605545BEFD8FBDEBE36D831C67161A89FEF31BE083064",
+      "sourceSha256": "6F8900D784C570E7D61EBD49A9DB92EBCC5EE92C8C210514F16A941ACF05F31C",
+      "whitespaceSha256": "6F8900D784C570E7D61EBD49A9DB92EBCC5EE92C8C210514F16A941ACF05F31C",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net10.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
-          "Savvyio.Extensions.DependencyInjection.Text.Json@6.0.0",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Savvyio.Extensions.DependencyInjection.Text.Json@6.0.0"
         ]
       }
     },
@@ -903,22 +899,18 @@
       "uid": "Savvyio.Extensions.EFCore.Domain.DomainEventDispatcherExtensions",
       "exampleId": "Savvyio.Extensions.EFCore.Domain.DomainEventDispatcherExtensions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "B670ABB5178F846FA65D9918EB1CF1ECFBEC472DEC84A59022FFDCB609ABB3CF",
-      "whitespaceSha256": "B670ABB5178F846FA65D9918EB1CF1ECFBEC472DEC84A59022FFDCB609ABB3CF",
+      "sourceSha256": "75E26D3F91333584DE48F143675F4970C1DAA83213DB99539BE8A900EDBD77D7",
+      "whitespaceSha256": "75E26D3F91333584DE48F143675F4970C1DAA83213DB99539BE8A900EDBD77D7",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net11.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
           "Savvyio.Domain@6.0.0",
           "Savvyio.Extensions.EFCore.Domain@6.0.0",
           "Microsoft.EntityFrameworkCore@11.0.1",
-          "Microsoft.EntityFrameworkCore.InMemory@11.0.1",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
         ]
       },
       "csrunImage": "codebeltnet/csrun:11"
@@ -927,11 +919,11 @@
       "uid": "Savvyio.Extensions.EFCore.Domain.EfCoreAggregateDataSource",
       "exampleId": "Savvyio.Extensions.EFCore.Domain.EfCoreAggregateDataSource#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "5257B13CC7F6B0E0E6BB4662104AC4EDF70BA0E864A7D0373C0684462FF69D56",
-      "whitespaceSha256": "5257B13CC7F6B0E0E6BB4662104AC4EDF70BA0E864A7D0373C0684462FF69D56",
+      "sourceSha256": "799FB0B31C9D1D65337B21101DB18D6488BF33DDE77F906B694A9220DE4515EF",
+      "whitespaceSha256": "799FB0B31C9D1D65337B21101DB18D6488BF33DDE77F906B694A9220DE4515EF",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net11.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
@@ -939,11 +931,7 @@
           "Savvyio.Extensions.EFCore@6.0.0",
           "Savvyio.Extensions.EFCore.Domain@6.0.0",
           "Microsoft.EntityFrameworkCore@11.0.1",
-          "Microsoft.EntityFrameworkCore.InMemory@11.0.1",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
         ]
       },
       "csrunImage": "codebeltnet/csrun:11"
@@ -952,11 +940,11 @@
       "uid": "Savvyio.Extensions.EFCore.Domain.EfCoreAggregateRepository`2",
       "exampleId": "Savvyio.Extensions.EFCore.Domain.EfCoreAggregateRepository`2#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "F0CF15598418E2567DCE76201D70520233A9E9B2BD817947E2D6B4FC18841030",
-      "whitespaceSha256": "F0CF15598418E2567DCE76201D70520233A9E9B2BD817947E2D6B4FC18841030",
+      "sourceSha256": "6A9B0E444B76935CCDFA6831A253B0D532258F827023F626A41A672983EA305E",
+      "whitespaceSha256": "6A9B0E444B76935CCDFA6831A253B0D532258F827023F626A41A672983EA305E",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net11.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
@@ -964,11 +952,7 @@
           "Savvyio.Extensions.EFCore@6.0.0",
           "Savvyio.Extensions.EFCore.Domain@6.0.0",
           "Microsoft.EntityFrameworkCore@11.0.1",
-          "Microsoft.EntityFrameworkCore.InMemory@11.0.1",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
         ]
       },
       "csrunImage": "codebeltnet/csrun:11"
@@ -977,22 +961,18 @@
       "uid": "Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateEntityOptions",
       "exampleId": "Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateEntityOptions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "2171184CBA6E6B73FA10B401E2D2B4C2C0CF1B8735C01B2CB0E83EAC921DBCA0",
-      "whitespaceSha256": "2171184CBA6E6B73FA10B401E2D2B4C2C0CF1B8735C01B2CB0E83EAC921DBCA0",
+      "sourceSha256": "76039945C0AAAE67EBE2B7715FB5A888EB5602206D86FC39A940C0D584D4CC78",
+      "whitespaceSha256": "76039945C0AAAE67EBE2B7715FB5A888EB5602206D86FC39A940C0D584D4CC78",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net11.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
           "Savvyio.Domain.EventSourcing@6.0.0",
           "Savvyio.Extensions.EFCore.Domain.EventSourcing@6.0.0",
           "Microsoft.EntityFrameworkCore@11.0.1",
-          "Microsoft.EntityFrameworkCore.InMemory@11.0.1",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
         ]
       },
       "csrunImage": "codebeltnet/csrun:11"
@@ -1001,11 +981,11 @@
       "uid": "Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateRepository`2",
       "exampleId": "Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateRepository`2#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "5A64EA943D8D26D12177555D0FEF5A7D879DFEE8599FAA5E522B91FF09A5D881",
-      "whitespaceSha256": "5A64EA943D8D26D12177555D0FEF5A7D879DFEE8599FAA5E522B91FF09A5D881",
+      "sourceSha256": "5B2B1E8048AD048C2C14C524EE67E67AFBEB5DC35632B20F5CF1BDB601DD32CE",
+      "whitespaceSha256": "5B2B1E8048AD048C2C14C524EE67E67AFBEB5DC35632B20F5CF1BDB601DD32CE",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net11.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
@@ -1014,11 +994,7 @@
           "Savvyio.Extensions.EFCore.Domain.EventSourcing@6.0.0",
           "Savvyio.Extensions.Text.Json@6.0.0",
           "Microsoft.EntityFrameworkCore@11.0.1",
-          "Microsoft.EntityFrameworkCore.InMemory@11.0.1",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
         ]
       },
       "csrunImage": "codebeltnet/csrun:11"
@@ -1027,8 +1003,8 @@
       "uid": "Savvyio.Extensions.DapperExtensions.DapperExtensionsDataStore`1",
       "exampleId": "Savvyio.Extensions.DapperExtensions.DapperExtensionsDataStore`1#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "28DC85937DA8FBFE875D04C91251E325D565B6FF5F2BBB68F165FDB61D41F4D9",
-      "whitespaceSha256": "28DC85937DA8FBFE875D04C91251E325D565B6FF5F2BBB68F165FDB61D41F4D9",
+      "sourceSha256": "0E6ADBDF863E62988A546D5A277EB809FCBF9EFF69DBF3EA525A4B8B1138D3B9",
+      "whitespaceSha256": "0E6ADBDF863E62988A546D5A277EB809FCBF9EFF69DBF3EA525A4B8B1138D3B9",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -1036,7 +1012,7 @@
         "dependsOn": [
           "Savvyio.Extensions.Dapper@6.0.0",
           "Savvyio.Extensions.DapperExtensions@6.0.0",
-          "DapperExtensions.StrongNameReference@1.12.0",
+          "DapperExtensions.StrongNameReference@2.1.100",
           "Microsoft.Data.Sqlite@11.0.1"
         ]
       }
@@ -1045,21 +1021,17 @@
       "uid": "Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateEntityExtensions",
       "exampleId": "Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateEntityExtensions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "FC5587EE61A2918D42A221870204D42C683863999E8A087193E74FDDEC483B30",
-      "whitespaceSha256": "FC5587EE61A2918D42A221870204D42C683863999E8A087193E74FDDEC483B30",
+      "sourceSha256": "D709446502C7F6FAB190CF58812A353F2A484022FEDEA06EE7143CCCCDA6F7DD",
+      "whitespaceSha256": "D709446502C7F6FAB190CF58812A353F2A484022FEDEA06EE7143CCCCDA6F7DD",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net10.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
           "Savvyio.Domain.EventSourcing@6.0.0",
           "Savvyio.Extensions.EFCore.Domain.EventSourcing@6.0.0",
-          "Savvyio.Extensions.Text.Json@6.0.0",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Savvyio.Extensions.Text.Json@6.0.0"
         ]
       }
     },
@@ -1067,21 +1039,17 @@
       "uid": "Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateEntity`2",
       "exampleId": "Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateEntity`2#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "2B8E6ED94079B79000089964C59FCD5F8B6A565E7432539A2B06C3101F826A4B",
-      "whitespaceSha256": "2B8E6ED94079B79000089964C59FCD5F8B6A565E7432539A2B06C3101F826A4B",
+      "sourceSha256": "99236FF24688234277EAC7867D3A50FC2DBAEB02C26038D4843A6820956EF917",
+      "whitespaceSha256": "99236FF24688234277EAC7867D3A50FC2DBAEB02C26038D4843A6820956EF917",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net10.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
           "Savvyio.Domain.EventSourcing@6.0.0",
           "Savvyio.Extensions.EFCore.Domain.EventSourcing@6.0.0",
-          "Savvyio.Extensions.Text.Json@6.0.0",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Savvyio.Extensions.Text.Json@6.0.0"
         ]
       }
     },
@@ -1089,11 +1057,11 @@
       "uid": "Savvyio.Extensions.EFCore.Domain.EventSourcing.ModelBuilderExtensions",
       "exampleId": "Savvyio.Extensions.EFCore.Domain.EventSourcing.ModelBuilderExtensions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "A2F4049D22031C1F53B3EFE45A695552368127F0B1ABA39A38166F1E5D7E318F",
-      "whitespaceSha256": "A2F4049D22031C1F53B3EFE45A695552368127F0B1ABA39A38166F1E5D7E318F",
+      "sourceSha256": "7903546AA7F1D0E4CE640428B2B47AB8CB51725B31152276D1AFE9E8338A9E11",
+      "whitespaceSha256": "7903546AA7F1D0E4CE640428B2B47AB8CB51725B31152276D1AFE9E8338A9E11",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net11.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
@@ -1101,11 +1069,7 @@
           "Savvyio.Extensions.EFCore@6.0.0",
           "Savvyio.Extensions.EFCore.Domain.EventSourcing@6.0.0",
           "Microsoft.EntityFrameworkCore@11.0.1",
-          "Microsoft.EntityFrameworkCore.InMemory@11.0.1",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
         ]
       },
       "csrunImage": "codebeltnet/csrun:11"
@@ -1114,21 +1078,17 @@
       "uid": "Savvyio.Extensions.EFCore.EfCoreDataSource",
       "exampleId": "Savvyio.Extensions.EFCore.EfCoreDataSource#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "2F3EDDF8074E4573147E8095A2C1AEEC3BBB198CEC71D6C25848DE39FD2E6513",
-      "whitespaceSha256": "2F3EDDF8074E4573147E8095A2C1AEEC3BBB198CEC71D6C25848DE39FD2E6513",
+      "sourceSha256": "C066AFDC76B7947681058FADF973430AA78F6A8BA4AD860EE2807D558965DFA4",
+      "whitespaceSha256": "C066AFDC76B7947681058FADF973430AA78F6A8BA4AD860EE2807D558965DFA4",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net11.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
           "Savvyio.Extensions.EFCore@6.0.0",
           "Microsoft.EntityFrameworkCore@11.0.1",
-          "Microsoft.EntityFrameworkCore.InMemory@11.0.1",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
         ]
       },
       "csrunImage": "codebeltnet/csrun:11"
@@ -1137,21 +1097,17 @@
       "uid": "Savvyio.Extensions.EFCore.EfCoreDataSourceOptions",
       "exampleId": "Savvyio.Extensions.EFCore.EfCoreDataSourceOptions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "70D5D4F752857A75D77D79D2AAB12085FA05F17A258763E6DBBD84E78F717299",
-      "whitespaceSha256": "70D5D4F752857A75D77D79D2AAB12085FA05F17A258763E6DBBD84E78F717299",
+      "sourceSha256": "5CF28C4944C334255F31EEAE10F3309A16C6C8E5CCB41188A55A792296EFDF04",
+      "whitespaceSha256": "5CF28C4944C334255F31EEAE10F3309A16C6C8E5CCB41188A55A792296EFDF04",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net11.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
           "Savvyio.Extensions.EFCore@6.0.0",
           "Microsoft.EntityFrameworkCore@11.0.1",
-          "Microsoft.EntityFrameworkCore.InMemory@11.0.1",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
         ]
       },
       "csrunImage": "codebeltnet/csrun:11"
@@ -1160,21 +1116,17 @@
       "uid": "Savvyio.Extensions.EFCore.EfCoreDbContext",
       "exampleId": "Savvyio.Extensions.EFCore.EfCoreDbContext#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "C2FF4BEF8D675C3EF6F20B3534FEB20B1587BCBF857C519365A6891FEF0486C7",
-      "whitespaceSha256": "C2FF4BEF8D675C3EF6F20B3534FEB20B1587BCBF857C519365A6891FEF0486C7",
+      "sourceSha256": "BC0E367A9827AA37E8BB553185A589E20823235511E3302213A7169D546F01C1",
+      "whitespaceSha256": "BC0E367A9827AA37E8BB553185A589E20823235511E3302213A7169D546F01C1",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net11.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
           "Savvyio.Extensions.EFCore@6.0.0",
           "Microsoft.EntityFrameworkCore@11.0.1",
-          "Microsoft.EntityFrameworkCore.InMemory@11.0.1",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
         ]
       },
       "csrunImage": "codebeltnet/csrun:11"
@@ -1183,21 +1135,17 @@
       "uid": "Savvyio.Extensions.EFCore.EfCoreRepository`2",
       "exampleId": "Savvyio.Extensions.EFCore.EfCoreRepository`2#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "B2E23355897D78CF41AD393F181E130F8E061515048657ECF6FD194F5A5493D0",
-      "whitespaceSha256": "B2E23355897D78CF41AD393F181E130F8E061515048657ECF6FD194F5A5493D0",
+      "sourceSha256": "1D403489F98660938586F0D31EF674193D753271307CA6747B5C3FD4AAE72857",
+      "whitespaceSha256": "1D403489F98660938586F0D31EF674193D753271307CA6747B5C3FD4AAE72857",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net11.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
           "Savvyio.Extensions.EFCore@6.0.0",
           "Microsoft.EntityFrameworkCore@11.0.1",
-          "Microsoft.EntityFrameworkCore.InMemory@11.0.1",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
         ]
       },
       "csrunImage": "codebeltnet/csrun:11"
@@ -1206,21 +1154,17 @@
       "uid": "Savvyio.Extensions.EFCore.EfCoreDataStore`1",
       "exampleId": "Savvyio.Extensions.EFCore.EfCoreDataStore`1#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "71C369EECEA6C95187715EA8D7ED0472674A2CD5B86915B0DBE4DB72776DD0FC",
-      "whitespaceSha256": "71C369EECEA6C95187715EA8D7ED0472674A2CD5B86915B0DBE4DB72776DD0FC",
+      "sourceSha256": "B2D603BD48E6247701889A1524993D0D1E81050623601E685FD286E17F1AE7CA",
+      "whitespaceSha256": "B2D603BD48E6247701889A1524993D0D1E81050623601E685FD286E17F1AE7CA",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net11.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
           "Savvyio.Extensions.EFCore@6.0.0",
           "Microsoft.EntityFrameworkCore@11.0.1",
-          "Microsoft.EntityFrameworkCore.InMemory@11.0.1",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
         ]
       },
       "csrunImage": "codebeltnet/csrun:11"
@@ -1229,21 +1173,17 @@
       "uid": "Savvyio.Extensions.EFCore.EfCoreQueryOptions`1",
       "exampleId": "Savvyio.Extensions.EFCore.EfCoreQueryOptions`1#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "6E9C9B51C7255A8452CAC1CD226EAA732F7520407DD52C5EEEB3CA8DDBC06537",
-      "whitespaceSha256": "6E9C9B51C7255A8452CAC1CD226EAA732F7520407DD52C5EEEB3CA8DDBC06537",
+      "sourceSha256": "F8DB95696E202E3452B701BB72D3F648944E4993AFEFD2B296F91D13BF10D9BE",
+      "whitespaceSha256": "F8DB95696E202E3452B701BB72D3F648944E4993AFEFD2B296F91D13BF10D9BE",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net11.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
           "Savvyio.Extensions.EFCore@6.0.0",
           "Microsoft.EntityFrameworkCore@11.0.1",
-          "Microsoft.EntityFrameworkCore.InMemory@11.0.1",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
         ]
       },
       "csrunImage": "codebeltnet/csrun:11"
@@ -1252,20 +1192,16 @@
       "uid": "Savvyio.Extensions.EFCore.Domain.EventSourcing.TracedDomainEventExtensions",
       "exampleId": "Savvyio.Extensions.EFCore.Domain.EventSourcing.TracedDomainEventExtensions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "E1F373EA174D79B8B132E33A9B9A6BEE95871016E8B44093C776B57E167BA772",
-      "whitespaceSha256": "E1F373EA174D79B8B132E33A9B9A6BEE95871016E8B44093C776B57E167BA772",
+      "sourceSha256": "A326C8D1F9BDCF5A3D24C1FF44C944C9C0B2E076C766288F1BC31975B3F081D6",
+      "whitespaceSha256": "A326C8D1F9BDCF5A3D24C1FF44C944C9C0B2E076C766288F1BC31975B3F081D6",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net10.0",
         "dependsOn": [
           "Savvyio.Domain.EventSourcing@6.0.0",
           "Savvyio.Extensions.EFCore.Domain.EventSourcing@6.0.0",
-          "Savvyio.Extensions.Text.Json@6.0.0",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Savvyio.Extensions.Text.Json@6.0.0"
         ]
       }
     },
@@ -1273,20 +1209,16 @@
       "uid": "Savvyio.Extensions.Newtonsoft.Json.Converters.AggregateRootConverter`1",
       "exampleId": "Savvyio.Extensions.Newtonsoft.Json.Converters.AggregateRootConverter`1#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "ABA7368C3DA4CC99CB85E565BF3B23BFC0E1E63C8F542146F7884F6369E9C16E",
-      "whitespaceSha256": "ABA7368C3DA4CC99CB85E565BF3B23BFC0E1E63C8F542146F7884F6369E9C16E",
+      "sourceSha256": "C3BD04E035114A2CA303FB5C49D3ABB2A3AE62FE064237D20BABEA53EB9E45F0",
+      "whitespaceSha256": "C3BD04E035114A2CA303FB5C49D3ABB2A3AE62FE064237D20BABEA53EB9E45F0",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net10.0",
         "dependsOn": [
           "Savvyio.Domain@6.0.0",
           "Savvyio.Extensions.Newtonsoft.Json@6.0.0",
-          "Newtonsoft.Json@13.0.4",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Newtonsoft.Json@13.0.4"
         ]
       }
     },
@@ -1294,21 +1226,17 @@
       "uid": "Savvyio.Extensions.Newtonsoft.Json.Converters.MessageConverter",
       "exampleId": "Savvyio.Extensions.Newtonsoft.Json.Converters.MessageConverter#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "3A49BE842CDF72098D9F15E06ACED09054CDBD3DACD14FA76546889C63493E71",
-      "whitespaceSha256": "3A49BE842CDF72098D9F15E06ACED09054CDBD3DACD14FA76546889C63493E71",
+      "sourceSha256": "BFDFFF710193AF1968D77AB882334C3F86642B80A10BD4453934B2B1356F8664",
+      "whitespaceSha256": "BFDFFF710193AF1968D77AB882334C3F86642B80A10BD4453934B2B1356F8664",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net10.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
           "Savvyio.Extensions.Newtonsoft.Json@6.0.0",
           "Savvyio.Messaging@6.0.0",
-          "Newtonsoft.Json@13.0.4",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Newtonsoft.Json@13.0.4"
         ]
       }
     },
@@ -1316,20 +1244,16 @@
       "uid": "Savvyio.Extensions.Newtonsoft.Json.Converters.RequestConverter",
       "exampleId": "Savvyio.Extensions.Newtonsoft.Json.Converters.RequestConverter#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "6A00562A77549218C2D9446114B408B6C861B50B5E0EA89F44EE55941F7DC5B7",
-      "whitespaceSha256": "6A00562A77549218C2D9446114B408B6C861B50B5E0EA89F44EE55941F7DC5B7",
+      "sourceSha256": "640388C1D2B9F1AD74B11444BF2AFDFBC90EDB535E4BBE6817F7FF748EA6ED05",
+      "whitespaceSha256": "640388C1D2B9F1AD74B11444BF2AFDFBC90EDB535E4BBE6817F7FF748EA6ED05",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net10.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
           "Savvyio.Extensions.Newtonsoft.Json@6.0.0",
-          "Newtonsoft.Json@13.0.4",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Newtonsoft.Json@13.0.4"
         ]
       }
     },
@@ -1337,20 +1261,16 @@
       "uid": "Savvyio.Extensions.Newtonsoft.Json.Converters.SingleValueObjectConverter",
       "exampleId": "Savvyio.Extensions.Newtonsoft.Json.Converters.SingleValueObjectConverter#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "C68626B48644D79712574AF51107A6EE262498BA819A3878B0B0CB0A02212FD0",
-      "whitespaceSha256": "C68626B48644D79712574AF51107A6EE262498BA819A3878B0B0CB0A02212FD0",
+      "sourceSha256": "F9E94D2D487E5EA07E2A88DC86493E549ACC4FC3593D9178EF97E616B002FBF2",
+      "whitespaceSha256": "F9E94D2D487E5EA07E2A88DC86493E549ACC4FC3593D9178EF97E616B002FBF2",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net10.0",
         "dependsOn": [
           "Savvyio.Domain@6.0.0",
           "Savvyio.Extensions.Newtonsoft.Json@6.0.0",
-          "Newtonsoft.Json@13.0.4",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Newtonsoft.Json@13.0.4"
         ]
       }
     },
@@ -1358,20 +1278,16 @@
       "uid": "Savvyio.Extensions.Newtonsoft.Json.Converters.ValueObjectConverter",
       "exampleId": "Savvyio.Extensions.Newtonsoft.Json.Converters.ValueObjectConverter#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "3DA1A8D567B4EE80A0123AE53001366F379EE66855D496E858522E5F52F68F5A",
-      "whitespaceSha256": "3DA1A8D567B4EE80A0123AE53001366F379EE66855D496E858522E5F52F68F5A",
+      "sourceSha256": "37DF2C4D5D3C6A25C52487DD7C0A9D5DAED5AF4291F92A60959F783301AE36DF",
+      "whitespaceSha256": "37DF2C4D5D3C6A25C52487DD7C0A9D5DAED5AF4291F92A60959F783301AE36DF",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net10.0",
         "dependsOn": [
           "Savvyio.Domain@6.0.0",
           "Savvyio.Extensions.Newtonsoft.Json@6.0.0",
-          "Newtonsoft.Json@13.0.4",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Newtonsoft.Json@13.0.4"
         ]
       }
     },
@@ -1379,21 +1295,17 @@
       "uid": "Savvyio.Extensions.Newtonsoft.Json.JsonConverterExtensions",
       "exampleId": "Savvyio.Extensions.Newtonsoft.Json.JsonConverterExtensions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "99CB5E511366A3D8755AF666171A8321C13F0FDA96E943C288B2FF017D77AC3B",
-      "whitespaceSha256": "99CB5E511366A3D8755AF666171A8321C13F0FDA96E943C288B2FF017D77AC3B",
+      "sourceSha256": "910C20D47C339FF075B9C41E0A93AFB688E274CF4F4692CC6B14A13605B83B89",
+      "whitespaceSha256": "910C20D47C339FF075B9C41E0A93AFB688E274CF4F4692CC6B14A13605B83B89",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net10.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
           "Savvyio.Extensions.Newtonsoft.Json@6.0.0",
           "Savvyio.Messaging@6.0.0",
-          "Newtonsoft.Json@13.0.4",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Newtonsoft.Json@13.0.4"
         ]
       }
     },
@@ -1401,19 +1313,15 @@
       "uid": "Savvyio.Extensions.Newtonsoft.Json.JsonSerializerExtensions",
       "exampleId": "Savvyio.Extensions.Newtonsoft.Json.JsonSerializerExtensions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "F058695B00974E72CE4DA96EA9F33503BC6B253C83B27F55873610019C35DD7E",
-      "whitespaceSha256": "F058695B00974E72CE4DA96EA9F33503BC6B253C83B27F55873610019C35DD7E",
+      "sourceSha256": "A74FE2E81ACF8CC18C561A8CA5DED2DAF73CA904B0B79804E80B8A1678EE2EB8",
+      "whitespaceSha256": "A74FE2E81ACF8CC18C561A8CA5DED2DAF73CA904B0B79804E80B8A1678EE2EB8",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net10.0",
         "dependsOn": [
           "Savvyio.Extensions.Newtonsoft.Json@6.0.0",
-          "Newtonsoft.Json@13.0.4",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Newtonsoft.Json@13.0.4"
         ]
       }
     },
@@ -1421,20 +1329,16 @@
       "uid": "Savvyio.Extensions.Newtonsoft.Json.NewtonsoftJsonMarshaller",
       "exampleId": "Savvyio.Extensions.Newtonsoft.Json.NewtonsoftJsonMarshaller#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "21A4A1F8EB129897CDC4FCD047F666E92577AA5AFB0484D32B1B421EA5E853C8",
-      "whitespaceSha256": "21A4A1F8EB129897CDC4FCD047F666E92577AA5AFB0484D32B1B421EA5E853C8",
+      "sourceSha256": "E4AC3B71906431D4692EE5A1A66165E7C5D86419346B43B657D0AFF4044B2992",
+      "whitespaceSha256": "E4AC3B71906431D4692EE5A1A66165E7C5D86419346B43B657D0AFF4044B2992",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net10.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
           "Savvyio.Extensions.Newtonsoft.Json@6.0.0",
-          "Newtonsoft.Json@13.0.4",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Newtonsoft.Json@13.0.4"
         ]
       }
     },
@@ -1442,11 +1346,11 @@
       "uid": "Savvyio.Extensions.DependencyInjection.EFCore.Domain.EfCoreAggregateDataSource`1",
       "exampleId": "Savvyio.Extensions.DependencyInjection.EFCore.Domain.EfCoreAggregateDataSource`1#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "BFF7E644AB80704CD9ECD80761214BFA59B199480E8C543EFA1A48D796941B7E",
-      "whitespaceSha256": "BFF7E644AB80704CD9ECD80761214BFA59B199480E8C543EFA1A48D796941B7E",
+      "sourceSha256": "FCEE898FDBC2453517DA25D42DA4A8D009AB0CD10DCC4B4FAC1E5052E92CF313",
+      "whitespaceSha256": "FCEE898FDBC2453517DA25D42DA4A8D009AB0CD10DCC4B4FAC1E5052E92CF313",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net11.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
@@ -1454,11 +1358,7 @@
           "Savvyio.Extensions.DependencyInjection.EFCore@6.0.0",
           "Savvyio.Extensions.DependencyInjection.EFCore.Domain@6.0.0",
           "Microsoft.EntityFrameworkCore@11.0.1",
-          "Microsoft.EntityFrameworkCore.InMemory@11.0.1",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
         ]
       },
       "csrunImage": "codebeltnet/csrun:11"
@@ -1467,11 +1367,11 @@
       "uid": "Savvyio.Extensions.DependencyInjection.EFCore.Domain.EfCoreAggregateRepository`3",
       "exampleId": "Savvyio.Extensions.DependencyInjection.EFCore.Domain.EfCoreAggregateRepository`3#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "A2CC452F8D976C74338BE73071EAA8865E0301DF916081CFDF2A17FCDCCBB5D2",
-      "whitespaceSha256": "A2CC452F8D976C74338BE73071EAA8865E0301DF916081CFDF2A17FCDCCBB5D2",
+      "sourceSha256": "DF53581111F8D3C4C9BFFCE8853CDE6D0597C115483D8DD7821C639696F3E4D7",
+      "whitespaceSha256": "DF53581111F8D3C4C9BFFCE8853CDE6D0597C115483D8DD7821C639696F3E4D7",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net11.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
@@ -1479,11 +1379,7 @@
           "Savvyio.Extensions.DependencyInjection.EFCore@6.0.0",
           "Savvyio.Extensions.DependencyInjection.EFCore.Domain@6.0.0",
           "Microsoft.EntityFrameworkCore@11.0.1",
-          "Microsoft.EntityFrameworkCore.InMemory@11.0.1",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
         ]
       },
       "csrunImage": "codebeltnet/csrun:11"
@@ -1492,11 +1388,11 @@
       "uid": "Savvyio.Extensions.DependencyInjection.EFCore.Domain.EventSourcing.EfCoreTracedAggregateRepository`3",
       "exampleId": "Savvyio.Extensions.DependencyInjection.EFCore.Domain.EventSourcing.EfCoreTracedAggregateRepository`3#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "24EB9E35B98531AB259718627A3DC62E98AB8FDD60EAB5877A0314C12ECF8AA4",
-      "whitespaceSha256": "24EB9E35B98531AB259718627A3DC62E98AB8FDD60EAB5877A0314C12ECF8AA4",
+      "sourceSha256": "548A432A9A6DECDDB2F4F22AECC996CE41741DC130D0B9C7F8654A9CBDA6AF18",
+      "whitespaceSha256": "548A432A9A6DECDDB2F4F22AECC996CE41741DC130D0B9C7F8654A9CBDA6AF18",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net11.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
@@ -1507,11 +1403,7 @@
           "Savvyio.Extensions.EFCore.Domain.EventSourcing@6.0.0",
           "Savvyio.Extensions.Text.Json@6.0.0",
           "Microsoft.EntityFrameworkCore@11.0.1",
-          "Microsoft.EntityFrameworkCore.InMemory@11.0.1",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
         ]
       },
       "csrunImage": "codebeltnet/csrun:11"
@@ -1520,11 +1412,11 @@
       "uid": "Savvyio.Extensions.DependencyInjection.EFCore.Domain.EventSourcing.ServiceCollectionExtensions",
       "exampleId": "Savvyio.Extensions.DependencyInjection.EFCore.Domain.EventSourcing.ServiceCollectionExtensions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "2F408F6C51647A732562B11F0A6C07F3A8174AA50786C8E59B6231ADC05C89A8",
-      "whitespaceSha256": "2F408F6C51647A732562B11F0A6C07F3A8174AA50786C8E59B6231ADC05C89A8",
+      "sourceSha256": "F3DFCC8FB61C03991C60810A9A7EFFBDF8DE1FB94F0341C563572F611B1E79CA",
+      "whitespaceSha256": "F3DFCC8FB61C03991C60810A9A7EFFBDF8DE1FB94F0341C563572F611B1E79CA",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net11.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
@@ -1536,11 +1428,7 @@
           "Savvyio.Extensions.EFCore.Domain.EventSourcing@6.0.0",
           "Savvyio.Extensions.Text.Json@6.0.0",
           "Microsoft.EntityFrameworkCore@11.0.1",
-          "Microsoft.EntityFrameworkCore.InMemory@11.0.1",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
         ]
       },
       "csrunImage": "codebeltnet/csrun:11"
@@ -1549,11 +1437,11 @@
       "uid": "Savvyio.Extensions.DependencyInjection.EFCore.Domain.ServiceCollectionExtensions",
       "exampleId": "Savvyio.Extensions.DependencyInjection.EFCore.Domain.ServiceCollectionExtensions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "16ECFE7C60C71DCBB375A65C2B7F77131B1FD0AE46C8CD27AB487375B8C197A2",
-      "whitespaceSha256": "16ECFE7C60C71DCBB375A65C2B7F77131B1FD0AE46C8CD27AB487375B8C197A2",
+      "sourceSha256": "47065004F3F3744DA73F0F91D3D803A510F1603C6A04C00F7581F6BC1FD3958A",
+      "whitespaceSha256": "47065004F3F3744DA73F0F91D3D803A510F1603C6A04C00F7581F6BC1FD3958A",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net11.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
@@ -1562,11 +1450,7 @@
           "Savvyio.Extensions.DependencyInjection.EFCore.Domain@6.0.0",
           "Savvyio.Extensions.EFCore@6.0.0",
           "Microsoft.EntityFrameworkCore@11.0.1",
-          "Microsoft.EntityFrameworkCore.InMemory@11.0.1",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
         ]
       },
       "csrunImage": "codebeltnet/csrun:11"
@@ -1575,21 +1459,17 @@
       "uid": "Savvyio.Extensions.DependencyInjection.EFCore.EfCoreDataSourceOptions`1",
       "exampleId": "Savvyio.Extensions.DependencyInjection.EFCore.EfCoreDataSourceOptions`1#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "A32262E83341463C0F1C4AE3999342180C15E4752CDD71C0ABA32E6D11FAEB48",
-      "whitespaceSha256": "A32262E83341463C0F1C4AE3999342180C15E4752CDD71C0ABA32E6D11FAEB48",
+      "sourceSha256": "3302BBDFAB02085A8A77B57F0F6DBD276D351463B6AEE2479A473BC41748668A",
+      "whitespaceSha256": "3302BBDFAB02085A8A77B57F0F6DBD276D351463B6AEE2479A473BC41748668A",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net11.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
           "Savvyio.Extensions.DependencyInjection.EFCore@6.0.0",
           "Microsoft.EntityFrameworkCore@11.0.1",
-          "Microsoft.EntityFrameworkCore.InMemory@11.0.1",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
         ]
       },
       "csrunImage": "codebeltnet/csrun:11"
@@ -1598,21 +1478,17 @@
       "uid": "Savvyio.Extensions.DependencyInjection.EFCore.EfCoreDataSource`1",
       "exampleId": "Savvyio.Extensions.DependencyInjection.EFCore.EfCoreDataSource`1#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "8EDA1621328E0FC0E121707B9F015ABF85D66DBF79510E8B0F521BCAC62C1655",
-      "whitespaceSha256": "8EDA1621328E0FC0E121707B9F015ABF85D66DBF79510E8B0F521BCAC62C1655",
+      "sourceSha256": "7D3DBCAEEE192C514B0E519FE73C4F4425906B5095D2BDE51464DEB91D702020",
+      "whitespaceSha256": "7D3DBCAEEE192C514B0E519FE73C4F4425906B5095D2BDE51464DEB91D702020",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net11.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
           "Savvyio.Extensions.DependencyInjection.EFCore@6.0.0",
           "Microsoft.EntityFrameworkCore@11.0.1",
-          "Microsoft.EntityFrameworkCore.InMemory@11.0.1",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
         ]
       },
       "csrunImage": "codebeltnet/csrun:11"
@@ -1621,22 +1497,18 @@
       "uid": "Savvyio.Extensions.DependencyInjection.EFCore.EfCoreDataStore`2",
       "exampleId": "Savvyio.Extensions.DependencyInjection.EFCore.EfCoreDataStore`2#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "24CB4FB82EE62E45B1FED736074BD356487251782B88709F9388304D8C9C2DEE",
-      "whitespaceSha256": "24CB4FB82EE62E45B1FED736074BD356487251782B88709F9388304D8C9C2DEE",
+      "sourceSha256": "69E0E515E62A12C1946D49B7E330D205A794CA885AF82BFD637DBF6B8A1EE7D6",
+      "whitespaceSha256": "69E0E515E62A12C1946D49B7E330D205A794CA885AF82BFD637DBF6B8A1EE7D6",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net11.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
           "Savvyio.Extensions.DependencyInjection.EFCore@6.0.0",
           "Savvyio.Extensions.EFCore@6.0.0",
           "Microsoft.EntityFrameworkCore@11.0.1",
-          "Microsoft.EntityFrameworkCore.InMemory@11.0.1",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
         ]
       },
       "csrunImage": "codebeltnet/csrun:11"
@@ -1645,21 +1517,17 @@
       "uid": "Savvyio.Extensions.DependencyInjection.EFCore.EfCoreDbContext`1",
       "exampleId": "Savvyio.Extensions.DependencyInjection.EFCore.EfCoreDbContext`1#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "1C94AF880A2AB0A0A6BB6951DAA86293A6F773E36CFCD81EF6268D078923ABB5",
-      "whitespaceSha256": "1C94AF880A2AB0A0A6BB6951DAA86293A6F773E36CFCD81EF6268D078923ABB5",
+      "sourceSha256": "D65A48EDA8031883FC782A0B4794803C6620E37B3C8B9930083BF7953FB319E3",
+      "whitespaceSha256": "D65A48EDA8031883FC782A0B4794803C6620E37B3C8B9930083BF7953FB319E3",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net11.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
           "Savvyio.Extensions.DependencyInjection.EFCore@6.0.0",
           "Microsoft.EntityFrameworkCore@11.0.1",
-          "Microsoft.EntityFrameworkCore.InMemory@11.0.1",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
         ]
       },
       "csrunImage": "codebeltnet/csrun:11"
@@ -1668,21 +1536,17 @@
       "uid": "Savvyio.Extensions.DependencyInjection.EFCore.EfCoreRepository`3",
       "exampleId": "Savvyio.Extensions.DependencyInjection.EFCore.EfCoreRepository`3#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "A8BC5F0A919D0CC354D94418735035B4200509C21E6C6DF3076C0ACB9A3C5B88",
-      "whitespaceSha256": "A8BC5F0A919D0CC354D94418735035B4200509C21E6C6DF3076C0ACB9A3C5B88",
+      "sourceSha256": "DA699B5290A0DB666C32CD798C762B2FC492EAF28DEE4AD07D7239941A965D52",
+      "whitespaceSha256": "DA699B5290A0DB666C32CD798C762B2FC492EAF28DEE4AD07D7239941A965D52",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net11.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
           "Savvyio.Extensions.DependencyInjection.EFCore@6.0.0",
           "Microsoft.EntityFrameworkCore@11.0.1",
-          "Microsoft.EntityFrameworkCore.InMemory@11.0.1",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
         ]
       },
       "csrunImage": "codebeltnet/csrun:11"
@@ -1691,11 +1555,11 @@
       "uid": "Savvyio.Extensions.DependencyInjection.EFCore.ServiceCollectionExtensions",
       "exampleId": "Savvyio.Extensions.DependencyInjection.EFCore.ServiceCollectionExtensions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "624DFAF6CAD8D1E2488570812315999448DC559850E4C3BB81B99B5EECA7D9DC",
-      "whitespaceSha256": "624DFAF6CAD8D1E2488570812315999448DC559850E4C3BB81B99B5EECA7D9DC",
+      "sourceSha256": "A4A6AF19A191099498A4520D3FEF951DC09E2C993D74EE705947946B75CB34AD",
+      "whitespaceSha256": "A4A6AF19A191099498A4520D3FEF951DC09E2C993D74EE705947946B75CB34AD",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net11.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
@@ -1703,11 +1567,7 @@
           "Savvyio.Extensions.DependencyInjection.EFCore@6.0.0",
           "Savvyio.Extensions.EFCore@6.0.0",
           "Microsoft.EntityFrameworkCore@11.0.1",
-          "Microsoft.EntityFrameworkCore.InMemory@11.0.1",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
         ]
       },
       "csrunImage": "codebeltnet/csrun:11"
@@ -1716,8 +1576,8 @@
       "uid": "Savvyio.Extensions.DependencyInjection.SimpleQueueService.Commands.AmazonCommandQueue`1",
       "exampleId": "Savvyio.Extensions.DependencyInjection.SimpleQueueService.Commands.AmazonCommandQueue`1#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "CF2A377F44AB1577AB00BCF7FD5205F1BC58F7989D3D7609D21EF429749FF7C2",
-      "whitespaceSha256": "CF2A377F44AB1577AB00BCF7FD5205F1BC58F7989D3D7609D21EF429749FF7C2",
+      "sourceSha256": "704901187452ABD1F63D313444BD3A010E0C2C1830128BF4E5F367FA98D57ECA",
+      "whitespaceSha256": "704901187452ABD1F63D313444BD3A010E0C2C1830128BF4E5F367FA98D57ECA",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -1734,8 +1594,8 @@
       "uid": "Savvyio.Extensions.DependencyInjection.SimpleQueueService.Commands.AmazonCommandQueueOptions`1",
       "exampleId": "Savvyio.Extensions.DependencyInjection.SimpleQueueService.Commands.AmazonCommandQueueOptions`1#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "BDC938292DA2DEE3853EB7BDECC2B756CAB02D5CE64D9AFAA163ED7375E6EADE",
-      "whitespaceSha256": "BDC938292DA2DEE3853EB7BDECC2B756CAB02D5CE64D9AFAA163ED7375E6EADE",
+      "sourceSha256": "3926481D7553B694C2A564924D18CA3FF1B658157A87FEB550246E7B3A253940",
+      "whitespaceSha256": "3926481D7553B694C2A564924D18CA3FF1B658157A87FEB550246E7B3A253940",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -1749,8 +1609,8 @@
       "uid": "Savvyio.Extensions.DependencyInjection.SimpleQueueService.EventDriven.AmazonEventBus`1",
       "exampleId": "Savvyio.Extensions.DependencyInjection.SimpleQueueService.EventDriven.AmazonEventBus`1#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "831B05F0DC876D917445C15A83178FD36514553027828C60EF942F168AC7348A",
-      "whitespaceSha256": "831B05F0DC876D917445C15A83178FD36514553027828C60EF942F168AC7348A",
+      "sourceSha256": "78BD7EB9FFCF0AED784A48E40E3C52D2B1549E1ED5D53C527474849602E88F3E",
+      "whitespaceSha256": "78BD7EB9FFCF0AED784A48E40E3C52D2B1549E1ED5D53C527474849602E88F3E",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -1767,8 +1627,8 @@
       "uid": "Savvyio.Extensions.DependencyInjection.SimpleQueueService.EventDriven.AmazonEventBusOptions`1",
       "exampleId": "Savvyio.Extensions.DependencyInjection.SimpleQueueService.EventDriven.AmazonEventBusOptions`1#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "3CC2EF2FE5A467E78DA4ED525000AA82591C4FDD5F808A15ED21C447F1913C5A",
-      "whitespaceSha256": "3CC2EF2FE5A467E78DA4ED525000AA82591C4FDD5F808A15ED21C447F1913C5A",
+      "sourceSha256": "D333E080D2279F486136582D16BC85043427CB579406A29037AB33263B6EC6C9",
+      "whitespaceSha256": "D333E080D2279F486136582D16BC85043427CB579406A29037AB33263B6EC6C9",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -1782,8 +1642,8 @@
       "uid": "Savvyio.Extensions.DependencyInjection.SimpleQueueService.ServiceCollectionExtensions",
       "exampleId": "Savvyio.Extensions.DependencyInjection.SimpleQueueService.ServiceCollectionExtensions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "EE7DC1BBBE3F46DEA828E71CC07CDD2F68894A050E024AF3E27847F0C7F795CF",
-      "whitespaceSha256": "EE7DC1BBBE3F46DEA828E71CC07CDD2F68894A050E024AF3E27847F0C7F795CF",
+      "sourceSha256": "6E6CD1B55D99A2A99C0C56EA55340BE2B5FC26DCBBD65363D28C606F9C470375",
+      "whitespaceSha256": "6E6CD1B55D99A2A99C0C56EA55340BE2B5FC26DCBBD65363D28C606F9C470375",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -1800,8 +1660,8 @@
       "uid": "Savvyio.Extensions.Mediator",
       "exampleId": "Savvyio.Extensions.Mediator#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "106EFDABAE0B0146FAA3E4678D29106B153C953F8F0777FDEE8078E4330620D3",
-      "whitespaceSha256": "106EFDABAE0B0146FAA3E4678D29106B153C953F8F0777FDEE8078E4330620D3",
+      "sourceSha256": "63E8E47D4B298D21234059478CB91342AF16145B2F2B6825E0C9F8E3D4568CEF",
+      "whitespaceSha256": "63E8E47D4B298D21234059478CB91342AF16145B2F2B6825E0C9F8E3D4568CEF",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -1816,8 +1676,8 @@
       "uid": "Savvyio.Extensions.NATS.Commands.NatsCommandQueue",
       "exampleId": "Savvyio.Extensions.NATS.Commands.NatsCommandQueue#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "CF476D626CEEE4576AAC198E31949DD51F6CAB8A5621471C1A114DF8A11804E0",
-      "whitespaceSha256": "CF476D626CEEE4576AAC198E31949DD51F6CAB8A5621471C1A114DF8A11804E0",
+      "sourceSha256": "204E60449C9324B0939F1C0D66FE7A7D2C4E6A7873AC2CA2C6EB54FC7F6E3E03",
+      "whitespaceSha256": "204E60449C9324B0939F1C0D66FE7A7D2C4E6A7873AC2CA2C6EB54FC7F6E3E03",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -1834,8 +1694,8 @@
       "uid": "Savvyio.Extensions.NATS.Commands.NatsCommandQueueOptions",
       "exampleId": "Savvyio.Extensions.NATS.Commands.NatsCommandQueueOptions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "ACAB71553FEF2DC8B4784FCBD78F57640FAEE4B1585980A22FCF3EFF0255D261",
-      "whitespaceSha256": "ACAB71553FEF2DC8B4784FCBD78F57640FAEE4B1585980A22FCF3EFF0255D261",
+      "sourceSha256": "1DA808FBE5B3F8D44F718BFB7A53E36711DE92C71FE0D9833360ED6BC0E95BE6",
+      "whitespaceSha256": "1DA808FBE5B3F8D44F718BFB7A53E36711DE92C71FE0D9833360ED6BC0E95BE6",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -1849,8 +1709,8 @@
       "uid": "Savvyio.Extensions.NATS.EventDriven.NatsEventBus",
       "exampleId": "Savvyio.Extensions.NATS.EventDriven.NatsEventBus#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "382485CDCD1ECAEE710E70FDE245B00B4F2B3B5002B0C1B7FBFA504A69C0293B",
-      "whitespaceSha256": "382485CDCD1ECAEE710E70FDE245B00B4F2B3B5002B0C1B7FBFA504A69C0293B",
+      "sourceSha256": "E9906D75446976194C5FB7439018B32FB0AEB307A1A05B50EEC10B7DAA15D1BA",
+      "whitespaceSha256": "E9906D75446976194C5FB7439018B32FB0AEB307A1A05B50EEC10B7DAA15D1BA",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -1866,8 +1726,8 @@
       "uid": "Savvyio.Extensions.NATS.EventDriven.NatsEventBusOptions",
       "exampleId": "Savvyio.Extensions.NATS.EventDriven.NatsEventBusOptions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "279C4E550F09C477020FA7A93CE7F4156CA35ADF9FF77CCD53231FF1C6492BEA",
-      "whitespaceSha256": "279C4E550F09C477020FA7A93CE7F4156CA35ADF9FF77CCD53231FF1C6492BEA",
+      "sourceSha256": "9C85DF405A2A7F2AFA0C8DB67E47F20FD9C13ED7C771794F0C9AA579338E0C32",
+      "whitespaceSha256": "9C85DF405A2A7F2AFA0C8DB67E47F20FD9C13ED7C771794F0C9AA579338E0C32",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -1881,8 +1741,8 @@
       "uid": "Savvyio.Extensions.NATS.NatsMessageOptions",
       "exampleId": "Savvyio.Extensions.NATS.NatsMessageOptions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "9473B7FD9B4CF27D094E16EE569799D39864D8FB92CFF5443577F9BF983B1453",
-      "whitespaceSha256": "9473B7FD9B4CF27D094E16EE569799D39864D8FB92CFF5443577F9BF983B1453",
+      "sourceSha256": "E8F85EC3E6260A3E3519B7FD7933D0BB8E16CB2AA013215B785B6A3368473541",
+      "whitespaceSha256": "E8F85EC3E6260A3E3519B7FD7933D0BB8E16CB2AA013215B785B6A3368473541",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -1896,8 +1756,8 @@
       "uid": "Savvyio.Extensions.QueueStorage.AzureQueueOptions",
       "exampleId": "Savvyio.Extensions.QueueStorage.AzureQueueOptions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "2E06F12771D59E35472012C6E235749B322C13CF1ADD0A6AAF1A5A8D6882283E",
-      "whitespaceSha256": "2E06F12771D59E35472012C6E235749B322C13CF1ADD0A6AAF1A5A8D6882283E",
+      "sourceSha256": "D10C5A9DAA44B8225BB1B22AF8F9E000DCA6CBB709813CE94887107A450D8992",
+      "whitespaceSha256": "D10C5A9DAA44B8225BB1B22AF8F9E000DCA6CBB709813CE94887107A450D8992",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -1911,8 +1771,8 @@
       "uid": "Savvyio.Extensions.QueueStorage.AzureQueueReceiveOptions",
       "exampleId": "Savvyio.Extensions.QueueStorage.AzureQueueReceiveOptions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "DCAE806EF007A51BC0945655134385A7204732CE37DFADD8EC82BCB9E0F2B0A7",
-      "whitespaceSha256": "DCAE806EF007A51BC0945655134385A7204732CE37DFADD8EC82BCB9E0F2B0A7",
+      "sourceSha256": "75454403FE477E5A11F49799E64DB32849F0A595DB48F3B14CD1437D5082747B",
+      "whitespaceSha256": "75454403FE477E5A11F49799E64DB32849F0A595DB48F3B14CD1437D5082747B",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -1926,8 +1786,8 @@
       "uid": "Savvyio.Extensions.QueueStorage.AzureQueueSendOptions",
       "exampleId": "Savvyio.Extensions.QueueStorage.AzureQueueSendOptions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "ACC1CC495D784D4D2CA756B6B434F0FDFB7E23C351D4248342916DB301DF5614",
-      "whitespaceSha256": "ACC1CC495D784D4D2CA756B6B434F0FDFB7E23C351D4248342916DB301DF5614",
+      "sourceSha256": "DD0FEFCC354E21D749289943F1964F7BCBBBE20A0D987A2CAD1AE0DFBED26A9D",
+      "whitespaceSha256": "DD0FEFCC354E21D749289943F1964F7BCBBBE20A0D987A2CAD1AE0DFBED26A9D",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -1941,8 +1801,8 @@
       "uid": "Savvyio.Extensions.QueueStorage.Commands.AzureCommandQueue",
       "exampleId": "Savvyio.Extensions.QueueStorage.Commands.AzureCommandQueue#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "D8427265DE93C9F4379260DA7B65732EDA6DDE92F3FCAC0066C1BBF131BEFEC8",
-      "whitespaceSha256": "D8427265DE93C9F4379260DA7B65732EDA6DDE92F3FCAC0066C1BBF131BEFEC8",
+      "sourceSha256": "FB85634B4E9D51F1A319425E1F12B6D5F088575C4AF565A8A8A6E67D888E2649",
+      "whitespaceSha256": "FB85634B4E9D51F1A319425E1F12B6D5F088575C4AF565A8A8A6E67D888E2649",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -1959,8 +1819,8 @@
       "uid": "Savvyio.Extensions.QueueStorage.EventDriven.AzureEventBus",
       "exampleId": "Savvyio.Extensions.QueueStorage.EventDriven.AzureEventBus#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "4152A6691A8A5B6379A6583F8DFACD2B2B43624FB065898366101684FD60EFCD",
-      "whitespaceSha256": "4152A6691A8A5B6379A6583F8DFACD2B2B43624FB065898366101684FD60EFCD",
+      "sourceSha256": "9C9C9634A2D60A2E14043BC0F442EF5F130DC8270126680A295970277CC26E61",
+      "whitespaceSha256": "9C9C9634A2D60A2E14043BC0F442EF5F130DC8270126680A295970277CC26E61",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -1976,8 +1836,8 @@
       "uid": "Savvyio.Extensions.QueueStorage.EventDriven.AzureEventBusOptions",
       "exampleId": "Savvyio.Extensions.QueueStorage.EventDriven.AzureEventBusOptions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "50143C45B7EA0F867580940B045D1A7B68C3959E7BD4D313458B1D9383E917ED",
-      "whitespaceSha256": "50143C45B7EA0F867580940B045D1A7B68C3959E7BD4D313458B1D9383E917ED",
+      "sourceSha256": "47971EDC930A4BEA86B130018955F772B62BF5F5BC5343700A9D37D5EA479420",
+      "whitespaceSha256": "47971EDC930A4BEA86B130018955F772B62BF5F5BC5343700A9D37D5EA479420",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -1991,8 +1851,8 @@
       "uid": "Savvyio.Extensions.RabbitMQ.Commands.RabbitMqCommandQueue",
       "exampleId": "Savvyio.Extensions.RabbitMQ.Commands.RabbitMqCommandQueue#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "EF94E46E242308D5F53EEF837A34970396F3800378206C20DD01A4CEB89DBD76",
-      "whitespaceSha256": "EF94E46E242308D5F53EEF837A34970396F3800378206C20DD01A4CEB89DBD76",
+      "sourceSha256": "104455978C5FB63CE83134B5128328D01900CDECC0603F69B84D86582111453B",
+      "whitespaceSha256": "104455978C5FB63CE83134B5128328D01900CDECC0603F69B84D86582111453B",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -2009,8 +1869,8 @@
       "uid": "Savvyio.Extensions.RabbitMQ.Commands.RabbitMqCommandQueueOptions",
       "exampleId": "Savvyio.Extensions.RabbitMQ.Commands.RabbitMqCommandQueueOptions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "DF4A9AE76F3E0A3B6E03F9614F805946DB3F3D6B7D8416C5E0E321FEA72551B1",
-      "whitespaceSha256": "DF4A9AE76F3E0A3B6E03F9614F805946DB3F3D6B7D8416C5E0E321FEA72551B1",
+      "sourceSha256": "7F8F073B7483C740F97F99CA9CD0CEB49C3E3B079668135554FE2A7465B9F9F6",
+      "whitespaceSha256": "7F8F073B7483C740F97F99CA9CD0CEB49C3E3B079668135554FE2A7465B9F9F6",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -2024,8 +1884,8 @@
       "uid": "Savvyio.Extensions.RabbitMQ.EventDriven.RabbitMqEventBus",
       "exampleId": "Savvyio.Extensions.RabbitMQ.EventDriven.RabbitMqEventBus#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "0C45339060C0A51BDEB793C178EDBF6E4678DC555FE43A8CD709F1E1AC944F73",
-      "whitespaceSha256": "0C45339060C0A51BDEB793C178EDBF6E4678DC555FE43A8CD709F1E1AC944F73",
+      "sourceSha256": "8F859F7E9D17147B9256D25BDC4E83B16A74DF057DE78B441086948B1F9E05D1",
+      "whitespaceSha256": "8F859F7E9D17147B9256D25BDC4E83B16A74DF057DE78B441086948B1F9E05D1",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -2041,8 +1901,8 @@
       "uid": "Savvyio.Extensions.RabbitMQ.EventDriven.RabbitMqEventBusOptions",
       "exampleId": "Savvyio.Extensions.RabbitMQ.EventDriven.RabbitMqEventBusOptions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "292AE15F6DA10A135A3B1D005D8DEA2CA67270CAE856E93DED587480D61C2CE0",
-      "whitespaceSha256": "292AE15F6DA10A135A3B1D005D8DEA2CA67270CAE856E93DED587480D61C2CE0",
+      "sourceSha256": "4287144C784200E276DDE1814CD620BC6846DD86A177BF59F458CBFD23D77CE5",
+      "whitespaceSha256": "4287144C784200E276DDE1814CD620BC6846DD86A177BF59F458CBFD23D77CE5",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -2056,8 +1916,8 @@
       "uid": "Savvyio.Extensions.RabbitMQ.RabbitMqMessageOptions",
       "exampleId": "Savvyio.Extensions.RabbitMQ.RabbitMqMessageOptions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "45AF0DE603AF5DFDA026123B0D1377F101A2C827092B3A64FB7DA3E6F05A718A",
-      "whitespaceSha256": "45AF0DE603AF5DFDA026123B0D1377F101A2C827092B3A64FB7DA3E6F05A718A",
+      "sourceSha256": "D851AF605B8D1A258E974F2EDCAD3AB981C3A1022F6788950D35668F2EA2A46C",
+      "whitespaceSha256": "D851AF605B8D1A258E974F2EDCAD3AB981C3A1022F6788950D35668F2EA2A46C",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -2071,8 +1931,8 @@
       "uid": "Savvyio.Extensions.SavvyioOptionsExtensions",
       "exampleId": "Savvyio.Extensions.SavvyioOptionsExtensions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "D739C8AEC5413499E8B1216BE7B3CB24F3A07DC43A653A9210490BFE27F0DF73",
-      "whitespaceSha256": "D739C8AEC5413499E8B1216BE7B3CB24F3A07DC43A653A9210490BFE27F0DF73",
+      "sourceSha256": "223016835DA0D3952AD1082B1AB13803E9A8AEE533A906C475B9C034296555EC",
+      "whitespaceSha256": "223016835DA0D3952AD1082B1AB13803E9A8AEE533A906C475B9C034296555EC",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -2088,8 +1948,8 @@
       "uid": "Savvyio.Extensions.SimpleQueueService.AmazonMessageOptions",
       "exampleId": "Savvyio.Extensions.SimpleQueueService.AmazonMessageOptions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "66ACD4052B4377EA59B464862F7A82C4F5CCE81BD4616F81F6C89C06E32B00E6",
-      "whitespaceSha256": "66ACD4052B4377EA59B464862F7A82C4F5CCE81BD4616F81F6C89C06E32B00E6",
+      "sourceSha256": "139DBAD46B9974F39276038F9D0DAE4847DFFBC0F9F6F6F117482BBB9DBBABA3",
+      "whitespaceSha256": "139DBAD46B9974F39276038F9D0DAE4847DFFBC0F9F6F6F117482BBB9DBBABA3",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -2103,8 +1963,8 @@
       "uid": "Savvyio.Extensions.SimpleQueueService.AmazonMessageReceiveOptions",
       "exampleId": "Savvyio.Extensions.SimpleQueueService.AmazonMessageReceiveOptions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "481FA3CF9759DEC6E530F8AB69DAC2F3284D4FF11C0C786D474A81F97DEFC5B6",
-      "whitespaceSha256": "481FA3CF9759DEC6E530F8AB69DAC2F3284D4FF11C0C786D474A81F97DEFC5B6",
+      "sourceSha256": "1749A3F991529DF63E37EF9AF9F18CD01A322AFA485F41868555454B19B75800",
+      "whitespaceSha256": "1749A3F991529DF63E37EF9AF9F18CD01A322AFA485F41868555454B19B75800",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -2118,8 +1978,8 @@
       "uid": "Savvyio.Extensions.SimpleQueueService.AmazonResourceNameOptions",
       "exampleId": "Savvyio.Extensions.SimpleQueueService.AmazonResourceNameOptions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "E242CC130A9E67747BAC35B81D627B5B8FD76490923417CC1AD82AE3DAC63C31",
-      "whitespaceSha256": "E242CC130A9E67747BAC35B81D627B5B8FD76490923417CC1AD82AE3DAC63C31",
+      "sourceSha256": "D104DB12060F6EBD01193D5327271A58456417756E6E7E47FDFA15A4F035957B",
+      "whitespaceSha256": "D104DB12060F6EBD01193D5327271A58456417756E6E7E47FDFA15A4F035957B",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -2133,8 +1993,8 @@
       "uid": "Savvyio.Extensions.SimpleQueueService.ClientConfigExtensions",
       "exampleId": "Savvyio.Extensions.SimpleQueueService.ClientConfigExtensions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "A54D1C151F342D4116724198D459D9E6BD34C6CDF4B966DA1924ED9978A31938",
-      "whitespaceSha256": "A54D1C151F342D4116724198D459D9E6BD34C6CDF4B966DA1924ED9978A31938",
+      "sourceSha256": "30D9ED977C4E978FF3F185FD377768BF36BC7F32123FA2952E89781363C87E88",
+      "whitespaceSha256": "30D9ED977C4E978FF3F185FD377768BF36BC7F32123FA2952E89781363C87E88",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -2148,8 +2008,8 @@
       "uid": "Savvyio.Extensions.SimpleQueueService.Commands.AmazonCommandQueue",
       "exampleId": "Savvyio.Extensions.SimpleQueueService.Commands.AmazonCommandQueue#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "72BCC8AF0FD74B011E00E436D521E5DBBBEED74713FBF4EC1846CC072880BD7D",
-      "whitespaceSha256": "72BCC8AF0FD74B011E00E436D521E5DBBBEED74713FBF4EC1846CC072880BD7D",
+      "sourceSha256": "C493955BCE3307E6EB5B1066EA4C25E90E0901205F96269D3DA3A8E45D1057B6",
+      "whitespaceSha256": "C493955BCE3307E6EB5B1066EA4C25E90E0901205F96269D3DA3A8E45D1057B6",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -2166,8 +2026,8 @@
       "uid": "Savvyio.Extensions.SimpleQueueService.Commands.AmazonCommandQueueOptions",
       "exampleId": "Savvyio.Extensions.SimpleQueueService.Commands.AmazonCommandQueueOptions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "BB08BD9B840FB6561EB158B177A68D95FFBCBC3E5D1688A018BDBC93A6EB63A1",
-      "whitespaceSha256": "BB08BD9B840FB6561EB158B177A68D95FFBCBC3E5D1688A018BDBC93A6EB63A1",
+      "sourceSha256": "8FE88F3A7C7534BF3410FE5DB788F8E3BD0EAFE55F34D8DF3518FAEC19F1550B",
+      "whitespaceSha256": "8FE88F3A7C7534BF3410FE5DB788F8E3BD0EAFE55F34D8DF3518FAEC19F1550B",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -2181,8 +2041,8 @@
       "uid": "Savvyio.Extensions.SimpleQueueService.EventDriven.AmazonEventBus",
       "exampleId": "Savvyio.Extensions.SimpleQueueService.EventDriven.AmazonEventBus#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "5CC715AD4FB4340059AA1F6CB6D3DC4C93A976EA80F975A145F3A1515772D05B",
-      "whitespaceSha256": "5CC715AD4FB4340059AA1F6CB6D3DC4C93A976EA80F975A145F3A1515772D05B",
+      "sourceSha256": "85F33B2BB8DDAF3A85DAD43BD9D9F56477FD03720E179A1F143F0877E516D9E6",
+      "whitespaceSha256": "85F33B2BB8DDAF3A85DAD43BD9D9F56477FD03720E179A1F143F0877E516D9E6",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -2198,8 +2058,8 @@
       "uid": "Savvyio.Extensions.SimpleQueueService.EventDriven.AmazonEventBusOptions",
       "exampleId": "Savvyio.Extensions.SimpleQueueService.EventDriven.AmazonEventBusOptions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "77B25003D278F33077D6B1379B980AFFC93532EC66A08FEDCE2AD6A47A6E6D25",
-      "whitespaceSha256": "77B25003D278F33077D6B1379B980AFFC93532EC66A08FEDCE2AD6A47A6E6D25",
+      "sourceSha256": "E7CD8A01195D9EBBB7C5D2395AD9F403213B9BBEBD55A2D6BB6C314AA503F13A",
+      "whitespaceSha256": "E7CD8A01195D9EBBB7C5D2395AD9F403213B9BBEBD55A2D6BB6C314AA503F13A",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -2213,8 +2073,8 @@
       "uid": "Savvyio.Extensions.SimpleQueueService.EventDriven.StringExtensions",
       "exampleId": "Savvyio.Extensions.SimpleQueueService.EventDriven.StringExtensions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "CD83E1F433FE1D1062FB1BEBB7F7434BD09899496635886B49F0948D6F3BCF32",
-      "whitespaceSha256": "CD83E1F433FE1D1062FB1BEBB7F7434BD09899496635886B49F0948D6F3BCF32",
+      "sourceSha256": "843A045EF757BB4B61008E2B1D805F7BD42EDFA368A39A52E0125A539322A2F4",
+      "whitespaceSha256": "843A045EF757BB4B61008E2B1D805F7BD42EDFA368A39A52E0125A539322A2F4",
       "manifest": {
         "schemaVersion": 1,
         "mode": "console",
@@ -2228,18 +2088,14 @@
       "uid": "Savvyio.Extensions.Text.Json.Converters.DateTimeConverter",
       "exampleId": "Savvyio.Extensions.Text.Json.Converters.DateTimeConverter#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "135437EB5EC08AB0324A39EF4EE583C1155D517B3B66171103031BF058D0B202",
-      "whitespaceSha256": "135437EB5EC08AB0324A39EF4EE583C1155D517B3B66171103031BF058D0B202",
+      "sourceSha256": "5B1C9B63E8E9294FBEE709F300BA79200B6E2DCFC85C88470F4F2D27CF1D253B",
+      "whitespaceSha256": "5B1C9B63E8E9294FBEE709F300BA79200B6E2DCFC85C88470F4F2D27CF1D253B",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net10.0",
         "dependsOn": [
-          "Savvyio.Extensions.Text.Json@6.0.0",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Savvyio.Extensions.Text.Json@6.0.0"
         ]
       }
     },
@@ -2247,18 +2103,14 @@
       "uid": "Savvyio.Extensions.Text.Json.Converters.DateTimeOffsetConverter",
       "exampleId": "Savvyio.Extensions.Text.Json.Converters.DateTimeOffsetConverter#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "3C002B32387393D30A8AF24291A7149A312BBE3BA80932F9050EA491F3E55FDB",
-      "whitespaceSha256": "3C002B32387393D30A8AF24291A7149A312BBE3BA80932F9050EA491F3E55FDB",
+      "sourceSha256": "CD2BAFA902D867E6DCA840A1479FC8B20EDE50F2D8BA398608592443B451969C",
+      "whitespaceSha256": "CD2BAFA902D867E6DCA840A1479FC8B20EDE50F2D8BA398608592443B451969C",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net10.0",
         "dependsOn": [
-          "Savvyio.Extensions.Text.Json@6.0.0",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Savvyio.Extensions.Text.Json@6.0.0"
         ]
       }
     },
@@ -2266,20 +2118,16 @@
       "uid": "Savvyio.Extensions.Text.Json.Converters.MessageConverter",
       "exampleId": "Savvyio.Extensions.Text.Json.Converters.MessageConverter#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "C526089181E78FF4AF5E8F8360779E6107AC6D496991F49E7F80346C797349E1",
-      "whitespaceSha256": "C526089181E78FF4AF5E8F8360779E6107AC6D496991F49E7F80346C797349E1",
+      "sourceSha256": "BE07FA562D5C5338EDCEDA74237FB84A5ABFA4500241A056DD080A8361B04A75",
+      "whitespaceSha256": "BE07FA562D5C5338EDCEDA74237FB84A5ABFA4500241A056DD080A8361B04A75",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net10.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
           "Savvyio.Extensions.Text.Json@6.0.0",
-          "Savvyio.Messaging@6.0.0",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Savvyio.Messaging@6.0.0"
         ]
       }
     },
@@ -2287,19 +2135,15 @@
       "uid": "Savvyio.Extensions.Text.Json.Converters.MetadataDictionaryConverter",
       "exampleId": "Savvyio.Extensions.Text.Json.Converters.MetadataDictionaryConverter#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "FD57C88F76700C4DF7386F49B9CB32671A2795C6814FA2FB5BCDCBB3B31516C7",
-      "whitespaceSha256": "FD57C88F76700C4DF7386F49B9CB32671A2795C6814FA2FB5BCDCBB3B31516C7",
+      "sourceSha256": "75C8FE60C084327D3647518B736AE0EFD1FE8B66CF05EB6428F82E1613CADCDA",
+      "whitespaceSha256": "75C8FE60C084327D3647518B736AE0EFD1FE8B66CF05EB6428F82E1613CADCDA",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net10.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
-          "Savvyio.Extensions.Text.Json@6.0.0",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Savvyio.Extensions.Text.Json@6.0.0"
         ]
       }
     },
@@ -2307,19 +2151,15 @@
       "uid": "Savvyio.Extensions.Text.Json.Converters.RequestConverter",
       "exampleId": "Savvyio.Extensions.Text.Json.Converters.RequestConverter#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "7E2057801F5F5B387192D124C29875D3938D672759AEDF889C4B910EBD0C3527",
-      "whitespaceSha256": "7E2057801F5F5B387192D124C29875D3938D672759AEDF889C4B910EBD0C3527",
+      "sourceSha256": "6E1EB02C2B7F2E808DD9F6E8D8E213328C6149A1304B5FE8955FE4B40364DB47",
+      "whitespaceSha256": "6E1EB02C2B7F2E808DD9F6E8D8E213328C6149A1304B5FE8955FE4B40364DB47",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net10.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
-          "Savvyio.Extensions.Text.Json@6.0.0",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Savvyio.Extensions.Text.Json@6.0.0"
         ]
       }
     },
@@ -2327,19 +2167,15 @@
       "uid": "Savvyio.Extensions.Text.Json.Converters.SingleValueObjectConverter",
       "exampleId": "Savvyio.Extensions.Text.Json.Converters.SingleValueObjectConverter#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "AB499CDC5962468473F1DEA5734B84360680BD2F53F7EE7AF017810141128520",
-      "whitespaceSha256": "AB499CDC5962468473F1DEA5734B84360680BD2F53F7EE7AF017810141128520",
+      "sourceSha256": "A33EE1167787BFD698E62B7F2132CCBCE0F1D18C4BF01EAB67EE8E7848A03D77",
+      "whitespaceSha256": "A33EE1167787BFD698E62B7F2132CCBCE0F1D18C4BF01EAB67EE8E7848A03D77",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net10.0",
         "dependsOn": [
           "Savvyio.Domain@6.0.0",
-          "Savvyio.Extensions.Text.Json@6.0.0",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Savvyio.Extensions.Text.Json@6.0.0"
         ]
       }
     },
@@ -2347,20 +2183,16 @@
       "uid": "Savvyio.Extensions.Text.Json.JsonConverterExtensions",
       "exampleId": "Savvyio.Extensions.Text.Json.JsonConverterExtensions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "4BEC9E85CDE170A58ADBF23A27E167680332D5615AFCDAA2284395CA92D74D2D",
-      "whitespaceSha256": "4BEC9E85CDE170A58ADBF23A27E167680332D5615AFCDAA2284395CA92D74D2D",
+      "sourceSha256": "57F2460D40C86E1DEE57EC6FACE144A57A9CEA5427EDDE31DF8E3C4822215029",
+      "whitespaceSha256": "57F2460D40C86E1DEE57EC6FACE144A57A9CEA5427EDDE31DF8E3C4822215029",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net10.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
           "Savvyio.Extensions.Text.Json@6.0.0",
-          "Savvyio.Messaging@6.0.0",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Savvyio.Messaging@6.0.0"
         ]
       }
     },
@@ -2368,19 +2200,15 @@
       "uid": "Savvyio.Extensions.Text.Json.JsonMarshaller",
       "exampleId": "Savvyio.Extensions.Text.Json.JsonMarshaller#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "CBAF5614741526FCE1C417596BB0E348D6FE0FD83F5C96445DCF51B1755EAE2D",
-      "whitespaceSha256": "CBAF5614741526FCE1C417596BB0E348D6FE0FD83F5C96445DCF51B1755EAE2D",
+      "sourceSha256": "328FAA11747EFC8303BEDE4502028550526B13EBCEBD98263457FDE3F389DD1C",
+      "whitespaceSha256": "328FAA11747EFC8303BEDE4502028550526B13EBCEBD98263457FDE3F389DD1C",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net10.0",
         "dependsOn": [
           "Savvyio.Core@6.0.0",
-          "Savvyio.Extensions.Text.Json@6.0.0",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Savvyio.Extensions.Text.Json@6.0.0"
         ]
       }
     },
@@ -2388,18 +2216,485 @@
       "uid": "Savvyio.Extensions.Text.Json.JsonSerializerOptionsExtensions",
       "exampleId": "Savvyio.Extensions.Text.Json.JsonSerializerOptionsExtensions#1",
       "fenceOrdinal": 1,
-      "sourceSha256": "3F2B1F1854D58BD1A980432D1020E4EC459490D90FCC33E0414F8BC17B58773F",
-      "whitespaceSha256": "3F2B1F1854D58BD1A980432D1020E4EC459490D90FCC33E0414F8BC17B58773F",
+      "sourceSha256": "434E2090C3F2F5ACCB2D436FA5777D213E0B7CB787433E036AA03D5EC81BAEE1",
+      "whitespaceSha256": "434E2090C3F2F5ACCB2D436FA5777D213E0B7CB787433E036AA03D5EC81BAEE1",
       "manifest": {
         "schemaVersion": 1,
-        "mode": "test",
+        "mode": "console",
         "framework": "net10.0",
         "dependsOn": [
-          "Savvyio.Extensions.Text.Json@6.0.0",
-          "xunit.v3@4.0.3"
-        ],
-        "frameworkReferences": [
-          "Microsoft.NETCore.App"
+          "Savvyio.Extensions.Text.Json@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.HandlerDiscoveryModel",
+      "exampleId": "Savvyio.HandlerDiscoveryModel#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "0474A9BE690D68EC13EF888F30F488C1797BA28FE4179C06455CE7F98A7CA4E9",
+      "whitespaceSha256": "0474A9BE690D68EC13EF888F30F488C1797BA28FE4179C06455CE7F98A7CA4E9",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Commands@6.0.0",
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.HandlerFactory",
+      "exampleId": "Savvyio.HandlerFactory#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "530E454818F3D2C2C5D6F3DEEB6AAA4FE45796D3A0D59A0601250BF4A0B93FAB",
+      "whitespaceSha256": "530E454818F3D2C2C5D6F3DEEB6AAA4FE45796D3A0D59A0601250BF4A0B93FAB",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Handlers.FireForgetRegistryExtensions",
+      "exampleId": "Savvyio.Handlers.FireForgetRegistryExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "E89AE2D10465C3A0E66AA2D0BF1803C94AA1707D9D404267AAA131B55C60C0FC",
+      "whitespaceSha256": "E89AE2D10465C3A0E66AA2D0BF1803C94AA1707D9D404267AAA131B55C60C0FC",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Handlers.OrphanedHandlerException",
+      "exampleId": "Savvyio.Handlers.OrphanedHandlerException#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "DCC05E85B7CEC11B673B9B80631C540A6AA012A194DE9109F151895E90EE0CC8",
+      "whitespaceSha256": "DCC05E85B7CEC11B673B9B80631C540A6AA012A194DE9109F151895E90EE0CC8",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Handlers.RequestReplyRegistryExtensions",
+      "exampleId": "Savvyio.Handlers.RequestReplyRegistryExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "210233F400F16A5271F3BF35EFDB2093DA63678B3C28943127160334F1844A88",
+      "whitespaceSha256": "210233F400F16A5271F3BF35EFDB2093DA63678B3C28943127160334F1844A88",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.HandlerServiceAssemblyModel",
+      "exampleId": "Savvyio.HandlerServiceAssemblyModel#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "B9439FA95BD27ACD85DC4A2A37789D5A45D0750D707E551550799F725FE6C6CC",
+      "whitespaceSha256": "B9439FA95BD27ACD85DC4A2A37789D5A45D0750D707E551550799F725FE6C6CC",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Commands@6.0.0",
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.HandlerServicesDescriptor",
+      "exampleId": "Savvyio.HandlerServicesDescriptor#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "AD2DE4CC0819BC0EEF6FA99A1DE5DCD7F90F7FFF1634C1DA03707A6D587E895D",
+      "whitespaceSha256": "AD2DE4CC0819BC0EEF6FA99A1DE5DCD7F90F7FFF1634C1DA03707A6D587E895D",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Commands@6.0.0",
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.HandlerServiceTypeImplementationDelegatesModel",
+      "exampleId": "Savvyio.HandlerServiceTypeImplementationDelegatesModel#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "FB3E6A22D44046DD421B5D85C00D9BF28442D605E0FE2726485FAA3F017994E3",
+      "whitespaceSha256": "FB3E6A22D44046DD421B5D85C00D9BF28442D605E0FE2726485FAA3F017994E3",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.HandlerServiceTypeImplementationModel",
+      "exampleId": "Savvyio.HandlerServiceTypeImplementationModel#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "EA314EA94F0FC9FF3779C6541D6AECDC0136BD8669C48D14400077D84927CA49",
+      "whitespaceSha256": "EA314EA94F0FC9FF3779C6541D6AECDC0136BD8669C48D14400077D84927CA49",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Commands@6.0.0",
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Messaging.AcknowledgedEventArgs",
+      "exampleId": "Savvyio.Messaging.AcknowledgedEventArgs#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "4BD992310623F27A58E39874E6722C1CFDB594FF03E07B05072C3C15CF15DEBC",
+      "whitespaceSha256": "4BD992310623F27A58E39874E6722C1CFDB594FF03E07B05072C3C15CF15DEBC",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Messaging.Cryptography.MessageExtensions",
+      "exampleId": "Savvyio.Messaging.Cryptography.MessageExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "EF36C9483B340951F7380CD88896EBE28DB7A6219C3C75033B9BF02F0CAFFB1F",
+      "whitespaceSha256": "EF36C9483B340951F7380CD88896EBE28DB7A6219C3C75033B9BF02F0CAFFB1F",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Messaging.Cryptography.SignedMessageExtensions",
+      "exampleId": "Savvyio.Messaging.Cryptography.SignedMessageExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "6AA476686D89198ECE5EE5D3EE2E4962D081425BAE4A187CFE05673D6097B5FA",
+      "whitespaceSha256": "6AA476686D89198ECE5EE5D3EE2E4962D081425BAE4A187CFE05673D6097B5FA",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Messaging.Cryptography.SignedMessageOptions",
+      "exampleId": "Savvyio.Messaging.Cryptography.SignedMessageOptions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "856977420C963377A8E8DEB7B071584E754190E3B358C7650CFA7BDC4B5F1587",
+      "whitespaceSha256": "856977420C963377A8E8DEB7B071584E754190E3B358C7650CFA7BDC4B5F1587",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Messaging@6.0.0",
+          "Cuemon.Security.Cryptography@11.0.1"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Messaging.Cryptography.SignedMessage`1",
+      "exampleId": "Savvyio.Messaging.Cryptography.SignedMessage`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "5DDB9ED620A013595BFDE6D9DC22B6C6D54DD30B85FD91F3E3B8C6367BBD085B",
+      "whitespaceSha256": "5DDB9ED620A013595BFDE6D9DC22B6C6D54DD30B85FD91F3E3B8C6367BBD085B",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Messaging.MessageAsyncEnumerableOptions`1",
+      "exampleId": "Savvyio.Messaging.MessageAsyncEnumerableOptions`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "92AC38A1B703179076A03B374CD40781346122A002C63F6A5E9D476475BE7A39",
+      "whitespaceSha256": "92AC38A1B703179076A03B374CD40781346122A002C63F6A5E9D476475BE7A39",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Messaging.MessageAsyncEnumerable`1",
+      "exampleId": "Savvyio.Messaging.MessageAsyncEnumerable`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "A4F10F33C0EBA3EA7D94C4E523501F8227CEAC3CD9E08EE5C05A8ABD5A1F676D",
+      "whitespaceSha256": "A4F10F33C0EBA3EA7D94C4E523501F8227CEAC3CD9E08EE5C05A8ABD5A1F676D",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Messaging.MessageExtensions",
+      "exampleId": "Savvyio.Messaging.MessageExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "476C60463FCE5C2BA247B67D65675E5C9A93017DBF1885EBDB183483CCF6D825",
+      "whitespaceSha256": "476C60463FCE5C2BA247B67D65675E5C9A93017DBF1885EBDB183483CCF6D825",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Messaging.MessageOptions",
+      "exampleId": "Savvyio.Messaging.MessageOptions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "C4FE9EE3E43A466B73F4D5915364C51A4BC36AE4874E9D7DFB5AFD105971B682",
+      "whitespaceSha256": "C4FE9EE3E43A466B73F4D5915364C51A4BC36AE4874E9D7DFB5AFD105971B682",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Messaging@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Messaging.Message`1",
+      "exampleId": "Savvyio.Messaging.Message`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "8277B5F3BE55F238AA6EB574B5EBD492D130628F4E856E21EDAD24D4C3A5953F",
+      "whitespaceSha256": "8277B5F3BE55F238AA6EB574B5EBD492D130628F4E856E21EDAD24D4C3A5953F",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Messaging.SubscribeAsyncOptions",
+      "exampleId": "Savvyio.Messaging.SubscribeAsyncOptions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "D533BA9B172F447E2CEED8EB522B23020BDF1D56A112EC9A7DCC91522E55B0B9",
+      "whitespaceSha256": "D533BA9B172F447E2CEED8EB522B23020BDF1D56A112EC9A7DCC91522E55B0B9",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.MetadataDictionary",
+      "exampleId": "Savvyio.MetadataDictionary#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "228902FE77C53F1318DE68621906D386D5A9FBCEF39E8DFDA5EFFEDBE8AB8B11",
+      "whitespaceSha256": "228902FE77C53F1318DE68621906D386D5A9FBCEF39E8DFDA5EFFEDBE8AB8B11",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.MetadataExtensions",
+      "exampleId": "Savvyio.MetadataExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "CED8468C958422A8A926D9D3183D6DDDA1494C205175B40E69BD9E45E46DEBE8",
+      "whitespaceSha256": "CED8468C958422A8A926D9D3183D6DDDA1494C205175B40E69BD9E45E46DEBE8",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.MetadataFactory",
+      "exampleId": "Savvyio.MetadataFactory#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "9EFD090008A9E663E5D3F34AD5EACB9925DEF9C9618BE0A73EDD4D5B445A56E6",
+      "whitespaceSha256": "9EFD090008A9E663E5D3F34AD5EACB9925DEF9C9618BE0A73EDD4D5B445A56E6",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Queries.QueryDispatcher",
+      "exampleId": "Savvyio.Queries.QueryDispatcher#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "B309EC4549B9C47B6CFFC4C434F934C6A7AFB0FB7F4BEE9651F038B618AF10BB",
+      "whitespaceSha256": "B309EC4549B9C47B6CFFC4C434F934C6A7AFB0FB7F4BEE9651F038B618AF10BB",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Queries@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Queries.SavvyioOptionsExtensions",
+      "exampleId": "Savvyio.Queries.SavvyioOptionsExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "D8DD054D950C8F99B258D3FFD098B96963BBC37D39E776869BADECB446A12648",
+      "whitespaceSha256": "D8DD054D950C8F99B258D3FFD098B96963BBC37D39E776869BADECB446A12648",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Queries@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.SavvyioOptions",
+      "exampleId": "Savvyio.SavvyioOptions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "AC64A5608D3B26DDB353871FE44C3836FC90B6F5C905D3D0BBD778B055D29C00",
+      "whitespaceSha256": "AC64A5608D3B26DDB353871FE44C3836FC90B6F5C905D3D0BBD778B055D29C00",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.SavvyioOptionsExtensions",
+      "exampleId": "Savvyio.SavvyioOptionsExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "53D3EFD772934CDB6A8BE650E1248E13B994DBB0A6772984291EA25F27B40D8E",
+      "whitespaceSha256": "53D3EFD772934CDB6A8BE650E1248E13B994DBB0A6772984291EA25F27B40D8E",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.TaskExtensions",
+      "exampleId": "Savvyio.TaskExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "4A5CC735E089B8655EEB5BC68D68BF1FE1EECCEBF06C539146C9A1408793D7D2",
+      "whitespaceSha256": "4A5CC735E089B8655EEB5BC68D68BF1FE1EECCEBF06C539146C9A1408793D7D2",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.AsyncEventHandler`1",
+      "exampleId": "Savvyio.AsyncEventHandler`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "93D3ADF45341BDA14EDE55B6693F6F5F486F9DA0A0815DBFFE4AA496B8410C20",
+      "whitespaceSha256": "93D3ADF45341BDA14EDE55B6693F6F5F486F9DA0A0815DBFFE4AA496B8410C20",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.EventDriven.Messaging.InMemoryEventBus",
+      "exampleId": "Savvyio.EventDriven.Messaging.InMemoryEventBus#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "0088C286B1B3F48253CE038E102E73CF2B891DE55EC81AD409955FCF9128A6E8",
+      "whitespaceSha256": "0088C286B1B3F48253CE038E102E73CF2B891DE55EC81AD409955FCF9128A6E8",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.EventDriven@6.0.0",
+          "Savvyio.EventDriven.Messaging@6.0.0"
         ]
       }
     }
