@@ -6,38 +6,40 @@ For more details, please refer to `PackageReleaseNotes.txt` on a per assembly ba
 
 ## [6.0.1] - 2026-12-16
 
-This is a patch release that updates package dependencies. It also moves the documentation image to the shared framework-view builder and splits the CI and release workflows; none of this changes the public API.
+This is a patch release that updates package dependencies, splits the CI and release workflows, and moves the documentation image to the shared framework-view builder. It does not change the public API.
 
 ### Added
 
 - Added GitHub Actions workflows `verify.yml`, `pr.yml`, `prerelease.yml`, `release.yml`, `deploy.yml` and `assurance.yml` for shared verification, pull requests, prereleases, releases, deployment and release assurance, with NuGet publication from `vX.Y.Z` tags through Trusted Publishing in the protected `nuget-org` environment,
 - Added `.github/scripts/resolve-docfx-completion.sh` and `.github/scripts/test-docfx-completion.sh` for resolving and testing DocFX completion,
 - Added DocFX framework-view image checks in `.docfx/TestDocfxImage.ps1`, including a browser layout test,
-- Added a NuGet package overview to the documentation site in `.docfx/packages/index.md`.
+- Added a NuGet package overview to the documentation site in `.docfx/packages/index.md`, kept tracked through a `.gitignore` exception.
 
 ### Changed
 
-- Changed `.docfx/BuildDocfxImage.ps1` and `.docfx/docfx.json` to build the documentation image with the shared `codebeltnet/docfx:2` builder, which renders net11.0 and net10.0 views,
+- Changed `.docfx/BuildDocfxImage.ps1` to build the documentation image with the shared `codebeltnet/docfx:2` builder, which renders net11.0 and net10.0 views,
+- Changed `.docfx/docfx.json` to drop the hard-coded `TargetFramework` property from the API metadata builds, to include the package overview pages in the site content, to combine the namespace and type overwrite globs into one entry, and to load the Context7 widget from the site footer, which previously came from the removed layout template,
 - Changed `Directory.Packages.props` to upgrade AWSSDK.SQS and AWSSDK.SimpleNotificationService from 4.1.0 to 4.1.100.1, Azure.Storage.Queues from 12.28.1 to 12.28.2, Dapper.StrongName from 2.1.89 to 2.1.100, the three NATS.Client packages from 3.3.2 to 3.4.1 and RabbitMQ.Client from 7.2.2 to 7.3.1,
 - Changed `Directory.Packages.props` to upgrade the seven Cuemon packages, Codebelt.Extensions.Newtonsoft.Json and Codebelt.Extensions.YamlDotNet from 11.0.0 to 11.0.1,
-- Changed `Directory.Packages.props` to upgrade Microsoft.Data.Sqlite, Microsoft.Extensions.Logging.Abstractions and System.Security.Cryptography.Pkcs from 11.0.0 to 11.0.1, and the three Microsoft.EntityFrameworkCore packages from 11.0.0 to 11.0.1 for net11.0 and from 10.0.15 to 10.0.16 for net10.0,
+- Changed `Directory.Packages.props` to upgrade Microsoft.Extensions.Logging.Abstractions from 11.0.0 to 11.0.1, Microsoft.Data.Sqlite and System.Security.Cryptography.Pkcs from 11.0.0 to 11.0.1 for net11.0 and to 10.0.16 for net10.0, and the three Microsoft.EntityFrameworkCore packages from 11.0.0 to 11.0.1 for net11.0 and from 10.0.15 to 10.0.16 for net10.0,
 - Changed `Directory.Packages.props` to upgrade Codebelt.Coverlet.MTP from 11.0.0 to 11.1.0, Codebelt.Extensions.Xunit.App from 13.0.0 to 13.0.1, Microsoft.NET.Test.Sdk from 18.12.0 to 18.13.0, SonarAnalyzer.CSharp from 10.36.0.15337 to 10.38.0.16364, xunit.runner.visualstudio from 4.0.1 to 4.0.2, and xunit.v3 and xunit.v3.runner.console from 4.0.3 to 4.0.4,
-- Changed the `service-update.yml` and `trigger-downstream.yml` workflows to use kebab-case inputs and run only on `main`, with dispatch sending the legacy keys beside the canonical ones during migration,
-- Changed `.github/scripts/bump-nuget.py` to reject service updates that do not name a stable MAJOR.MINOR.PATCH version,
-- Changed the `scorecard.yml` workflow to pin the scorecard action to v2.6.0 and run on `ubuntu-26.04` with least-privilege permissions,
-- Changed `.github/CONTRIBUTING.md`, `AGENTS.md` and the README badge to describe the split workflows and the release flow.
+- Changed the `service-update.yml` workflow to use kebab-case inputs `source-repo`, `source-version` and `dry-run`, to run only on `main`, and to reject conflicting legacy payload keys,
+- Changed the `trigger-downstream.yml` workflow to send the legacy `source_repo` and `source_version` keys beside `source-repo` and `source-version` during migration, to validate `dispatch-targets.json`, and to dispatch only after the assurance workflow succeeds,
+- Changed `.github/scripts/bump-nuget.py` to reject service updates that do not name a stable MAJOR.MINOR.PATCH version, and to read and write `Directory.Packages.props` as UTF-8,
+- Changed the `scorecard.yml` workflow to pin the scorecard action to v2.6.0, run on `ubuntu-26.04` with least-privilege permissions, and run on `main` and its weekly schedule only,
+- Changed the README to replace the CI badge with the Savvy I/O PR Flow badge and to add a Greptile badge,
+- Changed `.github/CONTRIBUTING.md` and `AGENTS.md` to describe the split workflows and the release flow, and `AGENTS.md` to record naming conventions for workflow identifiers and the rule for confining legacy dispatch keys to the dispatch boundary.
 
 ### Removed
 
 - Removed `.github/workflows/ci-pipeline.yml`, replaced by the split verification and release workflows,
 - Removed `.docfx/Dockerfile.docfx`, `.docfx/nginx.conf` and `.docfx/.dockerignore`, replaced by the shared DocFX builder image,
-- Removed the documentation pages for `Savvyio.Reflection.AssemblyContext`, which was removed in 6.0.0,
-- Removed `.docfx/templates/savvyio/layout/_master.tmpl`, which the shared `ms-style` layout already overrode.
+- Removed `.docfx/templates/savvyio/layout/_master.tmpl`, which the shared `ms-style` layout already overrode,
+- Removed the documentation pages for `Savvyio.Reflection` and `Savvyio.Reflection.AssemblyContext`, which the library source does not declare.
 
 ### Fixed
 
-- Fixed the missing Context7 widget on the documentation site by adding it through `.docfx/docfx.json`,
-- Fixed the `Savvyio.Extensions.DependencyInjection` documentation that still listed `AddConfiguredOptions`, which comes from Cuemon since 6.0.0.
+- Fixed the `Savvyio.Extensions.DependencyInjection` documentation that listed `AddConfiguredOptions` among its methods and called it in the `ServiceCollectionExtensions` example, although Savvy I/O does not declare that method.
 
 ## [6.0.0] - 2026-11-12
 
