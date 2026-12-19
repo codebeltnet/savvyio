@@ -3,32 +3,27 @@ uid: Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateEntityE
 example:
 - *content
 ---
-`EfCoreTracedAggregateEntityExtensions.ToTracedDomainEvent<TEntity, TKey>` rehydrates an `EfCoreTracedAggregateEntity<TEntity, TKey>` row back into the corresponding `ITracedDomainEvent` by deserializing the payload with the registered marshaller. This is called internally by `EfCoreTracedAggregateRepository` when loading aggregate history. The example creates a traced entity, calls `ToTracedDomainEvent`, and verifies the deserialized event matches the original.
+`ToTracedDomainEvent` deserializes the stored payload of an `EfCoreTracedAggregateEntity` back into the domain event type. The example creates an entity from an order event, rehydrates it with `ToTracedDomainEvent`, and confirms its order ID and number.
 
 ```csharp
-using System;
+// Program.cs
 using System.Collections.Generic;
-using System.IO;
+using System.Globalization;
 using System.Linq;
-using System.Text.Json;
-using Savvyio;
+using System;
 using Savvyio.Domain.EventSourcing;
 using Savvyio.Extensions.EFCore.Domain.EventSourcing;
+using Savvyio.Extensions.Text.Json;
 using Savvyio.Handlers;
 
-namespace ExampleApp;
+var id = Guid.Parse("11111111-1111-1111-1111-111111111111");
+var aggregate = new OrderTimeline(id, "PO-7001");
+var marshaller = new JsonMarshaller();
+var entity = new EfCoreTracedAggregateEntity<OrderTimeline, Guid>(aggregate, aggregate.Events.Single(), marshaller);
+var rehydrated = (OrderPlaced)entity.ToTracedDomainEvent(typeof(OrderPlaced), marshaller);
 
-public sealed class EventHydrationExample
-{
-    public OrderPlaced Rehydrate()
-    {
-        var aggregate = new OrderTimeline(Guid.NewGuid(), "PO-7001");
-        var marshaller = new SimpleMarshaller();
-        var entity = new EfCoreTracedAggregateEntity<OrderTimeline, Guid>(aggregate, aggregate.Events.Single(), marshaller);
-
-        return (OrderPlaced)entity.ToTracedDomainEvent(typeof(OrderPlaced), marshaller);
-    }
-}
+Console.WriteLine(Convert.ToString(rehydrated.OrderId, CultureInfo.InvariantCulture));
+Console.WriteLine(Convert.ToString(rehydrated.OrderNumber, CultureInfo.InvariantCulture));
 
 public sealed class OrderTimeline : TracedAggregateRoot<Guid>
 {
@@ -45,36 +40,17 @@ public sealed class OrderTimeline : TracedAggregateRoot<Guid>
 
     protected override void RegisterDelegates(IFireForgetRegistry<ITracedDomainEvent> handler)
     {
-        handler.Register<OrderPlaced>(e =>
+        handler.Register<OrderPlaced>(orderEvent =>
         {
-            Id = e.OrderId;
-            OrderNumber = e.OrderNumber;
+            Id = orderEvent.OrderId;
+            OrderNumber = orderEvent.OrderNumber;
         });
     }
 }
 
 public sealed record OrderPlaced(Guid OrderId, string OrderNumber) : TracedDomainEvent;
-
-public sealed class SimpleMarshaller : IMarshaller
-{
-    public Stream Serialize<TValue>(TValue value)
-    {
-        return new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(value));
-    }
-
-    public Stream Serialize(object value, Type inputType)
-    {
-        return new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(value, inputType));
-    }
-
-    public TValue Deserialize<TValue>(Stream data)
-    {
-        return JsonSerializer.Deserialize<TValue>(data)!;
-    }
-
-    public object Deserialize(Stream data, Type returnType)
-    {
-        return JsonSerializer.Deserialize(data, returnType)!;
-    }
-}
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="6c3b6a9000018d5b125f10d5"><a href="~/run-actions/6c3b6a9000018d5b125f10d5/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/6c3b6a9000018d5b125f10d5/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

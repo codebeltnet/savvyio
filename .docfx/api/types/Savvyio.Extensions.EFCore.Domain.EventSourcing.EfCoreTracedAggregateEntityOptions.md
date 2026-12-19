@@ -3,35 +3,56 @@ uid: Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateEntityO
 example:
 - *content
 ---
-``EfCoreTracedAggregateEntityOptions`` customizes the event-store table name and column names used by ``ModelBuilderExtensions.AddEventSourcing``. Configure it inside the setup lambda to override the defaults before EF Core creates the migration schema. The example applies custom column names and prints them to verify the configured values.
+`EfCoreTracedAggregateEntityOptions` customizes the table and column names used by event-sourcing entities. The example configures every option in `OnModelCreating`, builds the EF Core model, and confirms the applied table and column names.
 
 ```csharp
-using System;
+// Program.cs
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Reflection;
+using System;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.InMemory.Compatibility;
 using Savvyio.Domain.EventSourcing;
 using Savvyio.Extensions.EFCore.Domain.EventSourcing;
 using Savvyio.Handlers;
 
-namespace ExampleApp;
+var optionsBuilder = new DbContextOptionsBuilder<EventStoreContext>();
+InMemoryDatabase.Use(optionsBuilder, "orders-event-store-schema");
+var options = optionsBuilder.Options;
+using var context = new EventStoreContext(options);
+_ = context.Model;
 
-public sealed class EventSchemaConfiguration
+var configured = context.EventOptions;
+
+Console.WriteLine(Convert.ToString(configured!.TableName, CultureInfo.InvariantCulture));
+Console.WriteLine(Convert.ToString(configured.CompositePrimaryKeyIdColumnName, CultureInfo.InvariantCulture));
+Console.WriteLine(Convert.ToString(configured.CompositePrimaryKeyVersionColumnName, CultureInfo.InvariantCulture));
+Console.WriteLine(Convert.ToString(configured.TimestampColumnName, CultureInfo.InvariantCulture));
+Console.WriteLine(Convert.ToString(configured.TypeColumnName, CultureInfo.InvariantCulture));
+Console.WriteLine(Convert.ToString(configured.PayloadColumnName, CultureInfo.InvariantCulture));
+
+public sealed class EventStoreContext : DbContext
 {
-    public ModelBuilder Configure(ModelBuilder modelBuilder)
+    public EventStoreContext(DbContextOptions<EventStoreContext> options) : base(options)
     {
-        return modelBuilder.AddEventSourcing<OrderTimeline, Guid>(ConfigureOptions);
     }
 
-    private static void ConfigureOptions(EfCoreTracedAggregateEntityOptions options)
-    {
-        options.TableName = "OrderTimelineEvents";
-        options.CompositePrimaryKeyIdColumnName = "order_id";
-        options.CompositePrimaryKeyVersionColumnName = "aggregate_version";
-        options.TimestampColumnName = "recorded_at";
-        options.TypeColumnName = "event_type";
-        options.PayloadColumnName = "event_payload";
+    public EfCoreTracedAggregateEntityOptions? EventOptions { get; private set; }
 
-        Console.WriteLine($"Event table: {options.TableName}, ID column: {options.CompositePrimaryKeyIdColumnName}");
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.AddEventSourcing<OrderTimeline, Guid>(options =>
+        {
+            EventOptions = options;
+            options.TableName = "OrderTimelineEvents";
+            options.CompositePrimaryKeyIdColumnName = "order_id";
+            options.CompositePrimaryKeyVersionColumnName = "aggregate_version";
+            options.TimestampColumnName = "recorded_at";
+            options.TypeColumnName = "event_type";
+            options.PayloadColumnName = "event_payload";
+        });
     }
 }
 
@@ -53,4 +74,29 @@ public sealed class OrderTimeline : TracedAggregateRoot<Guid>
 }
 
 public sealed record OrderPlaced(Guid OrderId, string OrderNumber) : TracedDomainEvent;
+
+public static class InMemoryDatabase
+{
+    public static DbContextOptionsBuilder Use(DbContextOptionsBuilder builder, string databaseName)
+    {
+        var assembly = Assembly.Load("Microsoft.EntityFrameworkCore.InMemory");
+        var extensionType = assembly.GetType("Microsoft.EntityFrameworkCore.InMemoryDbContextOptionsExtensions");
+        var method = Array.Find(extensionType.GetMethods(), candidate =>
+            candidate.Name == "UseInMemoryDatabase" &&
+            candidate.GetParameters().Length == 3 &&
+            candidate.GetParameters()[0].ParameterType == typeof(DbContextOptionsBuilder));
+        return (DbContextOptionsBuilder)method.Invoke(null, new object[] { builder, databaseName, null });
+    }
+}
+
+namespace Microsoft.EntityFrameworkCore.InMemory.Compatibility.Marker
+{
+    internal static class PackageReference
+    {
+    }
+}
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="874ae5793ec298872f4bd6d8"><a href="~/run-actions/874ae5793ec298872f4bd6d8/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/874ae5793ec298872f4bd6d8/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

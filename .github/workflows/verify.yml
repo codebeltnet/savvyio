@@ -1,0 +1,713 @@
+name: Shared Verification
+on:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        description: Exact source SHA for release assurance; empty retains PR checkout behavior.
+        default: ''
+      version:
+        type: string
+        description: Expected SemVer for release verification; empty uses the build's MinVer version.
+        default: ''
+      prerelease:
+        type: boolean
+        description: Verify signed packages for prerelease publication from a SemVer prerelease tag.
+        default: false
+      analysis-branch:
+        type: string
+        description: Branch that prerelease analysis reports under; resolved from the tagged commit, never the tag.
+        default: ''
+      canonical-main:
+        type: boolean
+        description: Report main health at ref rather than the triggering PR identity.
+        default: false
+      run-mac-tests:
+        type: boolean
+        description: Opt in to the macOS matrix, consistently for PR and assurance replay.
+        default: false
+    outputs:
+      version:
+        description: The MinVer version of the verified packages.
+        value: ${{ jobs.build.outputs.version }}
+      package-ids:
+        description: The NuGet package IDs the verified Release pack is expected to contain.
+        value: ${{ jobs.pack.outputs.package-ids }}
+    secrets:
+      GCP_TOKEN:
+        required: false
+      GCP_BUCKETNAME:
+        required: false
+      AWS_CALLER_IDENTITY:
+        required: false
+      AWS_IAM_ACCESSKEY:
+        required: false
+      AWS_IAM_SECRETKEY:
+        required: false
+      AWS_LOCALSTACK:
+        required: false
+      AZURE_STORAGE_QUEUECONNECTIONSTRING:
+        required: false
+      AZURE_NEWTONSOFT_EVENTGRID_WINDOWS_DEBUG_KEY:
+        required: false
+      AZURE_NEWTONSOFT_EVENTGRID_WINDOWS_RELEASE_KEY:
+        required: false
+      AZURE_NEWTONSOFT_EVENTGRID_LINUX_DEBUG_KEY:
+        required: false
+      AZURE_NEWTONSOFT_EVENTGRID_LINUX_RELEASE_KEY:
+        required: false
+      AZURE_EVENTGRID_WINDOWS_DEBUG_KEY:
+        required: false
+      AZURE_EVENTGRID_WINDOWS_RELEASE_KEY:
+        required: false
+      AZURE_EVENTGRID_LINUX_DEBUG_KEY:
+        required: false
+      AZURE_EVENTGRID_LINUX_RELEASE_KEY:
+        required: false
+      SONAR_TOKEN:
+        required: false
+      CODECOV_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+# One verification definition; prerelease publication reuses its verified Release package artifact.
+jobs:
+  init:
+    name: initialize
+    runs-on: ubuntu-26.04
+    outputs:
+      run-privileged-jobs: ${{ steps.vars.outputs.run-privileged-jobs }}
+      run-mac-tests: ${{ steps.vars.outputs.run-mac-tests }}
+      strong-name-key-filename: ${{ steps.vars.outputs.strong-name-key-filename }}
+      build-switches: ${{ steps.vars.outputs.build-switches }}
+    steps:
+      - id: vars
+        name: calculate workflow variables
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          ACTOR: ${{ github.actor }}
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          REPOSITORY: ${{ github.repository }}
+          WORKFLOW_REF: ${{ github.ref }}
+          RUN_MAC_TESTS: ${{ inputs.run-mac-tests }}
+          CANONICAL_MAIN: ${{ inputs.canonical-main }}
+          SOURCE_REF: ${{ inputs.ref }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          PRERELEASE: ${{ inputs.prerelease }}
+          ANALYSIS_BRANCH: ${{ inputs.analysis-branch }}
+          WORKFLOW_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$PRERELEASE" == "true" ]]; then
+            if [[ ( "$EVENT_NAME" != "push" && "$EVENT_NAME" != "workflow_dispatch" ) || "$WORKFLOW_REF" != refs/tags/v*-* ||
+                  "$SOURCE_REF" != "$WORKFLOW_SHA" || "$CANONICAL_MAIN" == "true" || -z "$RELEASE_VERSION" ]]; then
+              echo '::error::Prerelease verification requires a prerelease tag run at its tagged SHA and an expected version.'
+              exit 1
+            fi
+            # The branch name is passed as a scanner command-line parameter below.
+            if [[ ! "$ANALYSIS_BRANCH" =~ ^[0-9A-Za-z._/-]+$ ]]; then
+              echo '::error::Prerelease analysis branch names may contain letters, digits, dots, underscores, slashes and hyphens.'
+              exit 1
+            fi
+          fi
+          if [[ "$CANONICAL_MAIN" == "true" ]]; then
+            if [[ ! "$SOURCE_REF" =~ ^[0-9a-f]{40}$ || -z "$RELEASE_VERSION" ||
+                  ( "$EVENT_NAME" != "push" && "$EVENT_NAME" != "workflow_dispatch" ) ||
+                  ( "$EVENT_NAME" == "push" && "$WORKFLOW_REF" != refs/tags/v* ) ||
+                  ( "$EVENT_NAME" == "workflow_dispatch" && "$WORKFLOW_REF" != "refs/heads/main" ) ]]; then
+              echo '::error::Canonical main assurance requires a validated release SHA/version and a tag push or main dispatch.'
+              exit 1
+            fi
+          fi
+
+          if [[ "$EVENT_NAME" == "workflow_dispatch" && "$RUN_MAC_TESTS" == "true" ]]; then
+            echo "run-mac-tests=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run-mac-tests=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          if [[ "$EVENT_NAME" == "pull_request" && ( "$HEAD_REPOSITORY" != "$REPOSITORY" || "$ACTOR" == "dependabot[bot]" ) ]]; then
+            echo "run-privileged-jobs=false" >> "$GITHUB_OUTPUT"
+            echo "strong-name-key-filename=" >> "$GITHUB_OUTPUT"
+            echo "build-switches=-p:SkipSignAssembly=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run-privileged-jobs=true" >> "$GITHUB_OUTPUT"
+            echo "strong-name-key-filename=savvyio.snk" >> "$GITHUB_OUTPUT"
+            echo "build-switches=" >> "$GITHUB_OUTPUT"
+          fi
+
+          if [[ "$EVENT_NAME" == "workflow_dispatch" && "$WORKFLOW_REF" != "refs/heads/main" && "$PRERELEASE" != "true" ]]; then
+            echo "run-privileged-jobs=false" >> "$GITHUB_OUTPUT"
+            echo "strong-name-key-filename=" >> "$GITHUB_OUTPUT"
+            echo "build-switches=-p:SkipSignAssembly=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  line_endings:
+    name: 📏 Line Endings
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: codebeltnet/git-checkout@v1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Require LF line endings for tracked text files
+        shell: bash
+        run: |
+          violations=$(git ls-files --eol | awk '$1 != "i/lf" && $1 != "i/-text" && $1 != "i/none" { print }')
+          if [[ -n "$violations" ]]; then
+            echo "$violations"
+            echo "::error::Tracked text files must use LF line endings (see .editorconfig and .gitattributes)."
+            exit 1
+          fi
+
+  docfx_samples:
+    name: DocFX example compilation
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - name: Checkout the verified revision
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout the Codebelt DocFX validator
+        uses: actions/checkout@v7
+        with:
+          repository: codebeltnet/agentic
+          ref: b55e794dfd3ba46506342f7aab7ee0b1fb51e956 # v0.16.1
+          path: agentic
+          sparse-checkout: skills/dotnet-docfx-digest
+          persist-credentials: false
+
+      - name: Install .NET
+        uses: codebeltnet/install-dotnet@v3
+
+      - name: Compile examples and verify the documentation build
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet tool install --tool-path "$env:RUNNER_TEMP/docfx-tools" docfx --version 2.82.0
+          $env:PATH = "$env:RUNNER_TEMP/docfx-tools;$env:PATH"
+          # Public examples and metadata need no signing credentials, including on forks.
+          $env:CI = "false"
+          dotnet run --file agentic/skills/dotnet-docfx-digest/scripts/docfx.cs -- --repo-root source --operation validate --build-api-model --validate-samples --verify-docfx-build --json
+
+  prepare_test:
+    name: 📜 Prepare Test
+    needs: [init]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      json: ${{ steps.test-projects.outputs.result }}
+    steps:
+      - name: Checkout
+        uses: codebeltnet/git-checkout@v1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - id: test-projects
+        name: Generate matrix for test projects
+        uses: codebeltnet/shell-globbing@v2
+        with:
+          pattern: |
+            test/**/*.csproj
+            !test/**/Savvyio.Assets.Dapper.Tests.csproj
+            !test/**/Savvyio.Assets.EfCore.Tests.csproj
+            !test/**/Savvyio.Assets.Tests.csproj
+            !test/**/Savvyio.FunctionalTests.csproj
+            !test/**/Savvyio.Extensions.SimpleQueueService.FunctionalTests.csproj
+            !test/**/Savvyio.Extensions.QueueStorage.FunctionalTests.csproj
+            !test/**/Savvyio.Extensions.NATS.FunctionalTests.csproj
+            !test/**/Savvyio.Extensions.RabbitMQ.FunctionalTests.csproj
+
+      - name: JSON output
+        env:
+          PROJECTS: ${{ steps.test-projects.outputs.result }}
+        run: |
+          jq -e 'type == "array" and length > 0' <<< "$PROJECTS"
+
+  build:
+    name: call-build
+    needs: [init]
+    strategy:
+      matrix:
+        arch: [X64, ARM64]
+        configuration: [Debug, Release]
+    uses: codebeltnet/jobs-dotnet-build/.github/workflows/default.yml@v3
+    with:
+      ref: ${{ inputs.ref }}
+      configuration: ${{ matrix.configuration }}
+      strong-name-key-filename: ${{ needs.init.outputs.strong-name-key-filename }}
+      build-switches: ${{ needs.init.outputs.build-switches }}
+      runs-on: ${{ matrix.arch == 'ARM64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+      upload-build-artifact-name: build-${{ matrix.configuration }}-${{ matrix.arch }}
+    secrets:
+      GCP_TOKEN: ${{ secrets.GCP_TOKEN }}
+      GCP_BUCKETNAME: ${{ secrets.GCP_BUCKETNAME }}
+
+  # Release and Debug are separate calls because a matrix keeps only one job's package-ids output.
+  pack:
+    name: call-pack
+    needs: [build]
+    uses: codebeltnet/jobs-dotnet-pack/.github/workflows/default.yml@v3
+    with:
+      ref: ${{ inputs.ref }}
+      configuration: Release
+      version: ${{ needs.build.outputs.version }}
+      download-build-artifact-pattern: build-Release-X64
+      # Keep verification packages separate from authoritative release products in the same run.
+      upload-packed-artifact-name: Verification-NuGet-Release
+
+  pack_debug:
+    name: call-pack-debug
+    needs: [build]
+    uses: codebeltnet/jobs-dotnet-pack/.github/workflows/default.yml@v3
+    with:
+      ref: ${{ inputs.ref }}
+      configuration: Debug
+      version: ${{ needs.build.outputs.version }}
+      download-build-artifact-pattern: build-Debug-X64
+      upload-packed-artifact-name: Verification-NuGet-Debug
+
+  test_linux:
+    name: call-test-linux
+    needs: [build, prepare_test]
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: [Debug, Release]
+        project: ${{ fromJson(needs.prepare_test.outputs.json) }}
+        arch: [X64, ARM64]
+    uses: codebeltnet/jobs-dotnet-test/.github/workflows/default.yml@v3
+    with:
+      ref: ${{ inputs.ref }}
+      runs-on: ${{ matrix.arch == 'ARM64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+      configuration: ${{ matrix.configuration }}
+      build-switches: -p:SkipSignAssembly=true
+      projects: ${{ matrix.project }}
+      build: true # we need to build due to xUnitv3
+      restore: true # we need to restore since we disabled caching
+      download-pattern: build-${{ matrix.configuration }}-${{ matrix.arch }}
+
+  test_windows:
+    name: call-test-windows
+    needs: [build, prepare_test]
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [X64, ARM64]
+        configuration: [Debug, Release]
+        project: ${{ fromJson(needs.prepare_test.outputs.json) }}
+    uses: codebeltnet/jobs-dotnet-test/.github/workflows/default.yml@v3
+    with:
+      ref: ${{ inputs.ref }}
+      runs-on: ${{ matrix.arch == 'ARM64' && 'windows-11-arm' || 'windows-2025' }}
+      configuration: ${{ matrix.configuration }}
+      build-switches: -p:SkipSignAssembly=true
+      projects: ${{ matrix.project }}
+      build: true # we need to build due to xUnitv3
+      restore: true # we need to restore since we disabled caching
+      download-pattern: build-${{ matrix.configuration }}-${{ matrix.arch }}
+
+  test_mac:
+    if: ${{ needs.init.outputs.run-mac-tests == 'true' }}
+    name: call-test-mac
+    needs: [init, build, prepare_test]
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [X64, ARM64]
+        configuration: [Debug, Release]
+        project: ${{ fromJson(needs.prepare_test.outputs.json) }}
+    uses: codebeltnet/jobs-dotnet-test/.github/workflows/default.yml@v3
+    with:
+      ref: ${{ inputs.ref }}
+      runs-on: ${{ matrix.arch == 'ARM64' && 'macos-26' || 'macos-26-intel' }}
+      configuration: ${{ matrix.configuration }}
+      build-switches: -p:SkipSignAssembly=true
+      projects: ${{ matrix.project }}
+      build: true # we need to build due to xUnitv3
+      restore: true # we need to restore since we disabled caching
+      download-pattern: build-${{ matrix.configuration }}-${{ matrix.arch }}
+
+  integration_test:
+    if: ${{ needs.init.outputs.run-privileged-jobs == 'true' }}
+    name: ⚗️ Integration Test - Azure and AWS
+    needs: [init, build]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, windows-2025]
+        configuration: [Release]
+        project: [ test/**/Savvyio.FunctionalTests.csproj, test/**/Savvyio.Extensions.SimpleQueueService.FunctionalTests.csproj, test/**/Savvyio.Extensions.QueueStorage.FunctionalTests.csproj ]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: codebeltnet/git-checkout@v1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Install .NET
+        uses: codebeltnet/install-dotnet@v3
+
+      - name: Install .NET Tool - Report Generator
+        uses: codebeltnet/dotnet-tool-install-reportgenerator@v1
+
+      - name: Test with ${{ matrix.configuration }} build
+        uses: codebeltnet/dotnet-test@v4
+        with:
+          projects: ${{ matrix.project }}
+          configuration: ${{ matrix.configuration }}
+          build-switches: -p:SkipSignAssembly=true
+          restore: true
+          build: true # needed for xunitv3
+        env:
+          AWS__CALLERIDENTITY: ${{ secrets.AWS_CALLER_IDENTITY }}
+          AWS__IAM__ACCESSKEY: ${{ secrets.AWS_IAM_ACCESSKEY }}
+          AWS__IAM__SECRETKEY: ${{ secrets.AWS_IAM_SECRETKEY }}
+          AWS__LOCALSTACK: ${{ secrets.AWS_LOCALSTACK }}
+          AZURE__STORAGE__QUEUECONNECTIONSTRING: ${{ secrets.AZURE_STORAGE_QUEUECONNECTIONSTRING }}
+          AZURE__NEWTONSOFT__EVENTGRID__WINDOWS__DEBUG__KEY: ${{ secrets.AZURE_NEWTONSOFT_EVENTGRID_WINDOWS_DEBUG_KEY }}
+          AZURE__NEWTONSOFT__EVENTGRID__WINDOWS__RELEASE__KEY: ${{ secrets.AZURE_NEWTONSOFT_EVENTGRID_WINDOWS_RELEASE_KEY }}
+          AZURE__NEWTONSOFT__EVENTGRID__LINUX__DEBUG__KEY: ${{ secrets.AZURE_NEWTONSOFT_EVENTGRID_LINUX_DEBUG_KEY }}
+          AZURE__NEWTONSOFT__EVENTGRID__LINUX__RELEASE__KEY: ${{ secrets.AZURE_NEWTONSOFT_EVENTGRID_LINUX_RELEASE_KEY }}
+          AZURE__EVENTGRID__WINDOWS__DEBUG__KEY: ${{ secrets.AZURE_EVENTGRID_WINDOWS_DEBUG_KEY }}
+          AZURE__EVENTGRID__WINDOWS__RELEASE__KEY: ${{ secrets.AZURE_EVENTGRID_WINDOWS_RELEASE_KEY }}
+          AZURE__EVENTGRID__LINUX__DEBUG__KEY: ${{ secrets.AZURE_EVENTGRID_LINUX_DEBUG_KEY }}
+          AZURE__EVENTGRID__LINUX__RELEASE__KEY: ${{ secrets.AZURE_EVENTGRID_LINUX_RELEASE_KEY }}
+
+  integration_test_rabbitmq:
+    name: ⚗️ Integration Test - RabbitMQ
+    needs: [build]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: codebeltnet/git-checkout@v1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Install .NET
+        uses: codebeltnet/install-dotnet@v3
+
+      - name: Install .NET Tool - Report Generator
+        uses: codebeltnet/dotnet-tool-install-reportgenerator@v1
+
+      - name: Spin up RabbitMQ test dependency
+        run: |
+          set -euo pipefail
+
+          docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:4.3.4-management@sha256:eb5295d083325da5929a5ade766684d4019ffd2bce8bc7e43d6f9a05cafc8646
+
+          # The CLI can fail before the Erlang node exists, so retry until the broker is ready.
+          if ! timeout 60s bash -c '
+            until docker exec --user rabbitmq rabbitmq rabbitmq-diagnostics -q check_running &&
+                  docker exec --user rabbitmq rabbitmq rabbitmq-diagnostics -q check_port_connectivity; do
+              sleep 2
+            done
+          '; then
+            docker logs rabbitmq || true
+            docker exec --user rabbitmq rabbitmq rabbitmq-diagnostics status || true
+            exit 1
+          fi
+
+      - name: Test with Release build
+        uses: codebeltnet/dotnet-test@v4
+        with:
+          projects: test/**/Savvyio.Extensions.RabbitMQ.FunctionalTests.csproj
+          build-switches: -p:SkipSignAssembly=true
+          restore: true
+          build: true # needed for xunitv3
+
+      - name: Stop RabbitMQ
+        if: ${{ always() }}
+        run: |
+          if docker inspect rabbitmq >/dev/null 2>&1; then
+            docker logs rabbitmq
+            docker rm --force rabbitmq
+          fi
+
+  integration_test_nats:
+    name: ⚗️ Integration Test - NATS
+    needs: [build]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: codebeltnet/git-checkout@v1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Install .NET
+        uses: codebeltnet/install-dotnet@v3
+
+      - name: Install .NET Tool - Report Generator
+        uses: codebeltnet/dotnet-tool-install-reportgenerator@v1
+
+      - name: Spin up NATS test dependency
+        run: |
+          docker run -d --name nats -p 4222:4222 -p 8222:8222 nats:2.14.5@sha256:026a66a4497c6d7d3eed741781770099c48c755bf3a55b6950d76dd210596eb3 --js --http_port 8222
+
+          for attempt in {1..60}; do
+            if curl --fail --silent --show-error "http://127.0.0.1:8222/healthz?js-enabled-only=true"; then
+              exit 0
+            fi
+            sleep 1
+          done
+
+          docker logs nats
+          exit 1
+
+      - name: Test with Release build
+        uses: codebeltnet/dotnet-test@v4
+        with:
+          projects: test/**/Savvyio.Extensions.NATS.FunctionalTests.csproj
+          build-switches: -p:SkipSignAssembly=true
+          restore: true
+          build: true # needed for xunitv3
+
+      - name: Stop NATS
+        if: ${{ always() }}
+        run: |
+          if docker inspect nats >/dev/null 2>&1; then
+            docker logs nats
+            docker rm --force nats
+          fi
+
+  test_qualitygate:
+    if: ${{ always() }}
+    name: test-qualitygate
+    needs: [init, line_endings, test_linux, test_windows, test_mac, integration_test, integration_test_rabbitmq, integration_test_nats]
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Evaluate test results
+        shell: bash
+        env:
+          RUN_MAC_TESTS: ${{ needs.init.outputs.run-mac-tests }}
+          RUN_PRIVILEGED_JOBS: ${{ needs.init.outputs.run-privileged-jobs }}
+          LINE_ENDINGS_RESULT: ${{ needs.line_endings.result }}
+          TEST_LINUX_RESULT: ${{ needs.test_linux.result }}
+          TEST_WINDOWS_RESULT: ${{ needs.test_windows.result }}
+          TEST_MAC_RESULT: ${{ needs.test_mac.result }}
+          INTEGRATION_TEST_RESULT: ${{ needs.integration_test.result }}
+          INTEGRATION_TEST_RABBITMQ_RESULT: ${{ needs.integration_test_rabbitmq.result }}
+          INTEGRATION_TEST_NATS_RESULT: ${{ needs.integration_test_nats.result }}
+        run: |
+          require_success() {
+            local job_name="$1"
+            local job_result="$2"
+
+            if [[ "$job_result" != "success" ]]; then
+              echo "::error::$job_name finished with '$job_result'."
+              exit 1
+            fi
+          }
+
+          require_success_or_skip() {
+            local job_name="$1"
+            local job_enabled="$2"
+            local job_result="$3"
+
+            if [[ "$job_enabled" == "true" ]]; then
+              require_success "$job_name" "$job_result"
+              return
+            fi
+
+            if [[ "$job_result" != "success" && "$job_result" != "skipped" ]]; then
+              echo "::error::$job_name finished with '$job_result' while disabled."
+              exit 1
+            fi
+          }
+
+          require_success "line_endings" "$LINE_ENDINGS_RESULT"
+          require_success "test_linux" "$TEST_LINUX_RESULT"
+          require_success "test_windows" "$TEST_WINDOWS_RESULT"
+          require_success_or_skip "test_mac" "$RUN_MAC_TESTS" "$TEST_MAC_RESULT"
+          require_success_or_skip "integration_test" "$RUN_PRIVILEGED_JOBS" "$INTEGRATION_TEST_RESULT"
+          require_success "integration_test_rabbitmq" "$INTEGRATION_TEST_RABBITMQ_RESULT"
+          require_success "integration_test_nats" "$INTEGRATION_TEST_NATS_RESULT"
+
+  sonarcloud:
+    if: ${{always() && needs.init.outputs.run-privileged-jobs == 'true' && needs.build.result == 'success' && needs.test_qualitygate.result == 'success'}}
+    name: call-sonarcloud
+    needs: [init, build, test_qualitygate]
+    uses: codebeltnet/jobs-sonarcloud/.github/workflows/default.yml@v3
+    with:
+      organization: geekle
+      projectKey: savvyio
+      version: ${{ inputs.version || needs.build.outputs.version }}
+      ref: ${{ inputs.ref }}
+      configuration: Debug # Preserve PR's proven analysis build configuration for both callers.
+      coverage-mode: normalized
+      branch: ${{ inputs.canonical-main && 'main' || (inputs.prerelease && inputs.analysis-branch || '') }}
+      revision: ${{ (inputs.canonical-main || inputs.prerelease) && inputs.ref || '' }}
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  codecov:
+    if: ${{always() && needs.init.outputs.run-privileged-jobs == 'true' && needs.build.result == 'success' && needs.test_qualitygate.result == 'success'}}
+    name: call-codecov
+    needs: [init, build, test_qualitygate]
+    uses: codebeltnet/jobs-codecov/.github/workflows/default.yml@v1
+    with:
+      repository: codebeltnet/savvyio
+      configuration: .github/codecov.yml
+      ref: ${{ inputs.ref }}
+      branch: ${{ inputs.canonical-main && 'main' || inputs.prerelease && inputs.analysis-branch || '' }}
+      commit: ${{ (inputs.canonical-main || inputs.prerelease) && inputs.ref || '' }}
+      fail-on-error: true
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+  codeql:
+    if: ${{always() && needs.init.outputs.run-privileged-jobs == 'true' && needs.build.result == 'success' && needs.test_qualitygate.result == 'success'}}
+    name: call-codeql
+    needs: [init, build, test_qualitygate]
+    uses: codebeltnet/jobs-codeql/.github/workflows/default.yml@v3
+    with:
+      ref: ${{ inputs.ref }}
+      analysis-ref: ${{ inputs.canonical-main && 'refs/heads/main' || inputs.prerelease && format('refs/heads/{0}', inputs.analysis-branch) || '' }}
+      analysis-sha: ${{ (inputs.canonical-main || inputs.prerelease) && inputs.ref || '' }}
+      configuration: Debug # Same analysis build as SonarCloud and the original PR flow.
+      timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+
+  verification_quality_gate:
+    if: ${{ always() }}
+    name: Verification quality gate
+    needs: [init, docfx_samples, build, pack, pack_debug, test_qualitygate, sonarcloud, codecov, codeql]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: read
+    steps:
+      - name: Evaluate verification results
+        shell: bash
+        env:
+          RUN_PRIVILEGED_JOBS: ${{ needs.init.outputs.run-privileged-jobs }}
+          INIT_RESULT: ${{ needs.init.result }}
+          DOCFX_RESULT: ${{ needs.docfx_samples.result }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          EXPECTED_VERSION: ${{ inputs.version }}
+          BUILD_VERSION: ${{ needs.build.outputs.version }}
+          PACK_RESULT: ${{ needs.pack.result }}
+          PACK_DEBUG_RESULT: ${{ needs.pack_debug.result }}
+          TEST_RESULT: ${{ needs.test_qualitygate.result }}
+          SONAR_RESULT: ${{ needs.sonarcloud.result }}
+          CODECOV_RESULT: ${{ needs.codecov.result }}
+          CODEQL_RESULT: ${{ needs.codeql.result }}
+        run: |
+          set -euo pipefail
+
+          require_success() {
+            local job_name="$1"
+            local job_result="$2"
+
+            if [[ "$job_result" != "success" ]]; then
+              echo "::error::$job_name finished with '$job_result'."
+              exit 1
+            fi
+          }
+
+          require_skipped() {
+            local job_name="$1"
+            local job_result="$2"
+
+            if [[ "$job_result" != "skipped" ]]; then
+              echo "::error::$job_name finished with '$job_result' for a run that is not authorized to use privileged integrations."
+              exit 1
+            fi
+          }
+
+          require_success "init" "$INIT_RESULT"
+          require_success "docfx_samples" "$DOCFX_RESULT"
+          require_success "build" "$BUILD_RESULT"
+          require_success "pack" "$PACK_RESULT"
+          require_success "pack_debug" "$PACK_DEBUG_RESULT"
+          if [[ -n "$EXPECTED_VERSION" && "$BUILD_VERSION" != "$EXPECTED_VERSION" ]]; then
+            echo "::error::Verification MinVer '$BUILD_VERSION' does not match released SemVer '$EXPECTED_VERSION'."
+            exit 1
+          fi
+          require_success "test_qualitygate" "$TEST_RESULT"
+          if [[ "$RUN_PRIVILEGED_JOBS" == "true" ]]; then
+            require_success "sonarcloud" "$SONAR_RESULT"
+            require_success "codecov" "$CODECOV_RESULT"
+            require_success "codeql" "$CODEQL_RESULT"
+          else
+            require_skipped "sonarcloud" "$SONAR_RESULT"
+            require_skipped "codecov" "$CODECOV_RESULT"
+            require_skipped "codeql" "$CODEQL_RESULT"
+          fi
+
+      - name: Verify service records for main at the released SHA
+        if: ${{ inputs.canonical-main }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: ${{ inputs.ref }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          # Upload completion can precede service-side processing. Bound the wait.
+          for attempt in {1..20}; do
+            sonar_ok=false
+            codecov_ok=false
+            codeql_ok=false
+            # Newer main analyses must not hide the released revision, including on later pages.
+            sonar_page=1
+            while sonar="$(curl --fail --silent --show-error --connect-timeout 10 --max-time 30 "https://sonarcloud.io/api/project_analyses/search?project=savvyio&branch=main&ps=100&p=$sonar_page")"; do
+              if jq -e --arg sha "$RELEASE_SHA" --arg version "$RELEASE_VERSION" \
+                'any(.analyses[]; .revision == $sha and .projectVersion == $version)' <<< "$sonar" >/dev/null; then
+                sonar_ok=true
+                break
+              fi
+              if ! jq -e '.paging.pageIndex * .paging.pageSize < .paging.total' <<< "$sonar" >/dev/null; then
+                break
+              fi
+              sonar_page=$((sonar_page + 1))
+            done
+            if codecov="$(curl --fail --silent --show-error --connect-timeout 10 --max-time 30 "https://api.codecov.io/api/v2/github/codebeltnet/repos/savvyio/commits/$RELEASE_SHA/")" &&
+               jq -e --arg sha "$RELEASE_SHA" \
+                 '.branch == "main" and .commitid == $sha and .state == "complete"' <<< "$codecov" >/dev/null; then
+              codecov_ok=true
+            fi
+            if codeql="$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/code-scanning/analyses?tool_name=CodeQL&ref=refs%2Fheads%2Fmain&per_page=100")" &&
+               jq -e --arg sha "$RELEASE_SHA" \
+                 'any(.[][]; .tool.name == "CodeQL" and .ref == "refs/heads/main" and .commit_sha == $sha and .error == "")' <<< "$codeql" >/dev/null; then
+              codeql_ok=true
+            fi
+            echo "Service identity check $attempt/20 for $RELEASE_SHA: SonarCloud=$sonar_ok; Codecov=$codecov_ok; CodeQL=$codeql_ok"
+            if [[ "$sonar_ok" == true && "$codecov_ok" == true && "$codeql_ok" == true ]]; then
+              {
+                echo '## Post-release service identity verified'
+                echo "- SonarCloud: main; SCM revision \`$RELEASE_SHA\`; project version \`$RELEASE_VERSION\`"
+                echo "- Codecov: main; commit \`$RELEASE_SHA\`"
+                echo "- CodeQL: refs/heads/main; commit \`$RELEASE_SHA\`"
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            if [[ "$attempt" -lt 20 ]]; then sleep 15; fi
+          done
+          echo "::error::Services did not confirm canonical main at released SHA '$RELEASE_SHA' (SonarCloud=$sonar_ok; Codecov=$codecov_ok; CodeQL=$codeql_ok). Inspect service records; successful uploads alone do not establish assurance."
+          exit 1
+
+      - name: Report verified success
+        shell: bash
+        run: |
+          {
+            echo "## Shared verification passed"
+            echo
+            echo "Build and package validation passed. Required Linux and Windows tests passed; optional macOS and trusted-repository checks followed the workflow inputs and fork policy."
+          } >> "$GITHUB_STEP_SUMMARY"

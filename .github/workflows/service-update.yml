@@ -5,44 +5,57 @@ on:
     types: [codebelt-service-update]
   workflow_dispatch:
     inputs:
-      source_repo:
+      source-repo:
         description: 'Triggering source repo name (e.g. cuemon)'
-        required: false
-        default: ''
-      source_version:
+        required: true
+      source-version:
         description: 'Version released by source (e.g. 10.3.0)'
-        required: false
-        default: ''
-      dry_run:
+        required: true
+      dry-run:
         type: boolean
         description: 'Dry run — show changes but do not commit or open PR'
         default: false
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+
+concurrency:
+  group: savvyio-service-update
+  cancel-in-progress: false
 
 jobs:
-  service-update:
-    runs-on: ubuntu-24.04
+  service_update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          fetch-tags: true
+          persist-credentials: false
 
       - name: Resolve trigger inputs
         id: trigger
+        env:
+          SOURCE: ${{ github.event.client_payload.source-repo || inputs.source-repo }}
+          VERSION: ${{ github.event.client_payload.source-version || inputs.source-version }}
+          LEGACY_SOURCE: ${{ github.event.client_payload.source_repo }}
+          LEGACY_VERSION: ${{ github.event.client_payload.source_version }}
         run: |
-          SOURCE="${{ github.event.client_payload.source_repo || github.event.inputs.source_repo }}"
-          VERSION="${{ github.event.client_payload.source_version || github.event.inputs.source_version }}"
-          echo "source=$SOURCE"   >> $GITHUB_OUTPUT
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          set -euo pipefail
+          SOURCE="${SOURCE:-$LEGACY_SOURCE}"
+          VERSION="${VERSION:-$LEGACY_VERSION}"
+          if [[ "$SOURCE" != "${LEGACY_SOURCE:-$SOURCE}" || "$VERSION" != "${LEGACY_VERSION:-$VERSION}" ]]; then
+            echo "::error::Conflicting service update payload keys."
+            exit 1
+          fi
+          [[ "$SOURCE" =~ ^[a-zA-Z0-9._-]+$ && "$VERSION" =~ ^[a-zA-Z0-9.+-]+$ ]] || exit 1
+          echo "source-repo=$SOURCE" >> "$GITHUB_OUTPUT"
+          echo "source-version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Determine new version for this repo
-        id: newver
+        id: new-version
         shell: bash
         run: |
           python3 - <<'PY'
@@ -118,30 +131,48 @@ jobs:
           PY
 
       - name: Generate codebelt-aicia token
+        if: inputs.dry-run != true
         id: app-token
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@v2
         with:
           app-id: ${{ vars.CODEBELT_AICIA_APP_ID }}
           private-key: ${{ secrets.CODEBELT_AICIA_PRIVATE_KEY }}
-          owner: codebeltnet
+          permission-contents: write
+          permission-pull-requests: write
 
       - name: Bump NuGet packages
         run: python3 .github/scripts/bump-nuget.py
         env:
-          TRIGGER_SOURCE:  ${{ steps.trigger.outputs.source }}
-          TRIGGER_VERSION: ${{ steps.trigger.outputs.version }}
+          TRIGGER_SOURCE:  ${{ steps.trigger.outputs.source-repo }}
+          TRIGGER_VERSION: ${{ steps.trigger.outputs.source-version }}
 
       - name: Update PackageReleaseNotes.txt
         run: |
-          NEW="${{ steps.newver.outputs.new }}"
-          for f in .nuget/*/PackageReleaseNotes.txt; do
-            [ -f "$f" ] || continue
-            # Preserve an existing pending release block instead of duplicating it.
-            if [ "$(head -n1 "$f" | tr -d '\r')" = "Version: ${NEW}" ]; then continue; fi
-            TFM=$(grep -m1 "^Availability:" "$f" | sed 's/Availability: //' || echo ".NET 11 and .NET 10")
-            ENTRY="Version: ${NEW}\nAvailability: ${TFM}\n\n# ALM\n- CHANGED Dependencies have been upgraded to the latest compatible versions for all supported target frameworks (TFMs)\n\n"
-            { printf "$ENTRY"; cat "$f"; } > "$f.tmp" && mv "$f.tmp" "$f"
-          done
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          version = os.environ["NEW_VERSION"]
+          note = "- CHANGED Dependencies have been upgraded to the latest compatible versions for all supported target frameworks (TFMs)"
+          for path in Path(".nuget").glob("*/PackageReleaseNotes.txt"):
+              content = path.read_text(encoding="utf-8")
+              availability = re.search(r"(?m)^Availability: (.+)$", content)
+              if availability is None:
+                  raise ValueError(f"{path} has no framework availability")
+              if content.startswith(f"Version: {version}\n"):
+                  next_block = content.find("\nVersion:", 1)
+                  end = next_block if next_block != -1 else len(content)
+                  if note not in content[:end]:
+                      alm = content.index("# ALM\n", 0, end) + len("# ALM\n")
+                      content = content[:alm] + note + "\n" + content[alm:]
+              else:
+                  entry = f"Version: {version}\nAvailability: {availability.group(1)}\n\n# ALM\n{note}\n\n"
+                  content = entry + content
+              path.write_text(content, encoding="utf-8")
+          PY
+        env:
+          NEW_VERSION: ${{ steps.new-version.outputs.new }}
 
       - name: Update CHANGELOG.md
         run: |
@@ -173,33 +204,46 @@ jobs:
               f.write(content)
           EOF
         env:
-          NEW_VERSION: ${{ steps.newver.outputs.new }}
+          NEW_VERSION: ${{ steps.new-version.outputs.new }}
 
       # Note: Docker image bumps removed in favor of manual updates
       # The automated selection was picking wrong variants (e.g., mono-* instead of standard)
       # TODO: Move to hosted service for smarter image selection
 
       - name: Show diff (dry run)
-        if: ${{ github.event.inputs.dry_run == 'true' }}
+        if: ${{ inputs.dry-run == true }}
         run: git diff
 
       - name: Create branch and open PR
-        if: ${{ github.event.inputs.dry_run != 'true' }}
+        if: ${{ inputs.dry-run != true }}
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
-          NEW="${{ steps.newver.outputs.new }}"
-          BRANCH="${{ steps.newver.outputs.branch }}"
-          SOURCE="${{ steps.trigger.outputs.source }}"
-          SRC_VER="${{ steps.trigger.outputs.version }}"
+          NEW="${{ steps.new-version.outputs.new }}"
+          BRANCH="${{ steps.new-version.outputs.branch }}"
+          SOURCE="${{ steps.trigger.outputs.source-repo }}"
+          SRC_VER="${{ steps.trigger.outputs.source-version }}"
 
           git config user.name  "codebelt-aicia[bot]"
           git config user.email "codebelt-aicia[bot]@users.noreply.github.com"
           git checkout -b "$BRANCH"
-          git add -A
+          git add Directory.Packages.props CHANGELOG.md .nuget/*/PackageReleaseNotes.txt
           git diff --cached --quiet && echo "Nothing changed - skipping PR." && exit 0
-          git commit -m "V${NEW}/service update"
-          git push origin "$BRANCH"
+          git commit -m "📦 V${NEW}/service update"
+          gh auth setup-git
+          if git show-ref --verify --quiet "refs/remotes/origin/$BRANCH"; then
+            if ! git diff --quiet "origin/$BRANCH" HEAD; then
+              echo "::error::$BRANCH already contains different changes. Reconcile them through its PR."
+              exit 1
+            fi
+            existing="$(gh pr list --base main --head "$BRANCH" --json url --jq '.[0].url // empty')"
+            if [[ -n "$existing" ]]; then
+              echo "Service update already open at $existing"
+              exit 0
+            fi
+          else
+            git push origin "$BRANCH"
+          fi
 
           echo "This is a service update that focuses on package dependencies." > pr_body.txt
           echo "" >> pr_body.txt

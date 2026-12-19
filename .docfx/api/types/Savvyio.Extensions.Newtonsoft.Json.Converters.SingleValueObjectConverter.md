@@ -3,26 +3,25 @@ uid: Savvyio.Extensions.Newtonsoft.Json.Converters.SingleValueObjectConverter
 example:
 - *content
 ---
-Add `SingleValueObjectConverter` to `JsonSerializerSettings` to serialize a single-value object as its wrapped value.
+Add `SingleValueObjectConverter` to `JsonSerializerSettings` to serialize a single-value object as its wrapped value. The example round-trips an `OrderNumber` and confirms both the JSON value and the restored contained value.
 
 ```csharp
+// Program.cs
+using System.Globalization;
+using System.Linq;
+using System;
 using Newtonsoft.Json;
 using Savvyio.Domain;
 using Savvyio.Extensions.Newtonsoft.Json.Converters;
 
-namespace ExampleApp;
+var settings = new JsonSerializerSettings();
+settings.Converters.Add(new SingleValueObjectConverter());
+var orderNumber = new OrderNumber("SO-42");
+var json = JsonConvert.SerializeObject(orderNumber, settings);
+var roundTripped = JsonConvert.DeserializeObject<OrderNumber>(json, settings);
 
-public static class SingleValueObjectSerialization
-{
-    public static OrderNumber RoundTrip(OrderNumber orderNumber)
-    {
-        var settings = new JsonSerializerSettings();
-        settings.Converters.Add(new SingleValueObjectConverter());
-
-        var json = JsonConvert.SerializeObject(orderNumber, settings);
-        return JsonConvert.DeserializeObject<OrderNumber>(json, settings)!;
-    }
-}
+Console.WriteLine(Convert.ToString(json, CultureInfo.InvariantCulture));
+Console.WriteLine(Convert.ToString(roundTripped!.Value, CultureInfo.InvariantCulture));
 
 public sealed record OrderNumber : SingleValueObject<string>
 {
@@ -31,3 +30,7 @@ public sealed record OrderNumber : SingleValueObject<string>
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="a3f68983e2a3ff9872278471"><a href="~/run-actions/a3f68983e2a3ff9872278471/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/a3f68983e2a3ff9872278471/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

@@ -1,0 +1,106 @@
+name: PR Flow
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run-mac-tests:
+        type: boolean
+        description: Run the macOS test matrix despite the additional cost and runtime.
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verification:
+    name: PR proof
+    uses: ./.github/workflows/verify.yml
+    with:
+      run-mac-tests: ${{ github.event_name == 'workflow_dispatch' && inputs.run-mac-tests }}
+    permissions:
+      contents: read
+      security-events: write
+    secrets:
+      GCP_TOKEN: ${{ secrets.GCP_TOKEN }}
+      GCP_BUCKETNAME: ${{ secrets.GCP_BUCKETNAME }}
+      AWS_CALLER_IDENTITY: ${{ secrets.AWS_CALLER_IDENTITY }}
+      AWS_IAM_ACCESSKEY: ${{ secrets.AWS_IAM_ACCESSKEY }}
+      AWS_IAM_SECRETKEY: ${{ secrets.AWS_IAM_SECRETKEY }}
+      AWS_LOCALSTACK: ${{ secrets.AWS_LOCALSTACK }}
+      AZURE_STORAGE_QUEUECONNECTIONSTRING: ${{ secrets.AZURE_STORAGE_QUEUECONNECTIONSTRING }}
+      AZURE_NEWTONSOFT_EVENTGRID_WINDOWS_DEBUG_KEY: ${{ secrets.AZURE_NEWTONSOFT_EVENTGRID_WINDOWS_DEBUG_KEY }}
+      AZURE_NEWTONSOFT_EVENTGRID_WINDOWS_RELEASE_KEY: ${{ secrets.AZURE_NEWTONSOFT_EVENTGRID_WINDOWS_RELEASE_KEY }}
+      AZURE_NEWTONSOFT_EVENTGRID_LINUX_DEBUG_KEY: ${{ secrets.AZURE_NEWTONSOFT_EVENTGRID_LINUX_DEBUG_KEY }}
+      AZURE_NEWTONSOFT_EVENTGRID_LINUX_RELEASE_KEY: ${{ secrets.AZURE_NEWTONSOFT_EVENTGRID_LINUX_RELEASE_KEY }}
+      AZURE_EVENTGRID_WINDOWS_DEBUG_KEY: ${{ secrets.AZURE_EVENTGRID_WINDOWS_DEBUG_KEY }}
+      AZURE_EVENTGRID_WINDOWS_RELEASE_KEY: ${{ secrets.AZURE_EVENTGRID_WINDOWS_RELEASE_KEY }}
+      AZURE_EVENTGRID_LINUX_DEBUG_KEY: ${{ secrets.AZURE_EVENTGRID_LINUX_DEBUG_KEY }}
+      AZURE_EVENTGRID_LINUX_RELEASE_KEY: ${{ secrets.AZURE_EVENTGRID_LINUX_RELEASE_KEY }}
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+  docfx_validation:
+    name: DocFX run-actions and framework views
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: codebeltnet/git-checkout@v1
+        with:
+          ref: ${{ github.sha }}
+      - name: Test DocFX completion policy offline
+        run: bash .github/scripts/test-docfx-completion.sh
+      - name: Install .NET
+        uses: codebeltnet/install-dotnet@v3
+      - name: Verify deterministic run-action scripts
+        shell: pwsh
+        run: |
+          & ./.docfx/BuildRunActions.ps1
+          & ./.docfx/TestRunActions.ps1 -CheckDeterminism
+      - name: Build and verify the multi-platform DocFX OCI artifact
+        uses: codebeltnet/docfx-oci-build@v1
+        with:
+          version: 0.0.0-pr.${{ github.run_id }}
+          revision: ${{ github.sha }}
+          output-path: ${{ runner.temp }}/docfx.oci.tar
+          framework-views: 'true'
+          platforms: linux/amd64,linux/arm64
+          verify-run-actions: 'true'
+      - name: Install Chromium
+        shell: bash
+        run: |
+          # Install the pinned CLI without lifecycle scripts instead of letting npx fetch and run it on demand.
+          npm install --global --ignore-scripts playwright@1.65.2
+          playwright install --with-deps chromium
+      - name: Serve the verified AMD64 image for routing and layout checks
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          docker load --platform linux/amd64 --input "$env:RUNNER_TEMP/docfx.oci.tar"
+          ./.docfx/TestDocfxImage.ps1 -Image "codebelt-docfx:0.0.0-pr.$env:GITHUB_RUN_ID"
+
+  pr_quality_gate:
+    if: ${{ always() }}
+    name: PR quality gate
+    needs: [verification, docfx_validation]
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Evaluate PR proof
+        shell: bash
+        env:
+          VERIFICATION_RESULT: ${{ needs.verification.result }}
+          DOCFX_VALIDATION_RESULT: ${{ needs.docfx_validation.result }}
+        run: |
+          if [[ "$VERIFICATION_RESULT" != "success" ]]; then
+            echo "::error::PR verification finished with '$VERIFICATION_RESULT'."
+            exit 1
+          fi
+          if [[ "$DOCFX_VALIDATION_RESULT" != "success" ]]; then
+            echo "::error::DocFX run-actions validation finished with '$DOCFX_VALIDATION_RESULT'."
+            exit 1
+          fi

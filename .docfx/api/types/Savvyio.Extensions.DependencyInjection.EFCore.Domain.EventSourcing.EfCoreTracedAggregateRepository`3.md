@@ -3,45 +3,46 @@ uid: Savvyio.Extensions.DependencyInjection.EFCore.Domain.EventSourcing.EfCoreTr
 example:
 - *content
 ---
-This example shows how `EfCoreTracedAggregateRepository<TEntity, TKey, TMarker>` can be resolved when event-sourced aggregates need both a marker and a marshaller.
+`EfCoreTracedAggregateRepository<TEntity, TKey, TMarker>` registers an event-sourcing repository that stores and rehydrates traced aggregates. The example resolves the marked repository, stores an order timeline, loads it with `GetByIdAsync`, and confirms the restored order number and version.
 
 ```csharp
-using System;
+// Program.cs
 using System.Collections.Generic;
-using System.IO;
-using System.Text.Json;
+using System.Globalization;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+using System;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.InMemory.Compatibility;
 using Microsoft.Extensions.DependencyInjection;
-using Savvyio;
 using Savvyio.Domain.EventSourcing;
-using Savvyio.Extensions.DependencyInjection;
-using Savvyio.Extensions.DependencyInjection.Domain.EventSourcing;
-using Savvyio.Extensions.DependencyInjection.EFCore;
 using Savvyio.Extensions.DependencyInjection.EFCore.Domain.EventSourcing;
+using Savvyio.Extensions.DependencyInjection.EFCore;
+using Savvyio.Extensions.DependencyInjection;
 using Savvyio.Extensions.EFCore.Domain.EventSourcing;
+using Savvyio.Extensions.Text.Json;
 using Savvyio.Handlers;
 
-namespace ExampleApp;
-
-public sealed class MarkerTracedRepositoryExample
+var services = new ServiceCollection();
+services.AddMarshaller<JsonMarshaller>();
+services.AddEfCoreDataSource<TimelineMarker>(options =>
 {
-    public bool IsResolvedAsMarkedTracedRepository()
-    {
-        var services = new ServiceCollection();
-        services.AddMarshaller<SimpleMarshaller>();
-        services.AddEfCoreDataSource<TimelineMarker>(options =>
-        {
-            options.ContextConfigurator = builder => builder.EnableDetailedErrors();
-            options.ModelConstructor = modelBuilder => modelBuilder.AddEventSourcing<OrderTimeline, Guid>();
-        });
-        services.AddEfCoreTracedAggregateRepository<OrderTimeline, Guid, TimelineMarker>();
+    options.ContextConfigurator = builder => InMemoryDatabase.Use(builder, "di-traced-repository");
+    options.ModelConstructor = modelBuilder => modelBuilder.AddEventSourcing<OrderTimeline, Guid>();
+});
+services.AddEfCoreTracedAggregateRepository<OrderTimeline, Guid, TimelineMarker>();
+using var provider = services.BuildServiceProvider();
+var repository = provider.GetRequiredService<Savvyio.Extensions.DependencyInjection.Domain.EventSourcing.ITracedAggregateRepository<OrderTimeline, Guid, TimelineMarker>>();
+var source = provider.GetRequiredService<IEfCoreDataSource<TimelineMarker>>();
+var id = Guid.Parse("33333333-3333-3333-3333-333333333333");
+repository.Add(new OrderTimeline(id, "PO-3003"));
+await source.SaveChangesAsync();
 
-        using var provider = services.BuildServiceProvider();
-        var repository = provider.GetRequiredService<ITracedAggregateRepository<OrderTimeline, Guid, TimelineMarker>>();
+var loaded = await repository.GetByIdAsync(id);
 
-        return repository is EfCoreTracedAggregateRepository<OrderTimeline, Guid, TimelineMarker>;
-    }
-}
+Console.WriteLine(Convert.ToString(loaded!.OrderNumber, CultureInfo.InvariantCulture));
+Console.WriteLine(Convert.ToString(loaded.Version, CultureInfo.InvariantCulture));
 
 public sealed class TimelineMarker
 {
@@ -58,34 +59,42 @@ public sealed class OrderTimeline : TracedAggregateRoot<Guid>
     {
     }
 
+    public string OrderNumber { get; private set; } = string.Empty;
+
     protected override void RegisterDelegates(IFireForgetRegistry<ITracedDomainEvent> handler)
     {
-        handler.Register<OrderPlaced>(_ => { });
+        handler.Register<OrderPlaced>(orderEvent =>
+        {
+            Id = orderEvent.OrderId;
+            OrderNumber = orderEvent.OrderNumber;
+        });
     }
 }
 
 public sealed record OrderPlaced(Guid OrderId, string OrderNumber) : TracedDomainEvent;
 
-public sealed class SimpleMarshaller : IMarshaller
+public static class InMemoryDatabase
 {
-    public Stream Serialize<TValue>(TValue value)
+    public static DbContextOptionsBuilder Use(DbContextOptionsBuilder builder, string databaseName)
     {
-        return new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(value));
+        var assembly = Assembly.Load("Microsoft.EntityFrameworkCore.InMemory");
+        var extensionType = assembly.GetType("Microsoft.EntityFrameworkCore.InMemoryDbContextOptionsExtensions");
+        var method = Array.Find(extensionType.GetMethods(), candidate =>
+            candidate.Name == "UseInMemoryDatabase" &&
+            candidate.GetParameters().Length == 3 &&
+            candidate.GetParameters()[0].ParameterType == typeof(DbContextOptionsBuilder));
+        return (DbContextOptionsBuilder)method.Invoke(null, new object[] { builder, databaseName, null });
     }
+}
 
-    public Stream Serialize(object value, Type inputType)
+namespace Microsoft.EntityFrameworkCore.InMemory.Compatibility.Marker
+{
+    internal static class PackageReference
     {
-        return new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(value, inputType));
-    }
-
-    public TValue Deserialize<TValue>(Stream data)
-    {
-        return JsonSerializer.Deserialize<TValue>(data)!;
-    }
-
-    public object Deserialize(Stream data, Type returnType)
-    {
-        return JsonSerializer.Deserialize(data, returnType)!;
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="23b66f61aecdaae48f1e0ee6"><a href="~/run-actions/23b66f61aecdaae48f1e0ee6/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/23b66f61aecdaae48f1e0ee6/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

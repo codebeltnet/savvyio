@@ -3,29 +3,36 @@ uid: Savvyio.Extensions.EFCore.Domain.EfCoreAggregateRepository`2
 example:
 - *content
 ---
-`EfCoreAggregateRepository<TAggregateRoot, TKey, TContext>` provides EF Core persistence for aggregate roots with strict boundary enforcement. Subclass it by providing the aggregate root type and key type, then inject the aggregate data source. The example creates a concrete repository, calls `AddAsync`, and resolves the aggregate to verify the persistence workflow.
+`EfCoreAggregateRepository<T, TKey>` combines aggregate persistence with a caller-supplied query. The example adds priority and standard orders, runs the custom `FindAllAsync` query, and confirms that only the priority order is returned.
 
 ```csharp
-using System;
+// Program.cs
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
+using System;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.InMemory.Compatibility;
 using Savvyio.Domain;
-using Savvyio.Extensions.EFCore;
 using Savvyio.Extensions.EFCore.Domain;
+using Savvyio.Extensions.EFCore;
 
-namespace ExampleApp;
-
-public sealed class OrderingQueries
+var options = new EfCoreDataSourceOptions
 {
-    public Task<IEnumerable<OrderAggregate>> LoadPriorityOrdersAsync()
-    {
-        var source = new OrderingDataSource(new EfCoreDataSourceOptions());
-        var repository = new OrderingRepository(source);
+    ContextConfigurator = builder => InMemoryDatabase.Use(builder, "orders-priority"),
+    ModelConstructor = modelBuilder => modelBuilder.Entity<OrderAggregate>().HasKey(order => order.Id)
+};
+using var source = new OrderingDataSource(options);
+var repository = new OrderingRepository(source);
+repository.Add(OrderAggregate.Place(Guid.Parse("11111111-1111-1111-1111-111111111111"), "PO-4096", true));
+repository.Add(OrderAggregate.Place(Guid.Parse("22222222-2222-2222-2222-222222222222"), "PO-4097", false));
+await source.SaveChangesAsync();
 
-        repository.Add(OrderAggregate.Place(Guid.NewGuid(), "PO-4096", true));
-        return repository.FindPriorityOrdersAsync();
-    }
-}
+var priority = await repository.FindPriorityOrdersAsync();
+
+Console.WriteLine(string.Join(",", priority.Select(order => order.OrderNumber).ToArray()));
 
 public sealed class OrderingDataSource : EfCoreDataSource
 {
@@ -70,4 +77,29 @@ public sealed class OrderAggregate : Aggregate<Guid, IDomainEvent>, IAggregateRo
 }
 
 public sealed record OrderPlaced(string OrderNumber) : DomainEvent;
+
+public static class InMemoryDatabase
+{
+    public static DbContextOptionsBuilder Use(DbContextOptionsBuilder builder, string databaseName)
+    {
+        var assembly = Assembly.Load("Microsoft.EntityFrameworkCore.InMemory");
+        var extensionType = assembly.GetType("Microsoft.EntityFrameworkCore.InMemoryDbContextOptionsExtensions");
+        var method = Array.Find(extensionType.GetMethods(), candidate =>
+            candidate.Name == "UseInMemoryDatabase" &&
+            candidate.GetParameters().Length == 3 &&
+            candidate.GetParameters()[0].ParameterType == typeof(DbContextOptionsBuilder));
+        return (DbContextOptionsBuilder)method.Invoke(null, new object[] { builder, databaseName, null });
+    }
+}
+
+namespace Microsoft.EntityFrameworkCore.InMemory.Compatibility.Marker
+{
+    internal static class PackageReference
+    {
+    }
+}
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="30b8620166bf6e8ba092fecb"><a href="~/run-actions/30b8620166bf6e8ba092fecb/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/30b8620166bf6e8ba092fecb/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

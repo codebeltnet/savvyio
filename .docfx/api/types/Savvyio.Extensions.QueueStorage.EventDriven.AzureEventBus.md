@@ -3,29 +3,36 @@ uid: Savvyio.Extensions.QueueStorage.EventDriven.AzureEventBus
 example:
 - *content
 ---
-`AzureEventBus` publishes and receives integration events through Azure Queue Storage. Configure it with `AzureQueueOptions` and an `IMarshaller` instance, then use it as `IPublishSubscribeChannel<IIntegrationEvent>`.
+`AzureEventBus` publishes integration events through Azure Event Grid and receives them through Azure Queue Storage. The example configures both clients, constructs the bus with a `JsonMarshaller`, and verifies its channel and topic endpoint health target.
 
 ```csharp
+// Program.cs
+using System;
 using Savvyio.EventDriven;
 using Savvyio.Extensions.QueueStorage;
 using Savvyio.Extensions.QueueStorage.EventDriven;
+using Savvyio.Extensions.Text.Json;
 using Savvyio.Messaging;
 
-namespace ExampleApp;
-
-public class AzureEventBusConfig
+var queueOptions = new AzureQueueOptions
 {
-    public static AzureQueueOptions CreateOptions()
-    {
-        return new AzureQueueOptions
-        {
-            ConnectionString = "UseDevelopmentStorage=true",
-            QueueName = "account-integration-events"
-        };
-    }
+    ConnectionString = "UseDevelopmentStorage=true",
+    QueueName = "account-integration-events"
+};
+var busOptions = new AzureEventBusOptions
+{
+    TopicEndpoint = new Uri("https://orders.westeurope-1.eventgrid.azure.net/api/events")
+};
+var bus = new AzureEventBus(new JsonMarshaller(), queueOptions, busOptions);
+IPublishSubscribeChannel<IIntegrationEvent> channel = bus;
 
-    public static IPublishSubscribeChannel<IIntegrationEvent> AsChannel(AzureEventBus bus) => bus;
-}
+Console.WriteLine($"QueueName={queueOptions.QueueName}");
+Console.WriteLine($"TopicEndpoint={bus.GetHealthCheckTarget()}");
+Console.WriteLine($"Channel={channel is not null}");
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="fe617ce4ec0c46f71d0aff9a"><a href="~/run-actions/fe617ce4ec0c46f71d0aff9a/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/fe617ce4ec0c46f71d0aff9a/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 
 

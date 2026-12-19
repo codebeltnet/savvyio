@@ -3,26 +3,46 @@ uid: Savvyio.SavvyioOptionsExtensions
 example:
 - *content
 ---
-This example shows how to scan an assembly for handler and dispatcher contracts so Savvy I/O can register them automatically.
+`AddHandlers` and `AddDispatchers` scan assemblies for handler and dispatcher implementations and contracts. The example registers types from its own assembly and prints whether the sample handler, contract, dispatcher, and dispatcher contract were discovered.
 
 ```csharp
+// Program.cs
+using System;
+using System.Linq;
 using Savvyio;
-using Savvyio.Commands;
 using Savvyio.Dispatchers;
 using Savvyio.Handlers;
 
-namespace ExampleApp;
+var options = new SavvyioOptions()
+    .AddHandlers(typeof(CreateOrderHandler).Assembly)
+    .AddDispatchers(typeof(CheckoutDispatcher).Assembly);
 
-public sealed class SavvyioOptionsExtensionsExample
+Console.WriteLine($"HandlerRegistered={options.HandlerImplementationTypes.Contains(typeof(CreateOrderHandler))}");
+Console.WriteLine($"HandlerContract={options.HandlerServiceTypes.Contains(typeof(IOrderHandler))}");
+Console.WriteLine($"DispatcherRegistered={options.DispatcherImplementationTypes.Contains(typeof(CheckoutDispatcher))}");
+Console.WriteLine($"DispatcherContract={options.DispatcherServiceTypes.Contains(typeof(ICheckoutDispatcher))}");
+
+public interface IOrderHandler : IFireForgetHandler<IRequest>
 {
-    public SavvyioOptions Configure() => new SavvyioOptions().AddHandlers(typeof(CreateOrderHandler).Assembly).AddDispatchers(typeof(CheckoutDispatcher).Assembly);
 }
 
-public interface ICheckoutDispatcher : IDispatcher { }
-public sealed class CheckoutDispatcher : ICheckoutDispatcher { }
-public sealed class CreateOrderHandler : ICommandHandler
+public sealed class CreateOrderHandler : IOrderHandler
 {
-    public IFireForgetActivator<ICommand> Delegates => HandlerFactory.CreateFireForget<ICommand>(registry => registry.Register<CreateOrderCommand>(_ => { }));
+    public IFireForgetActivator<IRequest> Delegates =>
+        HandlerFactory.CreateFireForget<IRequest>(registry => registry.Register<CreateOrderCommand>(_ => { }));
 }
-public sealed record CreateOrderCommand(string OrderId) : Request, ICommand;
+
+public sealed record CreateOrderCommand(string OrderId) : Request;
+
+public interface ICheckoutDispatcher : IDispatcher
+{
+}
+
+public sealed class CheckoutDispatcher : ICheckoutDispatcher
+{
+}
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="03bc3b1bfb8ee4c401d647e9"><a href="~/run-actions/03bc3b1bfb8ee4c401d647e9/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/03bc3b1bfb8ee4c401d647e9/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

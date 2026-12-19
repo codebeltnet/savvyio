@@ -3,36 +3,41 @@ uid: Savvyio.Extensions.DependencyInjection.SimpleQueueService.ServiceCollection
 example:
 - *content
 ---
-Register Amazon SQS command queues and SNS event buses in the DI container with `AddAmazonCommandQueue` and `AddAmazonEventBus`. Both methods configure AWS credentials and resource settings.
+`AddAmazonCommandQueue` and `AddAmazonEventBus` register non-generic AWS SQS and SNS services in dependency injection. The example configures both with anonymous credentials, resolves the queue and bus, and prints their source queue URLs.
 
 ```csharp
+// Program.cs
 using System;
-using Amazon;
-using Amazon.Runtime;
 using Microsoft.Extensions.DependencyInjection;
 using Savvyio.Extensions.DependencyInjection;
 using Savvyio.Extensions.DependencyInjection.SimpleQueueService;
+using Savvyio.Extensions.DependencyInjection.Text.Json;
+using Savvyio.Extensions.SimpleQueueService.Commands;
+using Savvyio.Extensions.SimpleQueueService.EventDriven;
 
-namespace ExampleApp;
-
-public static class AmazonRegistration
+var services = new ServiceCollection();
+services.AddSavvyIO();
+services.AddJsonMarshaller();
+services.AddAmazonCommandQueue(options =>
 {
-    public static IServiceCollection Configure(IServiceCollection services)
-    {
-        services.AddSavvyIO();
-        services.AddAmazonCommandQueue(options =>
-        {
-            options.Credentials = new AnonymousAWSCredentials();
-            options.Endpoint = RegionEndpoint.EUWest1;
-            options.SourceQueue = new Uri("https://sqs.eu-west-1.amazonaws.com/123456789012/account-commands");
-        });
-        services.AddAmazonEventBus(options =>
-        {
-            options.Credentials = new AnonymousAWSCredentials();
-            options.Endpoint = RegionEndpoint.EUWest1;
-            options.SourceQueue = new Uri("https://sqs.eu-west-1.amazonaws.com/123456789012/account-events");
-        });
-        return services;
-    }
-}
+    options.Credentials = new Amazon.Runtime.AnonymousAWSCredentials();
+    options.Endpoint = Amazon.RegionEndpoint.EUWest1;
+    options.SourceQueue = new Uri("https://sqs.eu-west-1.amazonaws.com/123456789012/account-commands");
+});
+services.AddAmazonEventBus(options =>
+{
+    options.Credentials = new Amazon.Runtime.AnonymousAWSCredentials();
+    options.Endpoint = Amazon.RegionEndpoint.EUWest1;
+    options.SourceQueue = new Uri("https://sqs.eu-west-1.amazonaws.com/123456789012/account-events");
+});
+using var provider = services.BuildServiceProvider();
+var queue = provider.GetRequiredService<AmazonCommandQueue>();
+var bus = provider.GetRequiredService<AmazonEventBus>();
+
+Console.WriteLine($"CommandQueue={queue.Options.SourceQueue}");
+Console.WriteLine($"EventQueue={bus.Options.SourceQueue}");
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="11eb58cb409919b91e33c16f"><a href="~/run-actions/11eb58cb409919b91e33c16f/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/11eb58cb409919b91e33c16f/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

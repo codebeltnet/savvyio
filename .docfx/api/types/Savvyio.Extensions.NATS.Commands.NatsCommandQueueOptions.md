@@ -3,27 +3,31 @@ uid: Savvyio.Extensions.NATS.Commands.NatsCommandQueueOptions
 example:
 - *content
 ---
-Configure a `NatsCommandQueueOptions` with the NATS JetStream stream, consumer, and subject settings required for command queue delivery.
+`NatsCommandQueueOptions` configures the NATS JetStream subject, stream, consumer, batch size, and message expiry for a command queue. The example validates the options and shows that a 60-second expiry enables the 5-second heartbeat.
 
 ```csharp
+// Program.cs
 using System;
 using Savvyio.Extensions.NATS.Commands;
 
-namespace ExampleApp;
-
-public class NatsCommandSetup
+var options = new NatsCommandQueueOptions
 {
-    public static NatsCommandQueueOptions CreateOptions()
-    {
-        var options = new NatsCommandQueueOptions
-        {
-            NatsUrl = new Uri("nats://localhost:4222"),
-            Subject = "commands",
-            StreamName = "savvyio-commands",
-            ConsumerName = "account-command-consumer",
-            AutoAcknowledge = true
-        };
-        return options;
-    }
-}
+    NatsUrl = new Uri("nats://localhost:4222"),
+    Subject = "account-commands",
+    StreamName = "savvyio-commands",
+    ConsumerName = "account-command-consumer",
+    AutoAcknowledge = true,
+    MaxMessages = 50,
+    Expires = TimeSpan.FromSeconds(60)
+};
+options.ValidateOptions();
+
+Console.WriteLine($"Subject={options.Subject}");
+Console.WriteLine($"Stream={options.StreamName}");
+Console.WriteLine($"MaxMessages={options.MaxMessages}");
+Console.WriteLine($"Heartbeat={options.Heartbeat.TotalSeconds}");
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="47696b769e88f96191b4961a"><a href="~/run-actions/47696b769e88f96191b4961a/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/47696b769e88f96191b4961a/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

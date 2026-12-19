@@ -12,5 +12,5 @@ At host startup, `AddSavvyIO` creates the registration graph that ties together 
 
 |Type|Ext|Methods|
 |--:|:-:|---|
-|IServiceCollection|⬇️|`AddSavvyIO`, `AddConfiguredOptions<TOptions>`, `AddMarshaller<TService>`, `AddDataSource<TService>`, `AddServiceLocator`, `AddHandlerServicesDescriptor`|
+|IServiceCollection|⬇️|`AddSavvyIO`, `AddMarshaller<TService>`, `AddDataSource<TService>`, `AddServiceLocator`, `AddHandlerServicesDescriptor`|
 |IServiceProvider|⬇️|`WriteHandlerDiscoveriesToLog<TCategoryName>`|

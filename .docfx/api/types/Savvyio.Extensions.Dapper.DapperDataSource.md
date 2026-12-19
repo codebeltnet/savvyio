@@ -6,180 +6,41 @@ example:
 `DapperDataSource<TContext>` is the Savvy I/O base class that wraps a Dapper connection factory. Subclass it to provide a named connection source, then inject the instance into `DapperDataStore<T, TContext>` subclasses so they share one connection lifecycle. The example creates a concrete data source, opens a connection from it, and verifies the connection is non-null.
 
 ```csharp
+// Program.cs
 using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Data;
+using System.Data.Common;
+using System.Reflection;
+using Microsoft.Data.Sqlite.Compatibility;
 using Savvyio.Extensions.Dapper;
 
-namespace ExampleApp;
-
-public sealed class DapperSourceExample
+using var source = new DapperDataSource(new DapperDataSourceOptions
 {
-    public IDbCommand CreateCommand()
-    {
-        var source = new DapperDataSource(new DapperDataSourceOptions
-        {
-            ConnectionFactory = () => new FakeDbConnection()
-        });
+    ConnectionFactory = () => SqliteProvider.CreateConnection("Data Source=:memory:")
+});
 
-        using var transaction = source.BeginTransaction();
-        return source.CreateCommand();
+using var transaction = source.BeginTransaction();
+Console.WriteLine($"State={source.State}");
+Console.WriteLine($"Database={source.Database}");
+Console.WriteLine($"IsolationLevel={transaction.IsolationLevel}");
+
+public static class SqliteProvider
+{
+    public static DbConnection CreateConnection(string connectionString)
+    {
+        var assembly = Assembly.Load("Microsoft.Data.Sqlite");
+        var connectionType = assembly.GetType("Microsoft.Data.Sqlite.SqliteConnection");
+        return (DbConnection)Activator.CreateInstance(connectionType, connectionString);
     }
 }
 
-public sealed class FakeDbConnection : IDbConnection
+namespace Microsoft.Data.Sqlite.Compatibility.Marker
 {
-    private ConnectionState _state;
-
-    public string ConnectionString { get; set; } = "Data Source=fake;";
-
-    public int ConnectionTimeout => 30;
-
-    public string Database => "Fake";
-
-    public ConnectionState State => _state;
-
-    public IDbTransaction BeginTransaction()
-    {
-        return new FakeDbTransaction(this, IsolationLevel.ReadCommitted);
-    }
-
-    public IDbTransaction BeginTransaction(IsolationLevel il)
-    {
-        return new FakeDbTransaction(this, il);
-    }
-
-    public void ChangeDatabase(string databaseName)
-    {
-    }
-
-    public void Close()
-    {
-        _state = ConnectionState.Closed;
-    }
-
-    public IDbCommand CreateCommand()
-    {
-        return new FakeDbCommand(this);
-    }
-
-    public void Open()
-    {
-        _state = ConnectionState.Open;
-    }
-
-    public void Dispose()
-    {
-        Close();
-    }
-}
-
-public sealed class FakeDbTransaction : IDbTransaction
-{
-    public FakeDbTransaction(IDbConnection connection, IsolationLevel isolationLevel)
-    {
-        Connection = connection;
-        IsolationLevel = isolationLevel;
-    }
-
-    public IDbConnection Connection { get; }
-
-    public IsolationLevel IsolationLevel { get; }
-
-    public void Commit()
-    {
-    }
-
-    public void Rollback()
-    {
-    }
-
-    public void Dispose()
-    {
-    }
-}
-
-public sealed class FakeDbCommand : IDbCommand
-{
-    public FakeDbCommand(IDbConnection connection)
-    {
-        Connection = connection;
-        Parameters = new FakeParameterCollection();
-    }
-
-    public string CommandText { get; set; } = string.Empty;
-
-    public int CommandTimeout { get; set; }
-
-    public CommandType CommandType { get; set; }
-
-    public IDbConnection Connection { get; set; }
-
-    public IDataParameterCollection Parameters { get; }
-
-    public IDbTransaction? Transaction { get; set; }
-
-    public UpdateRowSource UpdatedRowSource { get; set; }
-
-    public void Cancel()
-    {
-    }
-
-    public IDbDataParameter CreateParameter()
-    {
-        throw new NotSupportedException();
-    }
-
-    public void Dispose()
-    {
-    }
-
-    public int ExecuteNonQuery()
-    {
-        throw new NotSupportedException();
-    }
-
-    public IDataReader ExecuteReader()
-    {
-        throw new NotSupportedException();
-    }
-
-    public IDataReader ExecuteReader(CommandBehavior behavior)
-    {
-        throw new NotSupportedException();
-    }
-
-    public object ExecuteScalar()
-    {
-        throw new NotSupportedException();
-    }
-
-    public void Prepare()
-    {
-    }
-}
-
-public sealed class FakeParameterCollection : List<object>, IDataParameterCollection
-{
-    public object this[string parameterName]
-    {
-        get => throw new NotSupportedException();
-        set => throw new NotSupportedException();
-    }
-
-    public bool Contains(string parameterName)
-    {
-        return false;
-    }
-
-    public int IndexOf(string parameterName)
-    {
-        return -1;
-    }
-
-    public void RemoveAt(string parameterName)
+    internal static class PackageReference
     {
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="65a201c0fe9b3ac80d362b5f"><a href="~/run-actions/65a201c0fe9b3ac80d362b5f/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/65a201c0fe9b3ac80d362b5f/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

@@ -3,9 +3,10 @@ uid: Savvyio.Extensions.Mediator
 example:
 - *content
 ---
-`Mediator` is the single-entry-point dispatcher that routes commands, queries, and events to their handlers without requiring separate dispatcher injections. Create it with a `ServiceLocator` that resolves handlers by service type.
+`Mediator` routes commands, queries, domain events, and integration events through one entry point backed by a `ServiceLocator`. The example registers a command handler, commits a `CreateOrderCommand`, and prints the handled order IDs.
 
 ```csharp
+// Program.cs
 using System;
 using System.Collections.Generic;
 using Savvyio;
@@ -14,21 +15,14 @@ using Savvyio.Dispatchers;
 using Savvyio.Extensions;
 using Savvyio.Handlers;
 
-namespace ExampleApp;
+var handler = new CreateOrderHandler();
+var locator = new ServiceLocator(serviceType =>
+    serviceType == typeof(ICommandHandler) ? new ICommandHandler[] { handler } : Array.Empty<object>());
+var mediator = new Mediator(locator);
+mediator.Commit(new CreateOrderCommand("SO-42"));
 
-public sealed class MediatorExample
-{
-    public void Dispatch()
-    {
-        var handler = new CreateOrderHandler();
-        var locator = new ServiceLocator(serviceType =>
-            serviceType == typeof(ICommandHandler) ? new object[] { handler } : Array.Empty<object>());
-        var mediator = new Mediator(locator);
-
-        mediator.Commit(new CreateOrderCommand("SO-42"));
-        Console.WriteLine($"Processed orders: {handler.ProcessedOrders.Count}");
-    }
-}
+Console.WriteLine($"ProcessedOrders={handler.ProcessedOrders.Count}");
+Console.WriteLine($"LastOrder={handler.ProcessedOrders[0]}");
 
 public sealed class CreateOrderHandler : ICommandHandler
 {
@@ -41,4 +35,8 @@ public sealed class CreateOrderHandler : ICommandHandler
 
 public sealed record CreateOrderCommand(string OrderId) : Request, ICommand;
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="c0df8dd4c8b700947bf50981"><a href="~/run-actions/c0df8dd4c8b700947bf50981/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/c0df8dd4c8b700947bf50981/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 

@@ -3,24 +3,38 @@ uid: Savvyio.Extensions.DependencyInjection.SimpleQueueService.Commands.AmazonCo
 example:
 - *content
 ---
-`AmazonCommandQueue<TMarker>` is the DI-registered Amazon SQS command queue with a lifetime marker. Inject it and use it as `IPointToPointChannel<ICommand>` to send and receive commands through Amazon SQS, or as `ISender<ICommand>` when only the send path is needed.
+`AddAmazonCommandQueue<TMarker>` registers a marked AWS SQS command queue for dependency injection. The example configures anonymous credentials and a queue URL, resolves the marked queue, and verifies its channel registration and source queue.
 
 ```csharp
+// Program.cs
+using System;
+using Microsoft.Extensions.DependencyInjection;
 using Savvyio.Commands;
-using Savvyio.Extensions.SimpleQueueService.Commands;
-using Savvyio.Messaging;
+using Savvyio.Extensions.DependencyInjection.Messaging;
+using Savvyio.Extensions.DependencyInjection.SimpleQueueService;
+using Savvyio.Extensions.DependencyInjection.SimpleQueueService.Commands;
+using Savvyio.Extensions.DependencyInjection.Text.Json;
 
-namespace ExampleApp;
-
-public sealed class SqsCommandService
+var services = new ServiceCollection();
+services.AddJsonMarshaller();
+services.AddAmazonCommandQueue<OrdersMarker>(options =>
 {
-    private readonly IPointToPointChannel<ICommand> _channel;
+    options.Credentials = new Amazon.Runtime.AnonymousAWSCredentials();
+    options.Endpoint = Amazon.RegionEndpoint.EUWest1;
+    options.SourceQueue = new Uri("https://sqs.eu-west-1.amazonaws.com/123456789012/account-commands");
+});
+using var provider = services.BuildServiceProvider();
+var queue = provider.GetRequiredService<AmazonCommandQueue<OrdersMarker>>();
+IPointToPointChannel<ICommand, OrdersMarker> channel = queue;
 
-    public SqsCommandService(AmazonCommandQueue queue)
-    {
-        _channel = queue;
-    }
+Console.WriteLine($"SourceQueue={queue.Options.SourceQueue}");
+Console.WriteLine($"Channel={channel is not null}");
 
-    public IPointToPointChannel<ICommand> Channel => _channel;
+public sealed class OrdersMarker
+{
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="bb46ea427e4c5ff64a862558"><a href="~/run-actions/bb46ea427e4c5ff64a862558/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/bb46ea427e4c5ff64a862558/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

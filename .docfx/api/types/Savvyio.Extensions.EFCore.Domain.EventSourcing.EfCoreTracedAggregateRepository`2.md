@@ -3,39 +3,38 @@ uid: Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateReposit
 example:
 - *content
 ---
-`EfCoreTracedAggregateRepository<TAggregateRoot, TKey, TContext>` stores and loads event-sourced aggregates by writing and reading individual traced domain event rows. The setup requires a context configured with `ModelBuilder.AddEventSourcing`, an `IMarshaller` for event serialization, and the aggregate type with `RegisterDelegates` implemented. The example creates a repository, appends an event, and rehydrates the aggregate from stored events.
+`EfCoreTracedAggregateRepository<T, TKey>` stores traced aggregate events in EF Core and rehydrates the aggregate with a marshaller. The example adds an order timeline, saves it, loads it with `GetByIdAsync`, and confirms the restored order number and version.
 
 ```csharp
-using System;
+// Program.cs
 using System.Collections.Generic;
-using System.IO;
-using System.Text.Json;
-using System.Threading.Tasks;
+using System.Globalization;
+using System.Linq;
+using System.Reflection;
+using System;
 using Microsoft.EntityFrameworkCore;
-using Savvyio;
+using Microsoft.EntityFrameworkCore.InMemory.Compatibility;
 using Savvyio.Domain.EventSourcing;
-using Savvyio.Extensions.EFCore;
 using Savvyio.Extensions.EFCore.Domain.EventSourcing;
+using Savvyio.Extensions.EFCore;
+using Savvyio.Extensions.Text.Json;
 using Savvyio.Handlers;
 
-namespace ExampleApp;
-
-public sealed class EventSourcingWorkflow
+var id = Guid.Parse("11111111-1111-1111-1111-111111111111");
+var options = new EfCoreDataSourceOptions
 {
-    public Task<OrderTimeline> LoadAsync(Guid id)
-    {
-        var source = new EfCoreDataSource(new EfCoreDataSourceOptions
-        {
-            ContextConfigurator = builder => builder.EnableDetailedErrors(),
-            ModelConstructor = modelBuilder => modelBuilder.AddEventSourcing<OrderTimeline, Guid>()
-        });
+    ContextConfigurator = builder => InMemoryDatabase.Use(builder, "orders-event-sourcing"),
+    ModelConstructor = modelBuilder => modelBuilder.AddEventSourcing<OrderTimeline, Guid>()
+};
+using var source = new EfCoreDataSource(options);
+var repository = new EfCoreTracedAggregateRepository<OrderTimeline, Guid>(source, new JsonMarshaller());
+repository.Add(new OrderTimeline(id, "PO-8001"));
+await source.SaveChangesAsync();
 
-        var repository = new EfCoreTracedAggregateRepository<OrderTimeline, Guid>(source, new SimpleMarshaller());
-        repository.Add(new OrderTimeline(id, "PO-8001"));
+var loaded = await repository.GetByIdAsync(id);
 
-        return repository.GetByIdAsync(id);
-    }
-}
+Console.WriteLine(Convert.ToString(loaded!.OrderNumber, CultureInfo.InvariantCulture));
+Console.WriteLine(Convert.ToString(loaded.Version, CultureInfo.InvariantCulture));
 
 public sealed class OrderTimeline : TracedAggregateRoot<Guid>
 {
@@ -52,36 +51,38 @@ public sealed class OrderTimeline : TracedAggregateRoot<Guid>
 
     protected override void RegisterDelegates(IFireForgetRegistry<ITracedDomainEvent> handler)
     {
-        handler.Register<OrderPlaced>(e =>
+        handler.Register<OrderPlaced>(orderEvent =>
         {
-            Id = e.OrderId;
-            OrderNumber = e.OrderNumber;
+            Id = orderEvent.OrderId;
+            OrderNumber = orderEvent.OrderNumber;
         });
     }
 }
 
 public sealed record OrderPlaced(Guid OrderId, string OrderNumber) : TracedDomainEvent;
 
-public sealed class SimpleMarshaller : IMarshaller
+public static class InMemoryDatabase
 {
-    public Stream Serialize<TValue>(TValue value)
+    public static DbContextOptionsBuilder Use(DbContextOptionsBuilder builder, string databaseName)
     {
-        return new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(value));
+        var assembly = Assembly.Load("Microsoft.EntityFrameworkCore.InMemory");
+        var extensionType = assembly.GetType("Microsoft.EntityFrameworkCore.InMemoryDbContextOptionsExtensions");
+        var method = Array.Find(extensionType.GetMethods(), candidate =>
+            candidate.Name == "UseInMemoryDatabase" &&
+            candidate.GetParameters().Length == 3 &&
+            candidate.GetParameters()[0].ParameterType == typeof(DbContextOptionsBuilder));
+        return (DbContextOptionsBuilder)method.Invoke(null, new object[] { builder, databaseName, null });
     }
+}
 
-    public Stream Serialize(object value, Type inputType)
+namespace Microsoft.EntityFrameworkCore.InMemory.Compatibility.Marker
+{
+    internal static class PackageReference
     {
-        return new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(value, inputType));
-    }
-
-    public TValue Deserialize<TValue>(Stream data)
-    {
-        return JsonSerializer.Deserialize<TValue>(data)!;
-    }
-
-    public object Deserialize(Stream data, Type returnType)
-    {
-        return JsonSerializer.Deserialize(data, returnType)!;
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="57d3121dfbeefb46e0a0fa3e"><a href="~/run-actions/57d3121dfbeefb46e0a0fa3e/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/57d3121dfbeefb46e0a0fa3e/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

@@ -3,187 +3,46 @@ uid: Savvyio.Extensions.DependencyInjection.Dapper.DapperDataSource`1
 example:
 - *content
 ---
-The DI-registered `DapperDataSource<TContext>` is the concrete data source bound by `AddDapperDataSource`. Resolve it as `IDapperDataSource` to obtain connections for Dapper data store operations. The example registers the data source and resolves it from the built provider to confirm the DI binding.
+The DI-registered `DapperDataSource<TContext>` is the concrete data source bound by `AddDapperDataSource`. Resolve it as `IDapperDataSource<TContext>` to obtain connections for Dapper data store operations. The example registers a marker-scoped data source with a SQLite connection factory and resolves it as `IDapperDataSource<OrdersMarker>` to show the open connection state and database name.
 
 ```csharp
-using System.Collections;
-using System.Collections.Generic;
-using System.Data;
+// Program.cs
+using System;
+using System.Data.Common;
+using System.Reflection;
+using Microsoft.Data.Sqlite.Compatibility;
 using Microsoft.Extensions.DependencyInjection;
 using Savvyio.Extensions.DependencyInjection.Dapper;
 
-namespace ExampleApp;
+var services = new ServiceCollection();
+services.AddDapperDataSource<OrdersMarker>(options => options.ConnectionFactory = () => SqliteProvider.CreateConnection("Data Source=:memory:"));
 
-public sealed class MarkerBasedDapperSourceExample
+using var provider = services.BuildServiceProvider();
+DapperDataSource<OrdersMarker> source = provider.GetRequiredService<DapperDataSource<OrdersMarker>>();
+
+Console.WriteLine($"State={source.State}");
+Console.WriteLine($"Database={source.Database}");
+
+public sealed class OrdersMarker { }
+
+public static class SqliteProvider
 {
-    public bool IsResolvedAsMarkedSource()
+    public static DbConnection CreateConnection(string connectionString)
     {
-        var services = new ServiceCollection();
-        services.AddDapperDataSource<OrdersMarker>(options => options.ConnectionFactory = () => new FakeDbConnection());
-
-        using var provider = services.BuildServiceProvider();
-        var source = provider.GetRequiredService<IDapperDataSource<OrdersMarker>>();
-
-        return source is DapperDataSource<OrdersMarker>;
+        var assembly = Assembly.Load("Microsoft.Data.Sqlite");
+        var connectionType = assembly.GetType("Microsoft.Data.Sqlite.SqliteConnection");
+        return (DbConnection)Activator.CreateInstance(connectionType, connectionString);
     }
 }
 
-public sealed class OrdersMarker
+namespace Microsoft.Data.Sqlite.Compatibility.Marker
 {
-}
-
-public sealed class FakeDbConnection : IDbConnection
-{
-    private ConnectionState _state;
-
-    public string ConnectionString { get; set; } = "Data Source=fake;";
-
-    public int ConnectionTimeout => 30;
-
-    public string Database => "Fake";
-
-    public ConnectionState State => _state;
-
-    public IDbTransaction BeginTransaction()
-    {
-        return new FakeDbTransaction(this, IsolationLevel.ReadCommitted);
-    }
-
-    public IDbTransaction BeginTransaction(IsolationLevel il)
-    {
-        return new FakeDbTransaction(this, il);
-    }
-
-    public void ChangeDatabase(string databaseName)
-    {
-    }
-
-    public void Close()
-    {
-        _state = ConnectionState.Closed;
-    }
-
-    public IDbCommand CreateCommand()
-    {
-        return new FakeDbCommand(this);
-    }
-
-    public void Open()
-    {
-        _state = ConnectionState.Open;
-    }
-
-    public void Dispose()
-    {
-        Close();
-    }
-}
-
-public sealed class FakeDbTransaction : IDbTransaction
-{
-    public FakeDbTransaction(IDbConnection connection, IsolationLevel isolationLevel)
-    {
-        Connection = connection;
-        IsolationLevel = isolationLevel;
-    }
-
-    public IDbConnection Connection { get; }
-
-    public IsolationLevel IsolationLevel { get; }
-
-    public void Commit()
-    {
-    }
-
-    public void Rollback()
-    {
-    }
-
-    public void Dispose()
-    {
-    }
-}
-
-public sealed class FakeDbCommand : IDbCommand
-{
-    public FakeDbCommand(IDbConnection connection)
-    {
-        Connection = connection;
-        Parameters = new FakeParameterCollection();
-    }
-
-    public string CommandText { get; set; } = string.Empty;
-
-    public int CommandTimeout { get; set; }
-
-    public CommandType CommandType { get; set; }
-
-    public IDbConnection Connection { get; set; }
-
-    public IDataParameterCollection Parameters { get; }
-
-    public IDbTransaction? Transaction { get; set; }
-
-    public UpdateRowSource UpdatedRowSource { get; set; }
-
-    public void Cancel()
-    {
-    }
-
-    public IDbDataParameter CreateParameter()
-    {
-        throw new System.NotSupportedException();
-    }
-
-    public void Dispose()
-    {
-    }
-
-    public int ExecuteNonQuery()
-    {
-        throw new System.NotSupportedException();
-    }
-
-    public IDataReader ExecuteReader()
-    {
-        throw new System.NotSupportedException();
-    }
-
-    public IDataReader ExecuteReader(CommandBehavior behavior)
-    {
-        throw new System.NotSupportedException();
-    }
-
-    public object ExecuteScalar()
-    {
-        throw new System.NotSupportedException();
-    }
-
-    public void Prepare()
-    {
-    }
-}
-
-public sealed class FakeParameterCollection : List<object>, IDataParameterCollection
-{
-    public object this[string parameterName]
-    {
-        get => throw new System.NotSupportedException();
-        set => throw new System.NotSupportedException();
-    }
-
-    public bool Contains(string parameterName)
-    {
-        return false;
-    }
-
-    public int IndexOf(string parameterName)
-    {
-        return -1;
-    }
-
-    public void RemoveAt(string parameterName)
+    internal static class PackageReference
     {
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="8ac17f799dc2bbc2438deb69"><a href="~/run-actions/8ac17f799dc2bbc2438deb69/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/8ac17f799dc2bbc2438deb69/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
