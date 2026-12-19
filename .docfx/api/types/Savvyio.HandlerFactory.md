@@ -3,29 +3,35 @@ uid: Savvyio.HandlerFactory
 example:
 - *content
 ---
-`HandlerFactory` creates the activator delegates used internally by Savvy I/O handlers to bind request types to handler methods. Use `HandlerFactory.CreateFireForget<TRequest>` to build fire-and-forget delegates or `CreateRequestReply<TRequest, TResponse>` for delegates that return a response.
+`HandlerFactory.CreateFireForget` builds a fire-and-forget activator from a registry configuration. The example registers a command handler, invokes it synchronously and asynchronously, and prints the handling results.
 
 ```csharp
+// Program.cs
 using System;
 using System.Threading.Tasks;
 using Savvyio;
 using Savvyio.Handlers;
 
-namespace ExampleApp;
-
-public sealed class HandlerFactoryExample
+var notifications = HandlerFactory.CreateFireForget<IRequest>(registry =>
 {
-    public async Task DispatchAsync()
+    registry.Register<CreateOrderCommand>(command => Console.WriteLine($"SyncProcessing={command.OrderId}"));
+    registry.RegisterAsync<CreateOrderCommand>((command, _) =>
     {
-        var notifications = HandlerFactory.CreateFireForget<IRequest>(
-            r => r.Register<CreateOrderCommand>(cmd => Console.WriteLine("Processing: " + cmd.OrderId)));
+        Console.WriteLine($"AsyncProcessing={command.OrderId}");
+        return Task.CompletedTask;
+    });
+});
+var command = new CreateOrderCommand("ORD-42");
+var invokedSync = notifications.TryInvoke(command);
+var invokedAsync = await notifications.TryInvokeAsync(command);
 
-        var command = new CreateOrderCommand("ORD-42");
-        notifications.TryInvoke(command);
-        await notifications.TryInvokeAsync(command).ConfigureAwait(false);
-    }
-}
+Console.WriteLine($"InvokedSync={invokedSync}");
+Console.WriteLine($"InvokedAsync={invokedAsync.Succeeded}");
 
 public sealed record CreateOrderCommand(string OrderId) : Request;
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="555e0ea0935a36b52f3b0e11"><a href="~/run-actions/555e0ea0935a36b52f3b0e11/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/555e0ea0935a36b52f3b0e11/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 

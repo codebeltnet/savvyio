@@ -15,7 +15,7 @@ Behavior:
   - Cuemon.Core: 10.2.1 → 10.3.0  (triggered source, set to given version)
   - Cuemon.Extensions.IO: 10.2.1 → 10.3.0  (triggered source, set to given version)
   - Codebelt.Extensions.BenchmarkDotNet.*: 1.2.3 → <latest from NuGet>  (other Codebelt)
-  - Microsoft.Extensions.Hosting: 9.0.13 → UNCHANGED (not a Codebelt package)
+  - Microsoft.Extensions.Hosting: 10.0.13 → UNCHANGED (not a Codebelt package)
   - BenchmarkDotNet: 0.15.8 → UNCHANGED (not a Codebelt package)
 """
 
@@ -108,13 +108,16 @@ def main():
 
     # Strip 'v' prefix if present in version
     target_version = TRIGGER_VERSION.lstrip("v")
+    if not re.fullmatch(r"\d+\.\d+\.\d+", target_version):
+        print("Error: Service updates require a stable MAJOR.MINOR.PATCH version.")
+        return 1
 
     print(f"Trigger: {TRIGGER_SOURCE} @ {target_version}")
     print(f"Triggered packages set to {target_version}; other Codebelt packages fetched from NuGet.")
     print()
 
     try:
-        with open("Directory.Packages.props", "r") as f:
+        with open("Directory.Packages.props", "r", encoding="utf-8") as f:
             content = f.read()
     except FileNotFoundError:
         print("Error: Directory.Packages.props not found")
@@ -171,7 +174,7 @@ def main():
         if len(skipped_third_party) > 5:
             print(f"  ... and {len(skipped_third_party) - 5} more")
 
-    with open("Directory.Packages.props", "w") as f:
+    with open("Directory.Packages.props", "w", encoding="utf-8") as f:
         f.write(new_content)
 
     return 0 if changes else 0  # Return 0 even if no changes (not an error)

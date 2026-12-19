@@ -3,30 +3,34 @@ uid: Savvyio.Queries.QueryDispatcher
 example:
 - *content
 ---
-This example shows how to route a request-reply query through the built-in query dispatcher. The handler returns a computed order total, which gives the caller an observable outcome from the dispatcher workflow.
+`QueryDispatcher` resolves query handlers from a service locator and returns query results. The example registers an order total handler, dispatches a query for an order ID, and prints the computed total.
 
 ```csharp
+// Program.cs
+using System;
 using Savvyio;
 using Savvyio.Dispatchers;
 using Savvyio.Handlers;
 using Savvyio.Queries;
 
-namespace ExampleApp;
+var handler = new GetOrderTotalHandler();
+var dispatcher = new QueryDispatcher(new ServiceLocator(serviceType =>
+    serviceType == typeof(IQueryHandler) ? new IQueryHandler[] { handler } : Array.Empty<object>()));
+var total = dispatcher.Query(new GetOrderTotalQuery("ORD-42"));
 
-public sealed class QueryDispatcherExample
+Console.WriteLine($"Total={total}");
+
+public sealed class GetOrderTotalHandler : QueryHandler
 {
-    public decimal Query()
+    protected override void RegisterDelegates(IRequestReplyRegistry<IQuery> handlers)
     {
-        var handler = new GetOrderTotalHandler();
-        var dispatcher = new QueryDispatcher(new ServiceLocator(serviceType => serviceType == typeof(IQueryHandler) ? new object[] { handler } : []));
-        return dispatcher.Query(new GetOrderTotalQuery("ORD-42"));
+        handlers.Register<GetOrderTotalQuery, decimal>(query => query.OrderId.Length * 10m);
     }
-}
-
-public sealed class GetOrderTotalHandler : IQueryHandler
-{
-    public IRequestReplyActivator<IQuery> Delegates => HandlerFactory.CreateRequestReply<IQuery>(registry => registry.Register<GetOrderTotalQuery, decimal>(query => query.OrderId.Length * 10m));
 }
 
 public sealed record GetOrderTotalQuery(string OrderId) : Request, IQuery<decimal>;
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="ce73d49848030d9ec62ed092"><a href="~/run-actions/ce73d49848030d9ec62ed092/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/ce73d49848030d9ec62ed092/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

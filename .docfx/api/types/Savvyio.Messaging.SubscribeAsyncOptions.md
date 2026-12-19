@@ -3,18 +3,21 @@ uid: Savvyio.Messaging.SubscribeAsyncOptions
 example:
 - *content
 ---
-This example shows how to configure subscription behavior so a cancelled receive loop surfaces an OperationCanceledException when needed.
+`SubscribeAsyncOptions` configures subscriber behavior when a cancellation token has been requested. The example enables `ThrowIfCancellationWasRequested` and prints the configured value.
 
 ```csharp
+// Program.cs
+using System;
 using Savvyio.Messaging;
 
-namespace ExampleApp;
-
-public sealed class SubscribeAsyncOptionsExample
+var options = new SubscribeAsyncOptions
 {
-    public SubscribeAsyncOptions Configure()
-    {
-        return new SubscribeAsyncOptions { ThrowIfCancellationWasRequested = true };
-    }
-}
+    ThrowIfCancellationWasRequested = true
+};
+
+Console.WriteLine($"ThrowIfCancellationWasRequested={options.ThrowIfCancellationWasRequested}");
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="ea8da926c94527a164a444a9"><a href="~/run-actions/ea8da926c94527a164a444a9/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/ea8da926c94527a164a444a9/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

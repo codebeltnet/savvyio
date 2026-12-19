@@ -3,51 +3,27 @@ uid: Savvyio.Extensions.EFCore.Domain.EventSourcing.TracedDomainEventExtensions
 example:
 - *content
 ---
-`TracedDomainEventExtensions.ToByteArray` serializes an `ITracedDomainEvent` to a raw byte array using the registered marshaller, which is the format stored in the EF Core event-store table. This is called internally by the traced aggregate repository, but it can also be called directly when you need to inspect or archive event payloads. The example serializes a domain event and verifies the resulting byte array is non-empty.
+`ToByteArray` serializes a traced domain event with the supplied marshaller. The example serializes an order event and confirms that the payload is non-empty and contains the serialized order number.
 
 ```csharp
+// Program.cs
+using System.Globalization;
+using System.Linq;
+using System.Text;
 using System;
-using System.IO;
-using System.Text.Json;
-using Savvyio;
 using Savvyio.Domain.EventSourcing;
 using Savvyio.Extensions.EFCore.Domain.EventSourcing;
+using Savvyio.Extensions.Text.Json;
 
-namespace ExampleApp;
+var domainEvent = new OrderPlaced("PO-9001");
+var payload = domainEvent.ToByteArray(new JsonMarshaller());
 
-public sealed class EventPayloadExample
-{
-    public int CreatePayloadSize()
-    {
-        var domainEvent = new OrderPlaced("PO-9001");
-        var payload = domainEvent.ToByteArray(new SimpleMarshaller());
-
-        return payload.Length;
-    }
-}
+Console.WriteLine(payload.Any());
+Console.WriteLine(Encoding.UTF8.GetString(payload));
 
 public sealed record OrderPlaced(string OrderNumber) : TracedDomainEvent;
-
-public sealed class SimpleMarshaller : IMarshaller
-{
-    public Stream Serialize<TValue>(TValue value)
-    {
-        return new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(value));
-    }
-
-    public Stream Serialize(object value, Type inputType)
-    {
-        return new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(value, inputType));
-    }
-
-    public TValue Deserialize<TValue>(Stream data)
-    {
-        return JsonSerializer.Deserialize<TValue>(data)!;
-    }
-
-    public object Deserialize(Stream data, Type returnType)
-    {
-        return JsonSerializer.Deserialize(data, returnType)!;
-    }
-}
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="fdc164bdf02bcfca1b672102"><a href="~/run-actions/fdc164bdf02bcfca1b672102/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/fdc164bdf02bcfca1b672102/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

@@ -3,33 +3,32 @@ uid: Savvyio.Extensions.DependencyInjection.SimpleQueueService.EventDriven.Amazo
 example:
 - *content
 ---
-`AmazonEventBusOptions<TMarker>` configures the DI-registered SNS/SQS event bus with AWS credentials and the source queue URL. The options are passed through the `AddAmazonEventBus` setup delegate.
+`AmazonEventBusOptions<TMarker>` configures the AWS endpoint, credentials, and source queue for a marked event bus. The example creates valid options, calls `ValidateOptions`, and prints the queue URL and endpoint region.
 
 ```csharp
+// Program.cs
 using System;
-using Amazon;
-using Amazon.Runtime;
-using Microsoft.Extensions.DependencyInjection;
-using Savvyio.Extensions.DependencyInjection.SimpleQueueService;
-using Savvyio.Extensions.SimpleQueueService.EventDriven;
+using Savvyio.Extensions.DependencyInjection.SimpleQueueService.EventDriven;
 
-namespace ExampleApp;
-
-public class DiEventBusRegistration
+var options = new AmazonEventBusOptions<OrdersMarker>
 {
-    public static AmazonEventBusOptions CreateAndInspect()
-    {
-        var options = new AmazonEventBusOptions
-        {
-            Credentials = new AnonymousAWSCredentials(),
-            Endpoint = RegionEndpoint.EUWest1,
-            SourceQueue = new Uri("https://sqs.eu-west-1.amazonaws.com/123456789012/events")
-        };
-        Console.WriteLine($"Event queue: {options.SourceQueue}");
-        return options;
-    }
+    Credentials = new Amazon.Runtime.AnonymousAWSCredentials(),
+    Endpoint = Amazon.RegionEndpoint.EUWest1,
+    SourceQueue = new Uri("https://sqs.eu-west-1.amazonaws.com/123456789012/account-events")
+};
+options.ValidateOptions();
+
+Console.WriteLine($"SourceQueue={options.SourceQueue}");
+Console.WriteLine($"Endpoint={options.Endpoint.SystemName}");
+
+public sealed class OrdersMarker
+{
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="baf600db897264b1853fd466"><a href="~/run-actions/baf600db897264b1853fd466/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/baf600db897264b1853fd466/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 
 
 

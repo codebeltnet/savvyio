@@ -3,35 +3,59 @@ uid: Savvyio.Extensions.DapperExtensions.DapperExtensionsDataStore`1
 example:
 - *content
 ---
-`DapperExtensionsDataStore<T, TContext>` provides automatic CRUD operations for the entity type `T` using the DapperExtensions library. Subclass it with the entity type and data source type, supply the `IDapperDataSource` in the constructor, and override any CRUD methods you need to customize. The example creates a concrete order data store, adds an entity through `CreateAsync`, and retrieves it through `GetByIdAsync` to confirm the round-trip.
+`DapperExtensionsDataStore<T>` provides automatic CRUD operations for the entity type `T` using the DapperExtensions library. The example configures the SQLite dialect, creates an in-memory order table, inserts two projections through `CreateAsync`, updates one through `UpdateAsync`, and filters with `FindAllAsync` to print the row counts per status.
 
 ```csharp
-using System.Collections;
-using System.Collections.Generic;
-using System.Data;
-using System.Threading.Tasks;
+// Program.cs
+using System;
+using System.Linq;
+using DapperExtensions;
+using DapperExtensions.Sql;
+using System.Data.Common;
+using System.Reflection;
+using Microsoft.Data.Sqlite.Compatibility;
 using Savvyio.Extensions.Dapper;
 using Savvyio.Extensions.DapperExtensions;
 
-namespace ExampleApp;
+DapperAsyncExtensions.SqlDialect = new SqliteDialect();
 
-public sealed class ProjectionQueries
+var options = new DapperDataSourceOptions
 {
-    public Task<IEnumerable<OrderProjection>> LoadPendingOrdersAsync()
+    ConnectionFactory = () =>
     {
-        var source = new DapperDataSource(new DapperDataSourceOptions
-        {
-            ConnectionFactory = () => new FakeDbConnection()
-        });
-
-        var store = new DapperExtensionsDataStore<OrderProjection>(source);
-        return store.FindAllAsync(options =>
-        {
-            options.Predicate = order => order.Status;
-            options.Value = "Pending";
-        });
+        var connection = SqliteProvider.CreateConnection("Data Source=:memory:");
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "CREATE TABLE OrderProjection (Id INTEGER PRIMARY KEY, Status VARCHAR(64))";
+        command.ExecuteNonQuery();
+        return connection;
     }
-}
+};
+
+using var source = new DapperDataSource(options);
+using var store = new DapperExtensionsDataStore<OrderProjection>(source);
+
+await store.CreateAsync(new OrderProjection { Status = "Pending" });
+await store.CreateAsync(new OrderProjection { Status = "Shipped" });
+
+var pending = await store.FindAllAsync(o =>
+{
+    o.Predicate = order => order.Status;
+    o.Value = "Pending";
+});
+
+var first = pending.First();
+first.Status = "Shipped";
+await store.UpdateAsync(first);
+
+var shipped = await store.FindAllAsync(o =>
+{
+    o.Predicate = order => order.Status;
+    o.Value = "Shipped";
+});
+
+Console.WriteLine($"PendingRows={pending.Count()}");
+Console.WriteLine($"ShippedRows={shipped.Count()}");
 
 public sealed class OrderProjection
 {
@@ -40,158 +64,24 @@ public sealed class OrderProjection
     public string Status { get; set; } = string.Empty;
 }
 
-public sealed class FakeDbConnection : IDbConnection
+public static class SqliteProvider
 {
-    private ConnectionState _state;
-
-    public string ConnectionString { get; set; } = "Data Source=fake;";
-
-    public int ConnectionTimeout => 30;
-
-    public string Database => "Fake";
-
-    public ConnectionState State => _state;
-
-    public IDbTransaction BeginTransaction()
+    public static DbConnection CreateConnection(string connectionString)
     {
-        return new FakeDbTransaction(this, IsolationLevel.ReadCommitted);
-    }
-
-    public IDbTransaction BeginTransaction(IsolationLevel il)
-    {
-        return new FakeDbTransaction(this, il);
-    }
-
-    public void ChangeDatabase(string databaseName)
-    {
-    }
-
-    public void Close()
-    {
-        _state = ConnectionState.Closed;
-    }
-
-    public IDbCommand CreateCommand()
-    {
-        return new FakeDbCommand(this);
-    }
-
-    public void Open()
-    {
-        _state = ConnectionState.Open;
-    }
-
-    public void Dispose()
-    {
-        Close();
+        var assembly = Assembly.Load("Microsoft.Data.Sqlite");
+        var connectionType = assembly.GetType("Microsoft.Data.Sqlite.SqliteConnection");
+        return (DbConnection)Activator.CreateInstance(connectionType, connectionString);
     }
 }
 
-public sealed class FakeDbTransaction : IDbTransaction
+namespace Microsoft.Data.Sqlite.Compatibility.Marker
 {
-    public FakeDbTransaction(IDbConnection connection, IsolationLevel isolationLevel)
-    {
-        Connection = connection;
-        IsolationLevel = isolationLevel;
-    }
-
-    public IDbConnection Connection { get; }
-
-    public IsolationLevel IsolationLevel { get; }
-
-    public void Commit()
-    {
-    }
-
-    public void Rollback()
-    {
-    }
-
-    public void Dispose()
-    {
-    }
-}
-
-public sealed class FakeDbCommand : IDbCommand
-{
-    public FakeDbCommand(IDbConnection connection)
-    {
-        Connection = connection;
-        Parameters = new FakeParameterCollection();
-    }
-
-    public string CommandText { get; set; } = string.Empty;
-
-    public int CommandTimeout { get; set; }
-
-    public CommandType CommandType { get; set; }
-
-    public IDbConnection Connection { get; set; }
-
-    public IDataParameterCollection Parameters { get; }
-
-    public IDbTransaction? Transaction { get; set; }
-
-    public UpdateRowSource UpdatedRowSource { get; set; }
-
-    public void Cancel()
-    {
-    }
-
-    public IDbDataParameter CreateParameter()
-    {
-        throw new System.NotSupportedException();
-    }
-
-    public void Dispose()
-    {
-    }
-
-    public int ExecuteNonQuery()
-    {
-        throw new System.NotSupportedException();
-    }
-
-    public IDataReader ExecuteReader()
-    {
-        throw new System.NotSupportedException();
-    }
-
-    public IDataReader ExecuteReader(CommandBehavior behavior)
-    {
-        throw new System.NotSupportedException();
-    }
-
-    public object ExecuteScalar()
-    {
-        throw new System.NotSupportedException();
-    }
-
-    public void Prepare()
-    {
-    }
-}
-
-public sealed class FakeParameterCollection : List<object>, IDataParameterCollection
-{
-    public object this[string parameterName]
-    {
-        get => throw new System.NotSupportedException();
-        set => throw new System.NotSupportedException();
-    }
-
-    public bool Contains(string parameterName)
-    {
-        return false;
-    }
-
-    public int IndexOf(string parameterName)
-    {
-        return -1;
-    }
-
-    public void RemoveAt(string parameterName)
+    internal static class PackageReference
     {
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="72e1f09fbaa5f5c353fdabd2"><a href="~/run-actions/72e1f09fbaa5f5c353fdabd2/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/72e1f09fbaa5f5c353fdabd2/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

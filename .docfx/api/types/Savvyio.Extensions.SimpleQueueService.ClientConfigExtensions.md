@@ -3,26 +3,30 @@ uid: Savvyio.Extensions.SimpleQueueService.ClientConfigExtensions
 example:
 - *content
 ---
-Use `ClientConfigExtensions` to validate and access the typed AWS client configurations for SQS and SNS from a `ClientConfig[]` array.
+`ClientConfigExtensions` validates an AWS client configuration pair and resolves the SQS and SNS configurations. The example builds the pair through `ConfigureClient`, checks `IsValid`, and prints both resolved regions.
 
 ```csharp
-using Amazon.Runtime;
-using Amazon.SQS;
+// Program.cs
+using System;
 using Savvyio.Extensions.SimpleQueueService;
 
-namespace ExampleApp;
-
-public class AwsClientConfigExample
+var options = new AmazonMessageOptions
 {
-    public static void CheckConfigurations(ClientConfig[] configurations)
-    {
-        if (!configurations.IsValid())
-        {
-            throw new System.InvalidOperationException("AWS client configurations are invalid.");
-        }
+    Credentials = new Amazon.Runtime.AnonymousAWSCredentials(),
+    Endpoint = Amazon.RegionEndpoint.EUWest1,
+    SourceQueue = new Uri("https://sqs.eu-west-1.amazonaws.com/123456789012/account-commands")
+};
+options.ConfigureClient(config => config.RegionEndpoint = Amazon.RegionEndpoint.EUWest1);
+var configurations = options.ClientConfigurations;
+var isValid = configurations.IsValid();
+var sqsConfig = configurations.SimpleQueueService();
+var snsConfig = configurations.SimpleNotificationService();
 
-        var sqsConfig = configurations.SimpleQueueService();
-        var snsConfig = configurations.SimpleNotificationService();
-    }
-}
+Console.WriteLine($"IsValid={isValid}");
+Console.WriteLine($"SqsRegion={sqsConfig.RegionEndpoint.SystemName}");
+Console.WriteLine($"SnsRegion={snsConfig.RegionEndpoint.SystemName}");
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="8a43cd46358791759cce9848"><a href="~/run-actions/8a43cd46358791759cce9848/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/8a43cd46358791759cce9848/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

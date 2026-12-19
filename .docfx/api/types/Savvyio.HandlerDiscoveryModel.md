@@ -3,34 +3,41 @@ uid: Savvyio.HandlerDiscoveryModel
 example:
 - *content
 ---
-This example shows how to create a handler discovery model from the grouped service output that a descriptor consumes.
+`HandlerDiscoveryModel` summarizes a handler abstraction, its implementations, delegates, and assemblies discovered by `HandlerServicesDescriptor`. The example enables the descriptor in dependency injection, discovers the command handler, and prints the model counts.
 
 ```csharp
+// Program.cs
 using System;
-using System.Collections;
-using System.Collections.Generic;
 using System.Linq;
-using Cuemon.Extensions.Runtime;
+using Microsoft.Extensions.DependencyInjection;
 using Savvyio;
 using Savvyio.Commands;
+using Savvyio.Extensions.DependencyInjection;
+using Savvyio.Handlers;
 
-namespace ExampleApp;
+var services = new ServiceCollection();
+services.AddSavvyIO(options => options.EnableHandlerServicesDescriptor().AddHandlers(typeof(CreateOrderHandler).Assembly));
+services.AddHandlerServicesDescriptor();
+using var provider = services.BuildServiceProvider();
+var descriptor = provider.GetRequiredService<HandlerServicesDescriptor>();
+HandlerDiscoveryModel model = descriptor.GenerateHandlerDiscoveries().Single(discovery => discovery.AbstractionType == nameof(ICommandHandler));
 
-public sealed class HandlerDiscoveryModelExample
+Console.WriteLine($"Abstraction={model.AbstractionType}");
+Console.WriteLine($"Implementations={model.ImplementationsCount}");
+Console.WriteLine($"Delegates={model.DelegatesCount}");
+Console.WriteLine($"Assemblies={model.Assemblies.Count()}");
+
+public sealed class CreateOrderHandler : CommandHandler
 {
-    public HandlerDiscoveryModel Create()
+    protected override void RegisterDelegates(IFireForgetRegistry<ICommand> handlers)
     {
-        var group = new Grouping<Type, KeyValuePair<Type, List<IHierarchy<object>>>>(typeof(ICommandHandler), new List<KeyValuePair<Type, List<IHierarchy<object>>>>());
-        return new HandlerDiscoveryModel(typeof(ICommandHandler), typeof(ICommand), group);
+        handlers.Register<CreateOrderCommand>(_ => { });
     }
 }
 
-internal sealed class Grouping<TKey, TElement> : IGrouping<TKey, TElement>
-{
-    private readonly IEnumerable<TElement> _elements;
-    public Grouping(TKey key, IEnumerable<TElement> elements) { Key = key; _elements = elements; }
-    public TKey Key { get; }
-    public IEnumerator<TElement> GetEnumerator() => _elements.GetEnumerator();
-    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-}
+public sealed record CreateOrderCommand(string OrderId) : Request, ICommand;
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="c4f83ced8b093507a58e36b3"><a href="~/run-actions/c4f83ced8b093507a58e36b3/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/c4f83ced8b093507a58e36b3/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

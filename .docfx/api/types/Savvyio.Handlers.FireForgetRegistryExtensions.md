@@ -3,43 +3,55 @@ uid: Savvyio.Handlers.FireForgetRegistryExtensions
 example:
 - *content
 ---
-`FireForgetRegistryExtensions.RegisterAsync<TRequest>` simplifies async fire-and-forget handler registration. Instead of passing the full `Func<T, CancellationToken, Task>` delegate with a cancellation token, you pass a simpler `Func<T, Task>` and the extension wraps it for the registry. The example creates a registry stub that records whether the async path was taken, registers a handler for `CreateOrderCommand`, and verifies the registration result.
+`RegisterAsync` adapts a task-returning handler to the cancellation-aware registry overload. The example registers a handler on a recording registry, invokes it, and asserts the handled order ID through output.
 
 ```csharp
+// Program.cs
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Savvyio;
 using Savvyio.Handlers;
 
-namespace ExampleApp;
-
-public sealed class FireForgetRegistryExtensionsExample
+var registry = new RecordingRegistry();
+var handled = new List<string>();
+registry.RegisterAsync<CreateOrderCommand>(command =>
 {
-    public bool Register()
-    {
-        var registry = new RecordingFireForgetRegistry();
-        registry.RegisterAsync<CreateOrderCommand>(async cmd =>
-        {
-            Console.WriteLine("Processing: " + cmd.OrderId);
-            await Task.CompletedTask;
-        });
-        return registry.RegisterAsyncCalled;
-    }
-}
+    handled.Add(command.OrderId);
+    return Task.CompletedTask;
+});
+await registry.InvokeAsync(new CreateOrderCommand("ORD-42"));
+
+Console.WriteLine($"Handled={handled.Single()}");
 
 public sealed record CreateOrderCommand(string OrderId) : Request;
 
-public sealed class RecordingFireForgetRegistry : IFireForgetRegistry<IRequest>
+public sealed class RecordingRegistry : IFireForgetRegistry<IRequest>
 {
-    public bool RegisterAsyncCalled { get; private set; }
+    private Func<CreateOrderCommand, CancellationToken, Task> _handler;
 
-    public void Register<T>(Action<T> handler) where T : class, IRequest { }
+    public void Register<T>(Action<T> handler) where T : class, IRequest
+    {
+    }
 
     public void RegisterAsync<T>(Func<T, CancellationToken, Task> handler) where T : class, IRequest
     {
-        RegisterAsyncCalled = true;
+        if (typeof(T) == typeof(CreateOrderCommand))
+        {
+            _handler = (Func<CreateOrderCommand, CancellationToken, Task>)(object)handler;
+        }
+    }
+
+    public Task InvokeAsync(CreateOrderCommand command)
+    {
+        return _handler?.Invoke(command, CancellationToken.None) ?? Task.CompletedTask;
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="5df3ea00cb78bb9ff97dea1a"><a href="~/run-actions/5df3ea00cb78bb9ff97dea1a/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/5df3ea00cb78bb9ff97dea1a/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 

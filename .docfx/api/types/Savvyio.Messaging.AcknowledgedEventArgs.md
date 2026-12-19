@@ -3,33 +3,36 @@ uid: Savvyio.Messaging.AcknowledgedEventArgs
 example:
 - *content
 ---
-This example shows how to capture the AcknowledgedEventArgs payload that a message publishes after successful processing. The handler promotes transport properties into the event args so later pipeline steps can inspect the acknowledgement state.
+`AcknowledgedEventArgs` carries the shared message properties when a message is acknowledged. The example subscribes to `Acknowledged`, acknowledges a message with tenant metadata, and prints the observed property values.
 
 ```csharp
+// Program.cs
 using System;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using Savvyio;
 using Savvyio.Messaging;
 
-namespace ExampleApp;
-
-public sealed class AcknowledgedEventArgsExample
+var message = new Message<CreateOrderCommand>(
+    "msg-42",
+    new Uri("urn:orders"),
+    "orders.created",
+    new CreateOrderCommand("ORD-42"),
+    new DateTime(2026, 3, 15, 9, 30, 0, DateTimeKind.Utc));
+message.Properties["tenant"] = "eu-west";
+AcknowledgedEventArgs observed = null;
+message.Acknowledged += (_, args) =>
 {
-    public async Task<IDictionary<string, object>> CaptureAsync()
-    {
-        var message = new Message<CreateOrderCommand>("msg-42", new Uri("urn:orders"), "orders.created", new CreateOrderCommand("ORD-42"));
-        message.Properties["tenant"] = "eu-west";
-        AcknowledgedEventArgs? observed = null;
-        message.Acknowledged += (_, args) =>
-        {
-            observed = args;
-            return Task.CompletedTask;
-        };
-        await message.AcknowledgeAsync().ConfigureAwait(false);
-        return observed?.Properties ?? new Dictionary<string, object>();
-    }
-}
+    observed = args;
+    return Task.CompletedTask;
+};
+await message.AcknowledgeAsync();
+
+Console.WriteLine($"Tenant={observed.Properties["tenant"]}");
+Console.WriteLine($"PropertiesCount={observed.Properties.Count}");
 
 public sealed record CreateOrderCommand(string OrderId) : Request;
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="41a1b456f9d1b9f4acebf4e8"><a href="~/run-actions/41a1b456f9d1b9f4acebf4e8/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/41a1b456f9d1b9f4acebf4e8/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

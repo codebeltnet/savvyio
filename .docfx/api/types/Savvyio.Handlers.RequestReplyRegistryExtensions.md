@@ -3,43 +3,48 @@ uid: Savvyio.Handlers.RequestReplyRegistryExtensions
 example:
 - *content
 ---
-`RequestReplyRegistryExtensions.RegisterAsync<TRequest, TResponse>` simplifies async request-reply handler registration. Instead of the full `Func<T, CancellationToken, Task<TResponse>>` delegate, you pass a `Func<T, Task<TResponse>>` and the extension wraps it. The example registers a handler that returns an order status string, exercises the async path, and confirms it was selected over the synchronous overload.
+`RegisterAsync` adapts a task-returning query handler to the cancellation-aware request-reply registry overload. The example registers a query handler on a recording registry, invokes it, and prints the query result.
 
 ```csharp
+// Program.cs
 using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Savvyio;
 using Savvyio.Handlers;
 
-namespace ExampleApp;
+var registry = new RecordingRegistry();
+registry.RegisterAsync<GetOrderQuery, string>(query => Task.FromResult($"Order {query.OrderId}"));
+var result = await registry.InvokeAsync(new GetOrderQuery("ORD-42"));
 
-public sealed class RequestReplyRegistryExtensionsExample
-{
-    public bool Register()
-    {
-        var registry = new RecordingRequestReplyRegistry();
-        registry.RegisterAsync<GetOrderQuery, string>(async query =>
-        {
-            await Task.CompletedTask;
-            return "Order " + query.OrderId;
-        });
-        return registry.RegisterAsyncCalled;
-    }
-}
+Console.WriteLine($"Result={result}");
 
 public sealed record GetOrderQuery(string OrderId) : Request;
 
-public sealed class RecordingRequestReplyRegistry : IRequestReplyRegistry<IRequest>
+public sealed class RecordingRegistry : IRequestReplyRegistry<IRequest>
 {
-    public bool RegisterAsyncCalled { get; private set; }
+    private Func<GetOrderQuery, CancellationToken, Task<string>> _handler;
 
-    public void Register<T, TResponse>(Func<T, TResponse> handler) where T : class, IRequest { }
+    public void Register<T, TResponse>(Func<T, TResponse> handler) where T : class, IRequest
+    {
+    }
 
     public void RegisterAsync<T, TResponse>(Func<T, CancellationToken, Task<TResponse>> handler) where T : class, IRequest
     {
-        RegisterAsyncCalled = true;
+        if (typeof(T) == typeof(GetOrderQuery) && typeof(TResponse) == typeof(string))
+        {
+            _handler = (Func<GetOrderQuery, CancellationToken, Task<string>>)(object)handler;
+        }
+    }
+
+    public Task<string> InvokeAsync(GetOrderQuery query)
+    {
+        return _handler(query, CancellationToken.None);
     }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="619e01cf9e6c14b530c0d650"><a href="~/run-actions/619e01cf9e6c14b530c0d650/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/619e01cf9e6c14b530c0d650/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 
