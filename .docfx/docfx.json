@@ -86,6 +86,11 @@
         "files": [
           "images/**"
         ]
+      },
+      {
+        "files": [
+          "run-actions/**"
+        ]
       }
     ],
     "globalMetadata": {
@@ -134,6 +139,7 @@
       "changefreq": "monthly"
     },
     "xrefService": [
-      "https://xref.docs.microsoft.com/query?uid={uid}" ]
+      "https://xref.docs.microsoft.com/query?uid={uid}"
+    ]
   }
 }
