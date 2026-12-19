@@ -390,7 +390,7 @@ jobs:
         with:
           ref: ${{ needs.release_preflight.outputs.commit-sha }}
 
-      - name: Authorize the DocFX build for the released source
+      - name: Select the approved validator outside the released build context
         shell: bash
         env:
           RELEASE_SHA: ${{ needs.release_preflight.outputs.commit-sha }}
@@ -414,6 +414,7 @@ jobs:
                 { echo "::error::Cannot rebuild an accepted DocFX artifact. Use assets for successful jobs or complete-docfx for a failed first-attempt upload."; exit 1; }
             fi
           fi
+          git show "$VALIDATOR_SHA:.docfx/TestRunActions.ps1" > "$RUNNER_TEMP/TestRunActions.ps1"
           echo "Validator $VALIDATOR_SHA, documentation $RELEASE_SHA"
 
       - name: Download strong-name key for DocFX metadata compilation
@@ -435,11 +436,11 @@ jobs:
       - name: Install .NET
         uses: codebeltnet/install-dotnet@v3
 
-      - name: Generate DocFX run-action scripts
-        # Recovery can check out a release that predates run actions.
-        if: ${{ hashFiles('.docfx/run-actions.manifest.json') != '' }}
+      - name: Generate and validate DocFX run-action scripts
         shell: pwsh
-        run: ./.docfx/BuildRunActions.ps1
+        run: |
+          & ./.docfx/BuildRunActions.ps1
+          & "$env:RUNNER_TEMP/TestRunActions.ps1" -DocfxRoot "$env:GITHUB_WORKSPACE/.docfx"
 
       - name: Build and verify the multi-platform DocFX OCI artifact
         uses: codebeltnet/docfx-oci-build@v1
@@ -452,6 +453,7 @@ jobs:
           sign-assembly: 'true'
           skip-sign-assembly: 'false'
           signing-key-path: savvyio.snk
+          verify-run-actions: 'true'
 
       - name: Persist OCI image between release jobs
         uses: actions/upload-artifact@v7

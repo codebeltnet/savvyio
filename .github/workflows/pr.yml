@@ -45,7 +45,7 @@ jobs:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   docfx_validation:
-    name: DocFX framework views
+    name: DocFX run-actions and framework views
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
@@ -57,9 +57,11 @@ jobs:
         run: bash .github/scripts/test-docfx-completion.sh
       - name: Install .NET
         uses: codebeltnet/install-dotnet@v3
-      - name: Generate DocFX run-action scripts
+      - name: Verify deterministic run-action scripts
         shell: pwsh
-        run: ./.docfx/BuildRunActions.ps1
+        run: |
+          & ./.docfx/BuildRunActions.ps1
+          & ./.docfx/TestRunActions.ps1 -CheckDeterminism
       - name: Build and verify the multi-platform DocFX OCI artifact
         uses: codebeltnet/docfx-oci-build@v1
         with:
@@ -68,6 +70,7 @@ jobs:
           output-path: ${{ runner.temp }}/docfx.oci.tar
           framework-views: 'true'
           platforms: linux/amd64,linux/arm64
+          verify-run-actions: 'true'
       - name: Install Chromium
         shell: bash
         run: |
@@ -98,6 +101,6 @@ jobs:
             exit 1
           fi
           if [[ "$DOCFX_VALIDATION_RESULT" != "success" ]]; then
-            echo "::error::DocFX validation finished with '$DOCFX_VALIDATION_RESULT'."
+            echo "::error::DocFX run-actions validation finished with '$DOCFX_VALIDATION_RESULT'."
             exit 1
           fi

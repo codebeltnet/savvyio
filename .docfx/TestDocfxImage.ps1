@@ -32,6 +32,7 @@ try {
         & (Join-Path $PSScriptRoot 'BuildDocfxImage.ps1') -Platform $Platform
         Write-Host "  build completed in $([int]$timer.Elapsed.TotalSeconds) seconds"
         Assert-That ((@($status) -join "`n") -ceq (@(git status --porcelain --untracked-files=all) -join "`n")) 'working tree is unchanged by the build'
+        Assert-That (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'run-actions'))) 'generated run-actions directory is removed'
         $after = @(Get-ChildItem ([IO.Path]::GetTempPath()) -Directory -Filter 'docfx-input-*'; Get-ChildItem ([IO.Path]::GetTempPath()) -Directory -Filter 'savvyio-docfx-tools-*').Name
         Assert-That ((@($temp) -join ',') -ceq (@($after) -join ',')) 'staging and tool directories are removed'
     }
@@ -114,6 +115,22 @@ try {
     Assert-That ($index.Contains('G-KDPCBM5XNC')) 'analytics tag'
     Assert-That ($index.Contains('https://context7.com/widget.js') -and $index.Contains('/codebeltnet/savvyio')) 'Context7 widget'
     Assert-That ($index -notmatch '<form[^>]*\bsearch\b') 'search stays disabled'
+
+    Write-Host 'Run actions'
+    & (Join-Path $PSScriptRoot 'BuildRunActions.ps1') -OutputRoot "$work/run-actions" | Out-Null
+    $entries = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'run-actions.manifest.json') -Raw | ConvertFrom-Json).examples
+    $linked = @(Get-ChildItem (Join-Path $PSScriptRoot 'api') -Recurse -Filter *.md | Select-String 'data-example-id="([0-9a-f]{24})"' -AllMatches |
+        ForEach-Object { $_.Matches.Groups[1].Value } | Sort-Object -Unique)
+    Assert-That ((@($entries.id | Sort-Object) -join ',') -ceq ($linked -join ',')) "$($entries.Count) manifest entries match the authored associations"
+    $mismatches = @(foreach ($entry in $entries) {
+        foreach ($transport in $entry.transports) {
+            $expected = [IO.File]::ReadAllText("$work/run-actions/$($entry.id)/$transport.ps1")
+            $served = Get-Page "/run-actions/$($entry.id)/$transport.ps1"
+            if ($served.Status -ne 200 -or $served.Body -cne $expected) { "$($entry.id)/$transport" }
+        }
+    })
+    Assert-That ($mismatches.Count -eq 0) "served run-action scripts match the manifest $($mismatches -join ', ')"
+    Assert-That ((Get-Page '/public/run-actions.js').Status -eq 200) 'run-action toolbar module'
 
     if (-not $SkipLayout) {
         Write-Host 'Responsive layout (390, 768 and 1280 px)'

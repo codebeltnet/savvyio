@@ -13,6 +13,7 @@ This is a patch release that updates package dependencies, removes the central `
 - Added GitHub Actions workflows `verify.yml`, `pr.yml`, `prerelease.yml`, `release.yml`, `deploy.yml` and `assurance.yml` for shared verification, pull requests, prereleases, releases, deployment and release assurance, with NuGet publication from `vX.Y.Z` tags through Trusted Publishing in the protected `nuget-org` environment,
 - Added `.github/scripts/resolve-docfx-completion.sh` and `.github/scripts/test-docfx-completion.sh` for resolving and testing DocFX completion,
 - Added DocFX image checks in `.docfx/TestDocfxImage.ps1`, including a responsive layout check at 390, 768 and 1280 pixels,
+- Added Native and Docker run actions to the API examples, with script generation in `.docfx/BuildRunActions.ps1` and validation of the manifest, Markdown references and generated scripts in `.docfx/TestRunActions.ps1`,
 - Added a NuGet package overview to the documentation site in `.docfx/packages/index.md`, kept tracked through a `.gitignore` exception.
 
 ### Changed
