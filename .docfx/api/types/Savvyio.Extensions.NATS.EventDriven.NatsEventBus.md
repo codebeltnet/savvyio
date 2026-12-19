@@ -3,30 +3,30 @@ uid: Savvyio.Extensions.NATS.EventDriven.NatsEventBus
 example:
 - *content
 ---
-`NatsEventBus` is the NATS JetStream event bus that publishes and subscribes to `IMessage<IIntegrationEvent>` envelopes. Configure it with `NatsEventBusOptions` and `IMarshaller`.
+`NatsEventBus` publishes and subscribes to `IMessage<IIntegrationEvent>` envelopes through NATS JetStream. The example configures the NATS URL and subject, constructs the bus with a `JsonMarshaller`, and verifies its publish-subscribe channel assignment.
 
 ```csharp
 using System;
 using Savvyio.EventDriven;
 using Savvyio.Extensions.NATS.EventDriven;
+using Savvyio.Extensions.Text.Json;
 using Savvyio.Messaging;
 
-namespace ExampleApp;
-
-public class NatsEventBusConfig
+var options = new NatsEventBusOptions
 {
-    public static NatsEventBusOptions CreateOptions()
-    {
-        return new NatsEventBusOptions
-        {
-            NatsUrl = new Uri("nats://localhost:4222"),
-            Subject = "integration-events"
-        };
-    }
+    NatsUrl = new Uri("nats://localhost:4222"),
+    Subject = "integration-events"
+};
+var bus = new NatsEventBus(new JsonMarshaller(), options);
+IPublishSubscribeChannel<IIntegrationEvent> channel = bus;
 
-    public static IPublishSubscribeChannel<IIntegrationEvent> AsChannel(NatsEventBus bus) => bus;
-}
+Console.WriteLine($"Subject={options.Subject}");
+Console.WriteLine($"Channel={channel is not null}");
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="2c47a286eec0fa25b22d6c41"><a href="~/run-actions/2c47a286eec0fa25b22d6c41/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/2c47a286eec0fa25b22d6c41/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 
 
 

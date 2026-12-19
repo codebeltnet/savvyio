@@ -3,59 +3,73 @@ uid: Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateReposit
 example:
 - *content
 ---
-`EfCoreTracedAggregateRepository<TAggregateRoot, TKey>` stores and loads event-sourced aggregates by writing and reading individual traced domain event rows. The example configures an EF Core in-memory context with `AddEventSourcing`, appends an order event, saves, and rehydrates the aggregate with `GetByIdAsync` to print the restored order number and version.
+`EfCoreTracedAggregateRepository<T, TKey>` stores traced aggregate events in EF Core and rehydrates the aggregate with a marshaller. The test adds an order timeline, saves it, loads it with `GetByIdAsync`, and asserts the restored order number and version.
 
 ```csharp
-// Program.cs
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.InMemory;
 using Savvyio.Domain.EventSourcing;
+using Savvyio.Extensions.EFCore;
 using Savvyio.Extensions.EFCore.Domain.EventSourcing;
 using Savvyio.Extensions.Text.Json;
 using Savvyio.Handlers;
-using Savvyio.Extensions.EFCore;
+using Xunit;
 
-var id = Guid.Parse("11111111-1111-1111-1111-111111111111");
-var options = new EfCoreDataSourceOptions
+namespace Savvyio.Extensions.EFCore.Domain.EventSourcing;
+
+public class EfCoreTracedAggregateRepositoryTest
 {
-    ContextConfigurator = builder => builder.UseInMemoryDatabase("orders-event-sourcing"),
-    ModelConstructor = modelBuilder => modelBuilder.AddEventSourcing<OrderTimeline, Guid>()
-};
-using var source = new EfCoreDataSource(options);
-var repository = new EfCoreTracedAggregateRepository<OrderTimeline, Guid>(source, new JsonMarshaller());
-repository.Add(new OrderTimeline(id, "PO-8001"));
-await source.SaveChangesAsync();
-
-var loaded = await repository.GetByIdAsync(id);
-
-Console.WriteLine($"LoadedOrder={loaded.OrderNumber}");
-Console.WriteLine($"Version={loaded.Version}");
-
-public sealed class OrderTimeline : TracedAggregateRoot<Guid>
-{
-    public OrderTimeline(Guid id, string orderNumber) : base()
+    [Fact]
+    public async Task GetByIdAsync_ShouldRehydrateTracedAggregate()
     {
-        AddEvent(new OrderPlaced(id, orderNumber));
-    }
-
-    private OrderTimeline(Guid id, IEnumerable<ITracedDomainEvent> events) : base(id, events)
-    {
-    }
-
-    public string OrderNumber { get; private set; } = string.Empty;
-
-    protected override void RegisterDelegates(IFireForgetRegistry<ITracedDomainEvent> handler)
-    {
-        handler.Register<OrderPlaced>(e =>
+        var id = Guid.Parse("11111111-1111-1111-1111-111111111111");
+        var options = new EfCoreDataSourceOptions
         {
-            Id = e.OrderId;
-            OrderNumber = e.OrderNumber;
-        });
-    }
-}
+            ContextConfigurator = builder => builder.UseInMemoryDatabase("orders-event-sourcing"),
+            ModelConstructor = modelBuilder => modelBuilder.AddEventSourcing<OrderTimeline, Guid>()
+        };
+        using var source = new EfCoreDataSource(options);
+        var repository = new EfCoreTracedAggregateRepository<OrderTimeline, Guid>(source, new JsonMarshaller());
+        repository.Add(new OrderTimeline(id, "PO-8001"));
+        await source.SaveChangesAsync();
 
-public sealed record OrderPlaced(Guid OrderId, string OrderNumber) : TracedDomainEvent;
+        var loaded = await repository.GetByIdAsync(id);
+
+        Assert.NotNull(loaded);
+        Assert.Equal("PO-8001", loaded!.OrderNumber);
+        Assert.Equal(1L, loaded.Version);
+    }
+
+    public sealed class OrderTimeline : TracedAggregateRoot<Guid>
+    {
+        public OrderTimeline(Guid id, string orderNumber) : base()
+        {
+            AddEvent(new OrderPlaced(id, orderNumber));
+        }
+
+        private OrderTimeline(Guid id, IEnumerable<ITracedDomainEvent> events) : base(id, events)
+        {
+        }
+
+        public string OrderNumber { get; private set; } = string.Empty;
+
+        protected override void RegisterDelegates(IFireForgetRegistry<ITracedDomainEvent> handler)
+        {
+            handler.Register<OrderPlaced>(orderEvent =>
+            {
+                Id = orderEvent.OrderId;
+                OrderNumber = orderEvent.OrderNumber;
+            });
+        }
+    }
+
+    public sealed record OrderPlaced(Guid OrderId, string OrderNumber) : TracedDomainEvent;
+}
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="f18af20306e3861ff38aa5c2"><a href="~/run-actions/f18af20306e3861ff38aa5c2/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/f18af20306e3861ff38aa5c2/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

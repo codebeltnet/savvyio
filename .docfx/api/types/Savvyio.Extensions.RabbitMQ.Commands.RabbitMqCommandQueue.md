@@ -3,23 +3,30 @@ uid: Savvyio.Extensions.RabbitMQ.Commands.RabbitMqCommandQueue
 example:
 - *content
 ---
-`RabbitMqCommandQueue` publishes and receives commands through RabbitMQ. Configure it with `RabbitMqCommandQueueOptions` and use it as `IPointToPointChannel<ICommand>`.
+`RabbitMqCommandQueue` publishes and receives commands through RabbitMQ. The example configures a durable queue with persistent messages, constructs the queue with a `JsonMarshaller`, and verifies its command channel assignment.
 
 ```csharp
 using System;
 using Savvyio.Commands;
 using Savvyio.Extensions.RabbitMQ.Commands;
+using Savvyio.Extensions.Text.Json;
 using Savvyio.Messaging;
 
-namespace ExampleApp;
-
-public class RabbitMqCommandQueueConfig
+var options = new RabbitMqCommandQueueOptions
 {
-    public static RabbitMqCommandQueueOptions CreateOptions()
-    {
-        return new RabbitMqCommandQueueOptions { AmqpUrl = new Uri("amqp://guest:guest@localhost:5672"), QueueName = "account-commands", Durable = true };
-    }
+    AmqpUrl = new Uri("amqp://guest:guest@localhost:5672"),
+    QueueName = "account-commands",
+    Durable = true,
+    Persistent = true
+};
+var queue = new RabbitMqCommandQueue(new JsonMarshaller(), options);
+IPointToPointChannel<ICommand> channel = queue;
 
-    public static IPointToPointChannel<ICommand> AsChannel(RabbitMqCommandQueue queue) => queue;
-}
+Console.WriteLine($"QueueName={options.QueueName}");
+Console.WriteLine($"Durable={options.Durable}");
+Console.WriteLine($"Channel={channel is not null}");
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="9d06a162a4c40202dc82303b"><a href="~/run-actions/9d06a162a4c40202dc82303b/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/9d06a162a4c40202dc82303b/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

@@ -3,58 +3,72 @@ uid: Savvyio.Extensions.DependencyInjection.EFCore.ServiceCollectionExtensions
 example:
 - *content
 ---
-Composing an EF Core data layer in Savvy I/O requires three registrations: `AddEfCoreDataSource` to bind the `DbContext` and `IEfCoreDataSource`, `AddEfCoreDataStore` for generic read/write stores, and `AddEfCoreRepository` for aggregate-scoped repositories. Each registration takes the concrete type as a type argument, and the data source must be registered first because stores and repositories depend on it. The example resolves both a repository and a data store from the built service provider to confirm the bindings are correct.
+`AddEfCoreDataSource`, `AddEfCoreDataStore`, and `AddEfCoreRepository` register the EF Core services for a shared context. The test registers all three, adds a product through the repository, saves the source, and asserts the store and repository can read it.
 
 ```csharp
 using System;
+using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.InMemory;
 using Microsoft.Extensions.DependencyInjection;
 using Savvyio;
 using Savvyio.Data;
 using Savvyio.Domain;
 using Savvyio.Extensions.DependencyInjection.EFCore;
 using Savvyio.Extensions.EFCore;
+using Xunit;
 
-namespace ExampleApp;
+namespace Savvyio.Extensions.DependencyInjection.EFCore;
 
-public sealed class RegistrationExample
+public class ServiceCollectionExtensionsTest
 {
-    public ServiceProvider BuildProvider()
+    [Fact]
+    public async Task AddEfCoreServices_ShouldResolveSourceStoreAndRepositoryForSameEntity()
     {
         var services = new ServiceCollection();
         services.AddEfCoreDataSource(options =>
         {
-            options.ContextConfigurator = builder => builder.EnableDetailedErrors();
+            options.ContextConfigurator = builder => builder.UseInMemoryDatabase("di-efcore-extensions");
             options.ModelConstructor = modelBuilder => modelBuilder.Entity<Product>().HasKey(product => product.Id);
         });
         services.AddEfCoreDataStore<Product>();
         services.AddEfCoreRepository<Product, Guid>();
-
-        return services.BuildServiceProvider();
-    }
-
-    public bool HasExpectedRegistrations(ServiceProvider provider)
-    {
-        var dataSource = provider.GetRequiredService<IEfCoreDataSource>();
-        var dataStore = provider.GetRequiredService<IPersistentDataStore<Product, EfCoreQueryOptions<Product>>>();
+        using var provider = services.BuildServiceProvider();
+        var source = provider.GetRequiredService<IEfCoreDataSource>();
+        var store = provider.GetRequiredService<IPersistentDataStore<Product, EfCoreQueryOptions<Product>>>();
         var repository = provider.GetRequiredService<IPersistentRepository<Product, Guid>>();
+        var id = Guid.Parse("AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA");
+        repository.Add(new Product(id, "Starter kit"));
+        await source.SaveChangesAsync();
 
-        return dataSource is EfCoreDataSource &&
-               dataStore is EfCoreDataStore<Product> &&
-               repository is EfCoreRepository<Product, Guid>;
+        var fromStore = await store.GetByIdAsync(id);
+        var fromRepository = await repository.GetByIdAsync(id);
+
+        Assert.NotNull(fromStore);
+        Assert.NotNull(fromRepository);
+        Assert.Equal("Starter kit", fromStore!.Name);
+        Assert.Equal("Starter kit", fromRepository!.Name);
     }
-}
 
-public sealed class Product : IIdentity<Guid>
-{
-    public Product(Guid id, string name)
+    public sealed class Product : IIdentity<Guid>
     {
-        Id = id;
-        Name = name;
+        private Product()
+        {
+        }
+
+        public Product(Guid id, string name)
+        {
+            Id = id;
+            Name = name;
+        }
+
+        public Guid Id { get; private set; }
+
+        public string Name { get; private set; } = string.Empty;
     }
-
-    public Guid Id { get; }
-
-    public string Name { get; private set; } = string.Empty;
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="918fded6b8520b369fe008ce"><a href="~/run-actions/918fded6b8520b369fe008ce/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/918fded6b8520b369fe008ce/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

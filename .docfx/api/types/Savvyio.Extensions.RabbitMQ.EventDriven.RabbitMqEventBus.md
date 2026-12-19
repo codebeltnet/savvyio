@@ -3,19 +3,29 @@ uid: Savvyio.Extensions.RabbitMQ.EventDriven.RabbitMqEventBus
 example:
 - *content
 ---
-`RabbitMqEventBus` publishes and subscribes to integration events through RabbitMQ. Configure it with `RabbitMqEventBusOptions` and use it as `IPublishSubscribeChannel<IIntegrationEvent>`.
+`RabbitMqEventBus` publishes and subscribes to integration events through RabbitMQ. The example configures an exchange with persistent messages, constructs the bus with a `JsonMarshaller`, and verifies its publish-subscribe channel assignment.
 
 ```csharp
 using System;
 using Savvyio.EventDriven;
 using Savvyio.Extensions.RabbitMQ.EventDriven;
+using Savvyio.Extensions.Text.Json;
 using Savvyio.Messaging;
 
-namespace ExampleApp;
-
-public class RabbitMqEventBusConfig
+var options = new RabbitMqEventBusOptions
 {
-    public static RabbitMqEventBusOptions CreateOptions() => new RabbitMqEventBusOptions { AmqpUrl = new Uri("amqp://guest:guest@localhost:5672"), ExchangeName = "events" };
-    public static IPublishSubscribeChannel<IIntegrationEvent> AsChannel(RabbitMqEventBus bus) => bus;
-}
+    AmqpUrl = new Uri("amqp://guest:guest@localhost:5672"),
+    ExchangeName = "account-events",
+    Persistent = true
+};
+var bus = new RabbitMqEventBus(new JsonMarshaller(), options);
+IPublishSubscribeChannel<IIntegrationEvent> channel = bus;
+
+Console.WriteLine($"ExchangeName={options.ExchangeName}");
+Console.WriteLine($"Persistent={options.Persistent}");
+Console.WriteLine($"Channel={channel is not null}");
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="ec36425aa5703012e186700c"><a href="~/run-actions/ec36425aa5703012e186700c/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/ec36425aa5703012e186700c/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

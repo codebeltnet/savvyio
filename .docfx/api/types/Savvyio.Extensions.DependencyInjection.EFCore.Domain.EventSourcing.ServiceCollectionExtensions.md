@@ -3,88 +3,81 @@ uid: Savvyio.Extensions.DependencyInjection.EFCore.Domain.EventSourcing.ServiceC
 example:
 - *content
 ---
-Event-sourced aggregates backed by EF Core need a data source registered by `AddEfCoreAggregateDataSource` and a traced repository registered by `AddEfCoreTracedAggregateRepository`. The schema must be configured separately in `OnModelCreating` using `ModelBuilderExtensions.AddEventSourcing`. The example registers both services alongside the marshaller and resolves the traced repository interface to verify the full event-sourcing registration.
+`AddEfCoreTracedAggregateRepository` wires a traced aggregate repository and its data source into dependency injection. The test registers the services, stores an order timeline through the resolved repository, loads it by ID, and asserts the restored state.
 
 ```csharp
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Text.Json;
+using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.InMemory;
 using Microsoft.Extensions.DependencyInjection;
-using Savvyio;
 using Savvyio.Domain.EventSourcing;
 using Savvyio.Extensions.DependencyInjection;
-using Savvyio.Extensions.DependencyInjection.Domain.EventSourcing;
 using Savvyio.Extensions.DependencyInjection.EFCore;
 using Savvyio.Extensions.DependencyInjection.EFCore.Domain.EventSourcing;
+using Savvyio.Extensions.EFCore;
 using Savvyio.Extensions.EFCore.Domain.EventSourcing;
+using Savvyio.Extensions.Text.Json;
 using Savvyio.Handlers;
+using Xunit;
 
-namespace ExampleApp;
+namespace Savvyio.Extensions.DependencyInjection.EFCore.Domain.EventSourcing;
 
-public sealed class TracedRegistrationExample
+public class ServiceCollectionExtensionsTest
 {
-    public ServiceProvider BuildProvider()
+    [Fact]
+    public async Task AddEfCoreTracedAggregateRepository_ShouldStoreAndLoadTracedAggregate()
     {
         var services = new ServiceCollection();
-        services.AddMarshaller<SimpleMarshaller>();
+        services.AddMarshaller<JsonMarshaller>();
         services.AddEfCoreDataSource(options =>
         {
-            options.ContextConfigurator = builder => builder.EnableDetailedErrors();
+            options.ContextConfigurator = builder => builder.UseInMemoryDatabase("di-traced-extensions");
             options.ModelConstructor = modelBuilder => modelBuilder.AddEventSourcing<OrderTimeline, Guid>();
         });
         services.AddEfCoreTracedAggregateRepository<OrderTimeline, Guid>();
-
-        return services.BuildServiceProvider();
-    }
-
-    public bool HasExpectedRegistration(ServiceProvider provider)
-    {
+        using var provider = services.BuildServiceProvider();
         var repository = provider.GetRequiredService<ITracedAggregateRepository<OrderTimeline, Guid>>();
-        return repository is Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateRepository<OrderTimeline, Guid>;
-    }
-}
+        var source = provider.GetRequiredService<IEfCoreDataSource>();
+        var id = Guid.Parse("44444444-4444-4444-4444-444444444444");
+        repository.Add(new OrderTimeline(id, "PO-3004"));
+        await source.SaveChangesAsync();
 
-public sealed class OrderTimeline : TracedAggregateRoot<Guid>
-{
-    public OrderTimeline(Guid id, string orderNumber) : base()
+        var loaded = await repository.GetByIdAsync(id);
+
+        Assert.NotNull(loaded);
+        Assert.Equal("PO-3004", loaded!.OrderNumber);
+        Assert.Equal(1L, loaded.Version);
+    }
+
+    public sealed class OrderTimeline : TracedAggregateRoot<Guid>
     {
-        AddEvent(new OrderPlaced(id, orderNumber));
+        public OrderTimeline(Guid id, string orderNumber) : base()
+        {
+            AddEvent(new OrderPlaced(id, orderNumber));
+        }
+
+        private OrderTimeline(Guid id, IEnumerable<ITracedDomainEvent> events) : base(id, events)
+        {
+        }
+
+        public string OrderNumber { get; private set; } = string.Empty;
+
+        protected override void RegisterDelegates(IFireForgetRegistry<ITracedDomainEvent> handler)
+        {
+            handler.Register<OrderPlaced>(orderEvent =>
+            {
+                Id = orderEvent.OrderId;
+                OrderNumber = orderEvent.OrderNumber;
+            });
+        }
     }
 
-    private OrderTimeline(Guid id, IEnumerable<ITracedDomainEvent> events) : base(id, events)
-    {
-    }
-
-    protected override void RegisterDelegates(IFireForgetRegistry<ITracedDomainEvent> handler)
-    {
-        handler.Register<OrderPlaced>(_ => { });
-    }
-}
-
-public sealed record OrderPlaced(Guid OrderId, string OrderNumber) : TracedDomainEvent;
-
-public sealed class SimpleMarshaller : IMarshaller
-{
-    public Stream Serialize<TValue>(TValue value)
-    {
-        return new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(value));
-    }
-
-    public Stream Serialize(object value, Type inputType)
-    {
-        return new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(value, inputType));
-    }
-
-    public TValue Deserialize<TValue>(Stream data)
-    {
-        return JsonSerializer.Deserialize<TValue>(data)!;
-    }
-
-    public object Deserialize(Stream data, Type returnType)
-    {
-        return JsonSerializer.Deserialize(data, returnType)!;
-    }
+    public sealed record OrderPlaced(Guid OrderId, string OrderNumber) : TracedDomainEvent;
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="51536b57f1be8279ffb0bd96"><a href="~/run-actions/51536b57f1be8279ffb0bd96/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/51536b57f1be8279ffb0bd96/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

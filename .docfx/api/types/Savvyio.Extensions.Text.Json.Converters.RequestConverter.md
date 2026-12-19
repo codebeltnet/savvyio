@@ -3,29 +3,37 @@ uid: Savvyio.Extensions.Text.Json.Converters.RequestConverter
 example:
 - *content
 ---
-`RequestConverter` is the System.Text.Json converter for `IRequest` implementations, enabling polymorphic deserialization of command and query payloads without explicit type discriminators. Add it to `JsonSerializerOptions.Converters` whenever commands or queries are serialized independently of a message envelope. The example serializes a command and deserializes it back through the interface.
+`RequestConverter` serializes and rehydrates `IRequest` implementations without a message envelope. The test serializes a command through the `IRequest` interface, deserializes it back, and asserts the restored order ID and quantity.
 
 ```csharp
-using Savvyio;
 using System.Text.Json;
+using Savvyio;
 using Savvyio.Extensions.Text.Json.Converters;
+using Xunit;
 
-namespace ExampleApp;
+namespace Savvyio.Extensions.Text.Json.Converters;
 
-public static class RequestSerialization
+public class RequestConverterTest
 {
-    public static CreateOrderCommand RoundTrip()
+    [Fact]
+    public void RequestConverter_ShouldRoundTripCommandThroughRequestInterface()
     {
         var options = new JsonSerializerOptions
         {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase
         };
         options.Converters.Add(new RequestConverter());
+        IRequest request = new CreateOrderCommand("SO-42", 2);
 
-        var json = JsonSerializer.Serialize(new CreateOrderCommand("SO-42", 2), options);
-        return JsonSerializer.Deserialize<CreateOrderCommand>(json, options)!;
+        var json = JsonSerializer.Serialize(request, options);
+        var restored = JsonSerializer.Deserialize<CreateOrderCommand>(json, options);
+
+        Assert.Contains("\"orderId\":\"SO-42\"", json);
+        Assert.NotNull(restored);
+        Assert.Equal("SO-42", restored!.OrderId);
+        Assert.Equal(2, restored.Quantity);
     }
-}
 
-public sealed record CreateOrderCommand(string OrderId, int Quantity) : Request;
+    public sealed record CreateOrderCommand(string OrderId, int Quantity) : IRequest;
+}
 ```

@@ -3,25 +3,24 @@ uid: Savvyio.Extensions.NATS.EventDriven.NatsEventBusOptions
 example:
 - *content
 ---
-Configure a `NatsEventBusOptions` with the NATS server URL and subject settings required for publishing and subscribing to integration events.
+`NatsEventBusOptions` configures the NATS server URL and subject for integration event delivery. The example sets both values, validates the options, and prints the configured endpoint and subject.
 
 ```csharp
 using System;
 using Savvyio.Extensions.NATS.EventDriven;
 
-namespace ExampleApp;
-
-public class NatsEventBusSetup
+var options = new NatsEventBusOptions
 {
-    public static NatsEventBusOptions CreateOptions()
-    {
-        var options = new NatsEventBusOptions
-        {
-            NatsUrl = new Uri("nats://localhost:4222"),
-            Subject = "integration-events"
-        };
-        return options;
-    }
-}
+    NatsUrl = new Uri("nats://localhost:4222"),
+    Subject = "integration-events"
+};
+options.ValidateOptions();
+
+Console.WriteLine($"NatsUrl={options.NatsUrl}");
+Console.WriteLine($"Subject={options.Subject}");
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="86cafdfcf0236176d5f7187a"><a href="~/run-actions/86cafdfcf0236176d5f7187a/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/86cafdfcf0236176d5f7187a/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 

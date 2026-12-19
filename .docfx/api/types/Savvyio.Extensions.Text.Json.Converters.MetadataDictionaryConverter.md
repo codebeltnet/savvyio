@@ -3,25 +3,26 @@ uid: Savvyio.Extensions.Text.Json.Converters.MetadataDictionaryConverter
 example:
 - *content
 ---
-`MetadataDictionaryConverter` handles `IMetadataDictionary` serialization and deserialization, preserving the string-keyed metadata that commands, events, and requests carry through the pipeline. Register it alongside `MessageConverter` so metadata survives a full message round-trip. The example serializes a command with causation and correlation metadata and confirms the values survive deserialization.
+`MetadataDictionaryConverter` serializes and deserializes `IMetadataDictionary` values used across commands and events. The test round-trips tenant and attempt metadata and asserts the restored values.
 
 ```csharp
 using System.Text.Json;
 using Savvyio;
 using Savvyio.Extensions.Text.Json.Converters;
+using Xunit;
 
-namespace ExampleApp;
+namespace Savvyio.Extensions.Text.Json.Converters;
 
-public static class MetadataSerialization
+public class MetadataDictionaryConverterTest
 {
-    public static IMetadataDictionary RoundTrip()
+    [Fact]
+    public void MetadataDictionaryConverter_ShouldRoundTripMetadataValues()
     {
         var options = new JsonSerializerOptions
         {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase
         };
         options.Converters.Add(new MetadataDictionaryConverter());
-
         IMetadataDictionary metadata = new MetadataDictionary
         {
             ["tenant"] = "northwind",
@@ -29,7 +30,12 @@ public static class MetadataSerialization
         };
 
         var json = JsonSerializer.Serialize(metadata, options);
-        return JsonSerializer.Deserialize<IMetadataDictionary>(json, options)!;
+        var restored = JsonSerializer.Deserialize<IMetadataDictionary>(json, options);
+
+        Assert.Contains("\"tenant\":\"northwind\"", json);
+        Assert.NotNull(restored);
+        Assert.Equal("northwind", restored!["tenant"]);
+        Assert.Equal(3L, restored["attempts"]);
     }
 }
 ```

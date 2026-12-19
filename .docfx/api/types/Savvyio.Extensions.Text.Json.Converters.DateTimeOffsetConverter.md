@@ -3,26 +3,40 @@ uid: Savvyio.Extensions.Text.Json.Converters.DateTimeOffsetConverter
 example:
 - *content
 ---
-Add `DateTimeOffsetConverter` to `JsonSerializerOptions` to preserve offset-aware timestamps in ISO8601 format.
+`DateTimeOffsetConverter` writes and reads offset-aware timestamps in round-trip ISO8601 format. The test uses the converter to write a timestamp with a two-hour offset and read it back, asserting the payload and restored value.
 
 ```csharp
 using System;
+using System.IO;
+using System.Text;
 using System.Text.Json;
 using Savvyio.Extensions.Text.Json.Converters;
+using Xunit;
 
-namespace ExampleApp;
+namespace Savvyio.Extensions.Text.Json.Converters;
 
-public static class DateTimeOffsetSerialization
+public class DateTimeOffsetConverterTest
 {
-    public static Appointment RoundTrip(Appointment value)
+    [Fact]
+    public void DateTimeOffsetConverter_ShouldRoundTripOffsetAwareTimestamp()
     {
+        var converter = new DateTimeOffsetConverter();
         var options = new JsonSerializerOptions();
-        options.Converters.Add(new DateTimeOffsetConverter());
+        var scheduledAt = new DateTimeOffset(2026, 3, 15, 9, 30, 0, TimeSpan.FromHours(2));
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream))
+        {
+            converter.Write(writer, scheduledAt, options);
+        }
+        var json = Encoding.UTF8.GetString(stream.ToArray());
+        var reader = new Utf8JsonReader(stream.ToArray());
+        reader.Read();
 
-        var json = JsonSerializer.Serialize(value, options);
-        return JsonSerializer.Deserialize<Appointment>(json, options)!;
+        var restored = converter.Read(ref reader, typeof(DateTimeOffset), options);
+        using var document = JsonDocument.Parse(json);
+
+        Assert.Equal("2026-03-15T09:30:00.0000000+02:00", document.RootElement.GetString());
+        Assert.Equal(scheduledAt, restored);
     }
 }
-
-public sealed record Appointment(DateTimeOffset ScheduledAt);
 ```

@@ -3,45 +3,54 @@ uid: Savvyio.Extensions.Text.Json.JsonConverterExtensions
 example:
 - *content
 ---
-`JsonConverterExtensions` provides fluent methods for adding the complete set of Savvy I/O converters to `JsonSerializerOptions.Converters`. The prerequisite is an existing `JsonSerializerOptions` instance; each extension method returns the same `ICollection<JsonConverter>` so calls can be chained. The example chains all available registration methods and serializes an `IMessage<T>` to verify the converters compose correctly.
+`JsonConverterExtensions` adds the Savvy I/O converters to `JsonSerializerOptions.Converters` through chained calls. The test registers all six converters, round-trips a message with a command payload, and asserts the converter count and restored message.
 
 ```csharp
-using Savvyio;
 using System;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Savvyio;
 using Savvyio.Extensions.Text.Json;
 using Savvyio.Messaging;
+using Xunit;
 
-namespace ExampleApp;
+namespace Savvyio.Extensions.Text.Json;
 
-public static class JsonOptionsFactory
+public class JsonConverterExtensionsTest
 {
-    public static JsonSerializerOptions Create()
+    [Fact]
+    public void AddConverters_ShouldRegisterAllSavvyioConvertersForMessageRoundTrip()
     {
-        var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
-
-        options.Converters.RemoveAllOf(typeof(JsonConverter));
+        var options = new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+        };
         options.Converters.RemoveAllOf<JsonConverter>();
+        options.Converters.RemoveAllOf(typeof(JsonConverter));
         options.Converters.AddMetadataDictionaryConverter();
         options.Converters.AddMessageConverter();
         options.Converters.AddRequestConverter();
         options.Converters.AddSingleValueObjectConverter();
         options.Converters.AddDateTimeConverter();
         options.Converters.AddDateTimeOffsetConverter();
-
         var message = new Message<PlaceOrderCommand>(
             "msg-001",
             new Uri("urn:orders"),
             nameof(PlaceOrderCommand),
             new PlaceOrderCommand("SO-42"),
-            DateTime.UtcNow);
+            new DateTime(2026, 3, 15, 9, 30, 0, DateTimeKind.Utc));
 
-        _ = JsonSerializer.Serialize(message, options);
-        return options;
+        var json = JsonSerializer.Serialize(message, options);
+        var restored = JsonSerializer.Deserialize<Message<PlaceOrderCommand>>(json, options);
+
+        Assert.Equal(6, options.Converters.Count);
+        Assert.Contains("SO-42", json);
+        Assert.NotNull(restored);
+        Assert.Equal("msg-001", restored!.Id);
+        Assert.Equal("SO-42", restored.Data.OrderId);
     }
-}
 
-public sealed record PlaceOrderCommand(string OrderId) : Request;
+    public sealed record PlaceOrderCommand(string OrderId) : IRequest;
+}
 ```
 

@@ -3,30 +3,38 @@ uid: Savvyio.Extensions.DependencyInjection.SimpleQueueService.EventDriven.Amazo
 example:
 - *content
 ---
-`AmazonEventBus<TMarker>` is the DI-registered Amazon SNS/SQS event bus with a lifetime marker. Inject it as `IPublishSubscribeChannel<IIntegrationEvent>` to publish events to an SNS topic and receive them via SQS.
+`AddAmazonEventBus<TMarker>` registers a marked AWS SNS/SQS event bus for dependency injection. The example configures anonymous credentials and a queue URL, resolves the marked bus, and verifies its publish-subscribe channel registration.
 
 ```csharp
 using System;
-using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
 using Savvyio.EventDriven;
-using Savvyio.Extensions.SimpleQueueService.EventDriven;
-using Savvyio.Messaging;
+using Savvyio.Extensions.DependencyInjection.Messaging;
+using Savvyio.Extensions.DependencyInjection.SimpleQueueService;
+using Savvyio.Extensions.DependencyInjection.SimpleQueueService.EventDriven;
+using Savvyio.Extensions.DependencyInjection.Text.Json;
 
-namespace ExampleApp;
-
-public sealed class SnsEventPublisher
+var services = new ServiceCollection();
+services.AddJsonMarshaller();
+services.AddAmazonEventBus<OrdersMarker>(options =>
 {
-    private readonly IPublishSubscribeChannel<IIntegrationEvent> _bus;
+    options.Credentials = new Amazon.Runtime.AnonymousAWSCredentials();
+    options.Endpoint = Amazon.RegionEndpoint.EUWest1;
+    options.SourceQueue = new Uri("https://sqs.eu-west-1.amazonaws.com/123456789012/account-events");
+});
+using var provider = services.BuildServiceProvider();
+var bus = provider.GetRequiredService<AmazonEventBus<OrdersMarker>>();
+IPublishSubscribeChannel<IIntegrationEvent, OrdersMarker> channel = bus;
 
-    public SnsEventPublisher(AmazonEventBus bus)
-    {
-        _bus = bus;
-    }
+Console.WriteLine($"SourceQueue={bus.Options.SourceQueue}");
+Console.WriteLine($"Channel={channel is not null}");
 
-    public Task PublishAsync(IMessage<IIntegrationEvent> message)
-    {
-        return _bus.PublishAsync(message);
-    }
+public sealed class OrdersMarker
+{
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="afbb4512f098da3ecb769a9b"><a href="~/run-actions/afbb4512f098da3ecb769a9b/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/afbb4512f098da3ecb769a9b/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 

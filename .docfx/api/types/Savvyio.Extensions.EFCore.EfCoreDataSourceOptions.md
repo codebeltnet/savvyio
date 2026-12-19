@@ -3,48 +3,62 @@ uid: Savvyio.Extensions.EFCore.EfCoreDataSourceOptions
 example:
 - *content
 ---
-`EfCoreDataSourceOptions` configures the `DbContext` through `ContextConfigurator` and `ModelConstructor` delegates. The example uses an in-memory provider, marks the product name as required in the model, builds the model through `EfCoreDataSource`, and prints the resolved provider, entity name, and required flag.
+`EfCoreDataSourceOptions` configures how `EfCoreDataSource` builds its `DbContext` model and provider. The test configures an in-memory provider with a required product name, inspects the built model, and asserts the provider, entity type, and required property.
 
 ```csharp
-// Program.cs
 using System;
-using System.Linq;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.InMemory;
 using Savvyio;
 using Savvyio.Extensions.EFCore;
+using Xunit;
 
-var options = new EfCoreDataSourceOptions
+namespace Savvyio.Extensions.EFCore;
+
+public class EfCoreDataSourceOptionsTest
 {
-    ContextConfigurator = builder => builder.UseInMemoryDatabase("catalog-options"),
-    ModelConstructor = modelBuilder =>
+    [Fact]
+    public void ModelConstructor_ShouldConfigureModelWithRequiredProperties()
     {
-        modelBuilder.Entity<Product>().HasKey(product => product.Id);
-        modelBuilder.Entity<Product>().Property(product => product.Name).IsRequired();
-    }
-};
-using var source = new EfCoreDataSource(options);
-var entityType = source.DbContext.Model.FindEntityType(typeof(Product))!;
-var nameProperty = entityType.FindProperty(nameof(Product.Name))!;
+        var options = new EfCoreDataSourceOptions
+        {
+            ContextConfigurator = builder => builder.UseInMemoryDatabase("catalog-options"),
+            ModelConstructor = modelBuilder =>
+            {
+                modelBuilder.Entity<Product>().HasKey(product => product.Id);
+                modelBuilder.Entity<Product>().Property(product => product.Name).IsRequired();
+            }
+        };
+        using var source = new EfCoreDataSource(options);
+        var entityType = source.DbContext.Model.FindEntityType(typeof(Product));
 
-Console.WriteLine($"Provider={source.DbContext.Database.ProviderName}");
-Console.WriteLine($"Entity={entityType.ClrType.Name}");
-Console.WriteLine($"NameRequired={!nameProperty.IsNullable}");
-
-public sealed class Product : IIdentity<Guid>
-{
-    private Product()
-    {
-    }
-
-    public Product(Guid id, string name)
-    {
-        Id = id;
-        Name = name;
+        Assert.NotNull(entityType);
+        var nameProperty = entityType!.FindProperty(nameof(Product.Name));
+        Assert.NotNull(nameProperty);
+        Assert.Equal("Microsoft.EntityFrameworkCore.InMemory", source.DbContext.Database.ProviderName);
+        Assert.Equal(typeof(Product), entityType.ClrType);
+        Assert.False(nameProperty!.IsNullable);
     }
 
-    public Guid Id { get; private set; }
+    public sealed class Product : IIdentity<Guid>
+    {
+        private Product()
+        {
+        }
 
-    public string Name { get; private set; } = string.Empty;
+        public Product(Guid id, string name)
+        {
+            Id = id;
+            Name = name;
+        }
+
+        public Guid Id { get; private set; }
+
+        public string Name { get; private set; } = string.Empty;
+    }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="c86d89887fcc984823c900ee"><a href="~/run-actions/c86d89887fcc984823c900ee/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/c86d89887fcc984823c900ee/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

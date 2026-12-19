@@ -3,38 +3,45 @@ uid: Savvyio.Extensions.Text.Json.Converters.MessageConverter
 example:
 - *content
 ---
-`MessageConverter` is the System.Text.Json converter that serializes and deserializes `IMessage<T>` envelopes including their source URI, type discriminator, creation time, and typed payload. Add it to `JsonSerializerOptions.Converters` before serializing any message. The example serializes an order command wrapped in `Message<T>` and rounds it back to an `IMessage<CreateOrderCommand>`.
+`MessageConverter` serializes and deserializes `IMessage<T>` envelopes with their source, type, timestamp, and typed payload. The test round-trips a message carrying a ship-order command and asserts the envelope ID and command order ID.
 
 ```csharp
-using Savvyio;
 using System;
 using System.Text.Json;
+using Savvyio;
 using Savvyio.Extensions.Text.Json.Converters;
 using Savvyio.Messaging;
+using Xunit;
 
-namespace ExampleApp;
+namespace Savvyio.Extensions.Text.Json.Converters;
 
-public static class MessageSerialization
+public class MessageConverterTest
 {
-    public static Message<ShipOrderCommand> RoundTrip()
+    [Fact]
+    public void MessageConverter_ShouldRoundTripMessageEnvelope()
     {
         var options = new JsonSerializerOptions
         {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase
         };
         options.Converters.Add(new MessageConverter());
-
         var message = new Message<ShipOrderCommand>(
             "msg-001",
             new Uri("urn:orders"),
             nameof(ShipOrderCommand),
             new ShipOrderCommand("SO-42"),
-            DateTime.UtcNow);
+            new DateTime(2026, 3, 15, 9, 30, 0, DateTimeKind.Utc));
 
         var json = JsonSerializer.Serialize(message, options);
-        return JsonSerializer.Deserialize<Message<ShipOrderCommand>>(json, options)!;
-    }
-}
+        var restored = JsonSerializer.Deserialize<Message<ShipOrderCommand>>(json, options);
 
-public sealed record ShipOrderCommand(string OrderId) : Request;
+        Assert.Contains("\"msg-001\"", json);
+        Assert.Contains("SO-42", json);
+        Assert.NotNull(restored);
+        Assert.Equal("msg-001", restored!.Id);
+        Assert.Equal("SO-42", restored.Data.OrderId);
+    }
+
+    public sealed record ShipOrderCommand(string OrderId) : IRequest;
+}
 ```
