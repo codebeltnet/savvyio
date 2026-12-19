@@ -23,5 +23,5 @@ Console.WriteLine($"Tenant={metadata["tenant"]}");
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="1436b0d7ed9ded3fa332c1db"><a href="~/run-actions/1436b0d7ed9ded3fa332c1db/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/1436b0d7ed9ded3fa332c1db/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="9d435064c99b318f9190fd81"><a href="~/run-actions/9d435064c99b318f9190fd81/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/9d435064c99b318f9190fd81/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->

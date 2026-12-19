@@ -29,5 +29,5 @@ Console.WriteLine($"Heartbeat={options.Heartbeat.TotalSeconds}");
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="c3c4831d7647a6ea73199305"><a href="~/run-actions/c3c4831d7647a6ea73199305/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/c3c4831d7647a6ea73199305/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="47696b769e88f96191b4961a"><a href="~/run-actions/47696b769e88f96191b4961a/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/47696b769e88f96191b4961a/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->

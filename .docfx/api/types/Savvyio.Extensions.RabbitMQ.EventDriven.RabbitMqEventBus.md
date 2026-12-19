@@ -28,5 +28,5 @@ Console.WriteLine($"Channel={channel is not null}");
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="ec36425aa5703012e186700c"><a href="~/run-actions/ec36425aa5703012e186700c/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/ec36425aa5703012e186700c/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="4d5d947314195c307d9465fa"><a href="~/run-actions/4d5d947314195c307d9465fa/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/4d5d947314195c307d9465fa/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->

@@ -41,5 +41,5 @@ public sealed class DemoMarshaller : IMarshaller
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="a73dc3525419aade6456116a"><a href="~/run-actions/a73dc3525419aade6456116a/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/a73dc3525419aade6456116a/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="7b252e0e6f0a0b46600315a0"><a href="~/run-actions/7b252e0e6f0a0b46600315a0/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/7b252e0e6f0a0b46600315a0/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->

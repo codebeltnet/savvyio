@@ -45,6 +45,6 @@ public sealed class RecordingRegistry : IRequestReplyRegistry<IRequest>
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="991ab1728fcca2c7f305c4d8"><a href="~/run-actions/991ab1728fcca2c7f305c4d8/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/991ab1728fcca2c7f305c4d8/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="619e01cf9e6c14b530c0d650"><a href="~/run-actions/619e01cf9e6c14b530c0d650/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/619e01cf9e6c14b530c0d650/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->
 

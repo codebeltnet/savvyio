@@ -37,5 +37,5 @@ public sealed record Money : ValueObject
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="7084a757093641ce54557d82"><a href="~/run-actions/7084a757093641ce54557d82/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/7084a757093641ce54557d82/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="1a5b608f5623be2c09244568"><a href="~/run-actions/1a5b608f5623be2c09244568/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/1a5b608f5623be2c09244568/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->

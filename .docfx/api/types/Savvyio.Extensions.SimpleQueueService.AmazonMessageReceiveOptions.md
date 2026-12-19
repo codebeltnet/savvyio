@@ -32,6 +32,6 @@ Console.WriteLine($"UseApproximate={receiveOptions.UseApproximateNumberOfMessage
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="b2678345dde81e6f3bcec234"><a href="~/run-actions/b2678345dde81e6f3bcec234/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/b2678345dde81e6f3bcec234/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="8c3eec01d4577689c396ab33"><a href="~/run-actions/8c3eec01d4577689c396ab33/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/8c3eec01d4577689c396ab33/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->
 

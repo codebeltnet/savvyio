@@ -21,6 +21,6 @@ Console.WriteLine($"HasCredential={options.Credential is not null}");
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="a8118a2eea415dba123534a4"><a href="~/run-actions/a8118a2eea415dba123534a4/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/a8118a2eea415dba123534a4/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="740ea79c1d0e8e4df95d4169"><a href="~/run-actions/740ea79c1d0e8e4df95d4169/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/740ea79c1d0e8e4df95d4169/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->
 

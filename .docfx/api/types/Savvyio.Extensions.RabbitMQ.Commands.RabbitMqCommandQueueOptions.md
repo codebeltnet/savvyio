@@ -26,5 +26,5 @@ Console.WriteLine($"AutoAcknowledge={options.AutoAcknowledge}");
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="d8f86666a2980663a048ebfc"><a href="~/run-actions/d8f86666a2980663a048ebfc/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/d8f86666a2980663a048ebfc/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="f5600855a6682bb558a8e2f5"><a href="~/run-actions/f5600855a6682bb558a8e2f5/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/f5600855a6682bb558a8e2f5/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->

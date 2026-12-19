@@ -32,5 +32,5 @@ public sealed record CreateOrderCommand(string OrderId, int Quantity) : IRequest
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="eec614dc6b41db8ac6a49c2d"><a href="~/run-actions/eec614dc6b41db8ac6a49c2d/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/eec614dc6b41db8ac6a49c2d/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="b12bc762170c0ee7643bc610"><a href="~/run-actions/b12bc762170c0ee7643bc610/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/b12bc762170c0ee7643bc610/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->

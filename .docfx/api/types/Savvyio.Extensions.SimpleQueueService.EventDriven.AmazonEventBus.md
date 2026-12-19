@@ -29,5 +29,5 @@ Console.WriteLine($"HealthTarget={bus.GetHealthCheckTarget() is not null}");
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="a12c4e3996efda380164d3ef"><a href="~/run-actions/a12c4e3996efda380164d3ef/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/a12c4e3996efda380164d3ef/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="385fccd80c9306ccbce6e686"><a href="~/run-actions/385fccd80c9306ccbce6e686/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/385fccd80c9306ccbce6e686/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->

@@ -52,5 +52,5 @@ public sealed record OrderPlaced(Guid OrderId, string OrderNumber) : TracedDomai
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="d630c836547c6dcb03fac2a5"><a href="~/run-actions/d630c836547c6dcb03fac2a5/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/d630c836547c6dcb03fac2a5/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="6c3b6a9000018d5b125f10d5"><a href="~/run-actions/6c3b6a9000018d5b125f10d5/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/6c3b6a9000018d5b125f10d5/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->

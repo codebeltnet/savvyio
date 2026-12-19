@@ -23,5 +23,5 @@ Console.WriteLine($"Persistent={options.Persistent}");
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="f8db1fb8c27d7b5565c4362d"><a href="~/run-actions/f8db1fb8c27d7b5565c4362d/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/f8db1fb8c27d7b5565c4362d/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="40c4b9c8db9aa83abf74eac5"><a href="~/run-actions/40c4b9c8db9aa83abf74eac5/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/40c4b9c8db9aa83abf74eac5/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->

@@ -39,6 +39,6 @@ public sealed record SampleCommand : Request, ICommand;
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="50759fce7f8caf1b6afcaa76"><a href="~/run-actions/50759fce7f8caf1b6afcaa76/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/50759fce7f8caf1b6afcaa76/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="db18270c501b56755ec0d767"><a href="~/run-actions/db18270c501b56755ec0d767/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/db18270c501b56755ec0d767/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->
 

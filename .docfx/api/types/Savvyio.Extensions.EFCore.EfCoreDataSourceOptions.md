@@ -73,5 +73,5 @@ namespace Microsoft.EntityFrameworkCore.InMemory.Compatibility.Marker
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="c86d89887fcc984823c900ee"><a href="~/run-actions/c86d89887fcc984823c900ee/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/c86d89887fcc984823c900ee/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="00d10dafdd419bf315d0427d"><a href="~/run-actions/00d10dafdd419bf315d0427d/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/00d10dafdd419bf315d0427d/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->

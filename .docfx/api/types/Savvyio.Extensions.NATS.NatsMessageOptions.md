@@ -22,5 +22,5 @@ Console.WriteLine($"Subject={options.Subject}");
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="efb3e3b33f2f5aac78ce59a0"><a href="~/run-actions/efb3e3b33f2f5aac78ce59a0/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/efb3e3b33f2f5aac78ce59a0/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="ab3a3167e95229d49d084b17"><a href="~/run-actions/ab3a3167e95229d49d084b17/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/ab3a3167e95229d49d084b17/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->

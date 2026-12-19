@@ -26,5 +26,5 @@ Console.WriteLine($"TopicArn={topicArn}");
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="aca7a47d845aca35569b8a1f"><a href="~/run-actions/aca7a47d845aca35569b8a1f/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/aca7a47d845aca35569b8a1f/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="63eaa7e611e4f933fce3f885"><a href="~/run-actions/63eaa7e611e4f933fce3f885/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/63eaa7e611e4f933fce3f885/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->

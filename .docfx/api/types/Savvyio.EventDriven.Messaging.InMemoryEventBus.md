@@ -35,5 +35,5 @@ public sealed record MemberInvitedEvent(string EmailAddress) : IntegrationEvent;
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="bba01ba05f48fabe119c77e4"><a href="~/run-actions/bba01ba05f48fabe119c77e4/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/bba01ba05f48fabe119c77e4/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="0f81274d49b107c14db6dff1"><a href="~/run-actions/0f81274d49b107c14db6dff1/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/0f81274d49b107c14db6dff1/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->

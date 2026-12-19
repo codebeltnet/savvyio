@@ -23,5 +23,5 @@ Console.WriteLine($"SecretLength={options.SignatureSecret.Length}");
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="1346c5f6c5fb962286b373a9"><a href="~/run-actions/1346c5f6c5fb962286b373a9/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/1346c5f6c5fb962286b373a9/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="ad94870a78a1fe706a8fbc27"><a href="~/run-actions/ad94870a78a1fe706a8fbc27/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/ad94870a78a1fe706a8fbc27/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->

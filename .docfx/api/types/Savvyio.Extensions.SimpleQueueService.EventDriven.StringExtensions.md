@@ -21,5 +21,5 @@ Console.WriteLine($"TopicUri={topicUri}");
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="8fcae9350fef045f16ed379f"><a href="~/run-actions/8fcae9350fef045f16ed379f/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/8fcae9350fef045f16ed379f/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="38cb8cfe46cdb04c50ada547"><a href="~/run-actions/38cb8cfe46cdb04c50ada547/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/38cb8cfe46cdb04c50ada547/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->

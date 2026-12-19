@@ -79,5 +79,5 @@ namespace Microsoft.Data.Sqlite.Compatibility.Marker
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="eb3e8007c6fcfd4fcf76e0c3"><a href="~/run-actions/eb3e8007c6fcfd4fcf76e0c3/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/eb3e8007c6fcfd4fcf76e0c3/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="402bbbb3facec920e9d00e29"><a href="~/run-actions/402bbbb3facec920e9d00e29/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/402bbbb3facec920e9d00e29/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->

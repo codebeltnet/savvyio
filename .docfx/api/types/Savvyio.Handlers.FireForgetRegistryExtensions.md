@@ -52,6 +52,6 @@ public sealed class RecordingRegistry : IFireForgetRegistry<IRequest>
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="1c8ef6311701523d0088e79e"><a href="~/run-actions/1c8ef6311701523d0088e79e/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/1c8ef6311701523d0088e79e/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="5df3ea00cb78bb9ff97dea1a"><a href="~/run-actions/5df3ea00cb78bb9ff97dea1a/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/5df3ea00cb78bb9ff97dea1a/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->
 

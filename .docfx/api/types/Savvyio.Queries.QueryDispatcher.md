@@ -32,5 +32,5 @@ public sealed record GetOrderTotalQuery(string OrderId) : Request, IQuery<decima
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="f91210d081dbb1fbec7ac08f"><a href="~/run-actions/f91210d081dbb1fbec7ac08f/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/f91210d081dbb1fbec7ac08f/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="ce73d49848030d9ec62ed092"><a href="~/run-actions/ce73d49848030d9ec62ed092/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/ce73d49848030d9ec62ed092/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->

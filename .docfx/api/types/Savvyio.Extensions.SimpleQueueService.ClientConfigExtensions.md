@@ -28,5 +28,5 @@ Console.WriteLine($"SnsRegion={snsConfig.RegionEndpoint.SystemName}");
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="77f0b053230763c6f28ee02a"><a href="~/run-actions/77f0b053230763c6f28ee02a/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/77f0b053230763c6f28ee02a/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="8a43cd46358791759cce9848"><a href="~/run-actions/8a43cd46358791759cce9848/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/8a43cd46358791759cce9848/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->

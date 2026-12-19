@@ -38,6 +38,6 @@ public sealed record PublishOrderCommand(string OrderId) : Request;
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="3e74ab04a8201ca3e5fa5735"><a href="~/run-actions/3e74ab04a8201ca3e5fa5735/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/3e74ab04a8201ca3e5fa5735/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="003f6566c148f35945ef1126"><a href="~/run-actions/003f6566c148f35945ef1126/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/003f6566c148f35945ef1126/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->
 

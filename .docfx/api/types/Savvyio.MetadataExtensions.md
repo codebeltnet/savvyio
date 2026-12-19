@@ -31,5 +31,5 @@ public sealed record CreateOrderCommand(string OrderId) : Request;
 ```
 
 <!-- docfx-run-actions:start -->
-<div class="docfx-run-actions" data-example-id="497d01fd357f1c528d28f6dd"><a href="~/run-actions/497d01fd357f1c528d28f6dd/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/497d01fd357f1c528d28f6dd/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<div class="docfx-run-actions" data-example-id="6b9a29cf92d3625ff435ac3d"><a href="~/run-actions/6b9a29cf92d3625ff435ac3d/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/6b9a29cf92d3625ff435ac3d/docker.ps1" data-transport="docker">View Docker Script</a></div>
 <!-- docfx-run-actions:end -->
