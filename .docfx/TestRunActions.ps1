@@ -176,7 +176,8 @@ function Get-ExpectedSourceTargetFrameworks([string] $DocfxFullRoot) {
     $tfms = [System.Collections.Generic.List[string]]::new()
     foreach ($pg in @($propsXml.SelectNodes('/Project/PropertyGroup'))) {
         $cond = $pg.GetAttribute('Condition')
-        if ($cond -notmatch 'IsSourceProject') { continue }
+        # Source projects are declared as the non-test projects: '$(IsTestProject)' == 'false'.
+        if ($cond -notmatch "^\s*'\$\(IsTestProject\)'\s*==\s*'false'\s*$") { continue }
         $tfmNode = $pg.SelectSingleNode('TargetFrameworks')
         if ($null -eq $tfmNode -or [string]::IsNullOrWhiteSpace($tfmNode.InnerText)) { continue }
         foreach ($entry in $tfmNode.InnerText.Split(';')) {
@@ -564,7 +565,7 @@ if ($CheckDeterminism) {
     }
 }
 
-$expectedTfms = Get-ExpectedSourceTargetFrameworks -DocfxFullRoot $docfxFullRoot
+$expectedTfms = @(Get-ExpectedSourceTargetFrameworks -DocfxFullRoot $docfxFullRoot)
 
 # Validate published DocFX HTML output directory if provided.
 if (-not [string]::IsNullOrWhiteSpace($SiteRoot)) {
@@ -573,6 +574,9 @@ if (-not [string]::IsNullOrWhiteSpace($SiteRoot)) {
     } else {
         $siteFullRoot = [IO.Path]::GetFullPath($SiteRoot).TrimEnd([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar)
         if ($RequireFrameworkViews) {
+            if ($expectedTfms.Count -eq 0) {
+                Add-Failure $errors "No source target frameworks were found in Directory.Build.props, so framework views cannot be verified."
+            }
             $siteManifestPath = Join-Path $siteFullRoot 'framework-views.json'
             $siteManifestJson = if (Test-Path -LiteralPath $siteManifestPath -PathType Leaf) {
                 [IO.File]::ReadAllText($siteManifestPath)
