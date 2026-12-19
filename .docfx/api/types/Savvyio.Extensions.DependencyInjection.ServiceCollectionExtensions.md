@@ -3,7 +3,7 @@ uid: Savvyio.Extensions.DependencyInjection.ServiceCollectionExtensions
 example:
 - *content
 ---
-Register Savvy I/O in the DI container with `AddSavvyIO`, add the handler descriptor, a service locator, configured options, a data source, and a marshaller — all through `IServiceCollection` extension methods.
+Register Savvy I/O in the DI container with `AddSavvyIO`, add the handler descriptor, a service locator, a data source, and a marshaller — all through `IServiceCollection` extension methods.
 
 ```csharp
 using System.IO;
@@ -20,7 +20,6 @@ public static class ServiceRegistration
         services.AddSavvyIO(options => options.EnableHandlerServicesDescriptor());
         services.AddHandlerServicesDescriptor();
         services.AddServiceLocator();
-        services.AddConfiguredOptions<SavvyioOptions>(_ => { });
         services.AddDataSource<AppDataSource>();
         services.AddMarshaller<AppMarshaller>(p => new AppMarshaller());
         return services;
