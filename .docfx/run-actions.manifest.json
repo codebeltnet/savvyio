@@ -1,0 +1,538 @@
+{
+  "schemaVersion": 1,
+  "examples": [
+    {
+      "id": "0d7b26c70a7c9dbe1d5cd9b7",
+      "exampleId": "Savvyio.Extensions.DapperExtensions.DapperExtensionsQueryOptions`1#1",
+      "uid": "Savvyio.Extensions.DapperExtensions.DapperExtensionsQueryOptions`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DapperExtensions@6.0.0",
+          "DapperExtensions.StrongNameReference@1.12.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing DapperExtensions;\nusing DapperExtensions.Predicate;\nusing Savvyio.Extensions.DapperExtensions;\n\nvar options = new DapperExtensionsQueryOptions<OrderProjection>\n{\n    Predicate = order => order.Status,\n    Op = Operator.Eq,\n    Value = \"Pending\"\n};\n\nConsole.WriteLine($\"Op={options.Op}\");\nConsole.WriteLine($\"Value={options.Value}\");\nConsole.WriteLine($\"UseColumnPrefix={options.UseColumnPrefix}\");\nConsole.WriteLine($\"Function={options.Function}\");\nConsole.WriteLine($\"PredicateBlock={options.Predicate?.ToString()}\");\n\npublic sealed class OrderProjection\n{\n    public long Id { get; set; }\n\n    public string Status { get; set; } = string.Empty;\n}"
+      }
+    },
+    {
+      "id": "1d0f27dc69874a971a79dcb5",
+      "exampleId": "Savvyio.Extensions.Dapper.DapperQueryOptions#1",
+      "uid": "Savvyio.Extensions.Dapper.DapperQueryOptions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.Dapper@6.0.0",
+          "Dapper.StrongName@2.1.100"
+        ],
+        "source": "// Program.cs\nusing System;\nusing System.Data;\nusing Dapper;\nusing Savvyio.Extensions.Dapper;\n\nvar options = new DapperQueryOptions\n{\n    CommandText = \"SELECT * FROM Orders WHERE Status = @Status\",\n    Parameters = new { Status = \"Pending\" },\n    CommandTimeout = TimeSpan.FromSeconds(15),\n    CommandType = CommandType.Text\n};\n\nCommandDefinition command = options;\nConsole.WriteLine($\"CommandText={command.CommandText}\");\nConsole.WriteLine($\"CommandTimeout={command.CommandTimeout}\");\nConsole.WriteLine($\"CommandType={command.CommandType}\");"
+      }
+    },
+    {
+      "id": "22d8da7801ad9f98b65856dc",
+      "exampleId": "Savvyio.Domain.EventSourcing.TracedDomainEventExtensions#1",
+      "uid": "Savvyio.Domain.EventSourcing.TracedDomainEventExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Domain.EventSourcing@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Savvyio.Domain.EventSourcing;\n\nvar e = new AccountStateCapturedEvent(\"ACC-42\")\n    .SetAggregateVersion(7);\ne.Metadata[Savvyio.MetadataDictionary.MemberType] = typeof(AccountStateCapturedEvent).FullName;\n\nConsole.WriteLine($\"Version={e.GetAggregateVersion<AccountStateCapturedEvent>()}\");\nConsole.WriteLine($\"MemberType={e.GetMemberType<AccountStateCapturedEvent>()}\");\n\npublic sealed record AccountStateCapturedEvent(string AccountId) : Savvyio.Request, ITracedDomainEvent;"
+      }
+    },
+    {
+      "id": "25379b9503668c41a7b7aa49",
+      "exampleId": "Savvyio.EventDriven.Messaging.CloudEvents.Cryptography.CloudEventExtensions#1",
+      "uid": "Savvyio.EventDriven.Messaging.CloudEvents.Cryptography.CloudEventExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.EventDriven.Messaging@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing System.IO;\nusing System.Text;\nusing Savvyio;\nusing Savvyio.EventDriven;\nusing Savvyio.EventDriven.Messaging.CloudEvents;\nusing Savvyio.EventDriven.Messaging.CloudEvents.Cryptography;\nusing Savvyio.Messaging;\nusing Savvyio.Messaging.Cryptography;\n\nvar message = new Message<MemberCreatedEvent>(\n    \"msg-42\",\n    new Uri(\"https://api.example.com/members\"),\n    \"members.created\",\n    new MemberCreatedEvent(\"MEM-42\"),\n    new DateTime(2026, 7, 1, 0, 0, 0, DateTimeKind.Utc));\nvar marshaller = new DemoMarshaller();\nvar signed = message.ToCloudEvent().SignCloudEvent(marshaller, options => options.SignatureSecret = new byte[] { 1, 2, 3 });\nsigned.CheckCloudEventSignature(marshaller, options => options.SignatureSecret = new byte[] { 1, 2, 3 });\n\nConsole.WriteLine($\"SignatureLength={signed.Signature.Length}\");\nConsole.WriteLine($\"SignatureValid=True\");\n\npublic sealed class DemoMarshaller : IMarshaller\n{\n    public Stream Serialize<TValue>(TValue value) => new MemoryStream(Encoding.UTF8.GetBytes(value?.ToString() ?? string.Empty));\n    public Stream Serialize(object value, Type inputType) => Serialize(value?.ToString() ?? string.Empty);\n    public TValue Deserialize<TValue>(Stream data) => throw new NotSupportedException();\n    public object Deserialize(Stream data, Type returnType) => throw new NotSupportedException();\n}\n\npublic sealed record MemberCreatedEvent(string MemberId) : Request, IIntegrationEvent;"
+      }
+    },
+    {
+      "id": "2b138e4fda310101264806dc",
+      "exampleId": "Savvyio.Dispatchers.ServiceLocator#1",
+      "uid": "Savvyio.Dispatchers.ServiceLocator",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing System.Collections.Generic;\nusing System.Linq;\nusing Savvyio.Dispatchers;\n\nvar services = new Dictionary<Type, object>\n{\n    [typeof(ICheckoutDispatcher)] = new CheckoutDispatcher()\n};\n\nvar locator = new ServiceLocator(serviceType =>\n    services.TryGetValue(serviceType, out var service)\n        ? new[] { service }\n        : Array.Empty<object>());\n\nConsole.WriteLine($\"Resolved={locator.GetServices(typeof(ICheckoutDispatcher)).Single() is CheckoutDispatcher}\");\nConsole.WriteLine($\"UnknownCount={locator.GetServices(typeof(IDisposable)).Count()}\");\n\npublic interface ICheckoutDispatcher\n{\n}\n\npublic sealed class CheckoutDispatcher : ICheckoutDispatcher\n{\n}"
+      }
+    },
+    {
+      "id": "2c850d9d7d2adea09ceff9d5",
+      "exampleId": "Savvyio.Commands.Messaging.InMemoryCommandQueue#1",
+      "uid": "Savvyio.Commands.Messaging.InMemoryCommandQueue",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Commands@6.0.0",
+          "Savvyio.Commands.Messaging@6.0.0",
+          "Savvyio.Core@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Savvyio.Commands;\nusing Savvyio.Commands.Messaging;\nusing Savvyio.Messaging;\n\nvar queue = new InMemoryCommandQueue();\nIMessage<ICommand>[] messages =\n{\n    new CreateInvoiceQueueCommand(\"INV-42\").ToMessage(new Uri(\"https://api.example.com/commands/invoices\"), nameof(CreateInvoiceQueueCommand)),\n    new CreateInvoiceQueueCommand(\"INV-43\").ToMessage(new Uri(\"https://api.example.com/commands/invoices\"), nameof(CreateInvoiceQueueCommand))\n};\n\nawait queue.SendAsync(messages);\n\nawait foreach (var message in queue.ReceiveAsync())\n{\n    if (message.Data is CreateInvoiceQueueCommand command)\n    {\n        Console.WriteLine($\"{message.Type}: {command.InvoiceId} from {message.Source}\");\n    }\n}\n\npublic sealed record CreateInvoiceQueueCommand(string InvoiceId) : Command;"
+      }
+    },
+    {
+      "id": "38201c32d1b12eaed8286810",
+      "exampleId": "Savvyio.Commands.Messaging.CommandExtensions#1",
+      "uid": "Savvyio.Commands.Messaging.CommandExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Commands@6.0.0",
+          "Savvyio.Commands.Messaging@6.0.0",
+          "Savvyio.Core@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Savvyio.Commands;\nusing Savvyio.Commands.Messaging;\nusing Savvyio.Messaging;\n\nvar command = new CreateInvoiceCommandMessage(\"INV-42\");\nIMessage<CreateInvoiceCommandMessage> message = command.ToMessage(\n    new Uri(\"https://api.example.com/commands/invoices\"),\n    nameof(CreateInvoiceCommandMessage),\n    options => options.MessageId = \"msg-invoice-42\");\n\nConsole.WriteLine($\"Id={message.Id}\");\nConsole.WriteLine($\"Type={message.Type}\");\nConsole.WriteLine($\"Source={message.Source}\");\nConsole.WriteLine($\"Payload={message.Data.InvoiceId}\");\n\npublic sealed record CreateInvoiceCommandMessage(string InvoiceId) : Command;"
+      }
+    },
+    {
+      "id": "3b5c645a601a6a1852c8c295",
+      "exampleId": "Savvyio.Extensions.Dapper.DapperDataSourceOptions#1",
+      "uid": "Savvyio.Extensions.Dapper.DapperDataSourceOptions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.Dapper@6.0.0",
+          "Microsoft.Data.Sqlite@11.0.1"
+        ],
+        "source": "// Program.cs\nusing System;\nusing System.Data;\nusing Microsoft.Data.Sqlite;\nusing Savvyio.Extensions.Dapper;\n\nvar options = new DapperDataSourceOptions\n{\n    ConnectionFactory = () => new SqliteConnection(\"Data Source=:memory:\")\n};\noptions.ValidateOptions();\n\nusing var connection = options.ConnectionFactory();\nconnection.Open();\nConsole.WriteLine(\"ValidateOptions=Passed\");\nConsole.WriteLine($\"State={connection.State}\");"
+      }
+    },
+    {
+      "id": "4f2eaf2f7cc7734e698db43c",
+      "exampleId": "Savvyio.Domain.SavvyioOptionsExtensions#1",
+      "uid": "Savvyio.Domain.SavvyioOptionsExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Domain@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Savvyio;\nusing Savvyio.Domain;\nusing Savvyio.Handlers;\n\nvar configured = new SavvyioOptions()\n    .AddDomainEventHandler<AccountOpenedHandler>()\n    .AddDomainEventDispatcher();\n\nConsole.WriteLine($\"HandlerImplementationTypes={configured.HandlerImplementationTypes.Count}\");\nConsole.WriteLine($\"DispatcherImplementationTypes={configured.DispatcherImplementationTypes.Count}\");\n\npublic sealed class AccountOpenedHandler : IDomainEventHandler\n{\n    public IFireForgetActivator<IDomainEvent> Delegates => HandlerFactory.CreateFireForget<IDomainEvent>(registry => registry.Register<AccountOpenedEvent>(_ => { }));\n}\n\npublic sealed record AccountOpenedEvent(string AccountId) : Request, IDomainEvent;"
+      }
+    },
+    {
+      "id": "53c991d5e5837ce23da7260f",
+      "exampleId": "Savvyio.EventDriven.Messaging.IntegrationEventExtensions#1",
+      "uid": "Savvyio.EventDriven.Messaging.IntegrationEventExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.EventDriven@6.0.0",
+          "Savvyio.EventDriven.Messaging@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Savvyio.EventDriven;\nusing Savvyio.EventDriven.Messaging;\nusing Savvyio.Messaging;\n\nvar integrationEvent = new MemberWelcomeEmailQueued(\"member-42\");\nIMessage<MemberWelcomeEmailQueued> message = integrationEvent.ToMessage(\n    new Uri(\"https://api.example.com/messages/member-42\"),\n    nameof(MemberWelcomeEmailQueued),\n    options => options.MessageId = \"msg-member-42\");\n\nConsole.WriteLine($\"Id={message.Id}\");\nConsole.WriteLine($\"Type={message.Type}\");\nConsole.WriteLine($\"Source={message.Source}\");\nConsole.WriteLine($\"Payload={message.Data.MemberId}\");\n\npublic sealed record MemberWelcomeEmailQueued(string MemberId) : IntegrationEvent;"
+      }
+    },
+    {
+      "id": "5fefb42af36729a7ca04106d",
+      "exampleId": "Savvyio.EventDriven.Messaging.CloudEvents.CloudEvent`1#1",
+      "uid": "Savvyio.EventDriven.Messaging.CloudEvents.CloudEvent`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.EventDriven.Messaging@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Savvyio;\nusing Savvyio.EventDriven;\nusing Savvyio.EventDriven.Messaging.CloudEvents;\nusing Savvyio.Messaging;\n\nvar message = new Message<MemberCreatedEvent>(\"msg-42\", new Uri(\"https://api.example.com/members\"), \"members.created\", new MemberCreatedEvent(\"MEM-42\"));\nvar cloudEvent = (CloudEvent<MemberCreatedEvent>)message.ToCloudEvent();\ncloudEvent[\"partitionkey\"] = \"members\";\n\nConsole.WriteLine($\"Specversion={cloudEvent.Specversion}\");\nConsole.WriteLine($\"Partitionkey={cloudEvent[\"partitionkey\"]}\");\nConsole.WriteLine($\"MemberId={cloudEvent.Data.MemberId}\");\n\npublic sealed record MemberCreatedEvent(string MemberId) : Request, IIntegrationEvent;"
+      }
+    },
+    {
+      "id": "60dcbbe18b8ba40bfd70e765",
+      "exampleId": "Savvyio.EventDriven.Messaging.CloudEvents.Cryptography.SignedCloudEvent`1#1",
+      "uid": "Savvyio.EventDriven.Messaging.CloudEvents.Cryptography.SignedCloudEvent`1",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.EventDriven.Messaging@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Savvyio;\nusing Savvyio.EventDriven;\nusing Savvyio.EventDriven.Messaging.CloudEvents;\nusing Savvyio.EventDriven.Messaging.CloudEvents.Cryptography;\nusing Savvyio.Messaging;\n\nvar message = new Message<MemberCreatedEvent>(\"msg-42\", new Uri(\"https://api.example.com/members\"), \"members.created\", new MemberCreatedEvent(\"MEM-42\"));\nvar cloudEvent = message.ToCloudEvent();\nvar signed = new SignedCloudEvent<MemberCreatedEvent>(cloudEvent, \"signature-value\");\n\nConsole.WriteLine($\"Signature={signed.Signature}\");\nConsole.WriteLine($\"Specversion={signed.Specversion}\");\nConsole.WriteLine($\"MemberId={signed.Data.MemberId}\");\n\npublic sealed record MemberCreatedEvent(string MemberId) : Request, IIntegrationEvent;"
+      }
+    },
+    {
+      "id": "84029c4b3c021fe5a642151a",
+      "exampleId": "Savvyio.Domain.DomainEventDispatcher#1",
+      "uid": "Savvyio.Domain.DomainEventDispatcher",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Domain@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing System.Collections.Generic;\nusing Savvyio;\nusing Savvyio.Dispatchers;\nusing Savvyio.Domain;\nusing Savvyio.Handlers;\n\nvar handler = new AccountOpenedHandler();\nvar dispatcher = new DomainEventDispatcher(new ServiceLocator(serviceType => serviceType == typeof(IDomainEventHandler) ? new[] { handler } : []));\ndispatcher.Raise(new AccountOpenedEvent(\"ACC-42\"));\n\nConsole.WriteLine($\"ProcessedAccounts={string.Join(\",\", handler.ProcessedAccounts)}\");\n\npublic sealed class AccountOpenedHandler : IDomainEventHandler\n{\n    public List<string> ProcessedAccounts { get; } = new();\n    public IFireForgetActivator<IDomainEvent> Delegates => HandlerFactory.CreateFireForget<IDomainEvent>(registry => registry.Register<AccountOpenedEvent>(e => ProcessedAccounts.Add(e.AccountId)));\n}\n\npublic sealed record AccountOpenedEvent(string AccountId) : Request, IDomainEvent;"
+      }
+    },
+    {
+      "id": "9abd260834af782c4a002592",
+      "exampleId": "Savvyio.Commands.CommandDispatcher#1",
+      "uid": "Savvyio.Commands.CommandDispatcher",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Commands@6.0.0",
+          "Savvyio.Core@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing System.Collections.Generic;\nusing Savvyio;\nusing Savvyio.Commands;\nusing Savvyio.Dispatchers;\nusing Savvyio.Handlers;\n\nvar handler = new CreateOrderHandler();\nvar dispatcher = new CommandDispatcher(new ServiceLocator(serviceType => serviceType == typeof(ICommandHandler) ? new[] { handler } : []));\ndispatcher.Commit(new CreateOrderCommand(\"ORD-42\"));\n\nConsole.WriteLine($\"ProcessedOrders={string.Join(\",\", handler.ProcessedOrders)}\");\n\npublic sealed class CreateOrderHandler : ICommandHandler\n{\n    public List<string> ProcessedOrders { get; } = new();\n    public IFireForgetActivator<ICommand> Delegates => HandlerFactory.CreateFireForget<ICommand>(registry => registry.Register<CreateOrderCommand>(command => ProcessedOrders.Add(command.OrderId)));\n}\n\npublic sealed record CreateOrderCommand(string OrderId) : Request, ICommand;"
+      }
+    },
+    {
+      "id": "b1d92866d2053b7f6689b34f",
+      "exampleId": "Savvyio.Extensions.Dapper.DapperDataSource#1",
+      "uid": "Savvyio.Extensions.Dapper.DapperDataSource",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.Dapper@6.0.0",
+          "Microsoft.Data.Sqlite@11.0.1"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Microsoft.Data.Sqlite;\nusing Savvyio.Extensions.Dapper;\n\nusing var source = new DapperDataSource(new DapperDataSourceOptions\n{\n    ConnectionFactory = () => new SqliteConnection(\"Data Source=:memory:\")\n});\n\nusing var transaction = source.BeginTransaction();\nConsole.WriteLine($\"State={source.State}\");\nConsole.WriteLine($\"Database={source.Database}\");\nConsole.WriteLine($\"IsolationLevel={transaction.IsolationLevel}\");"
+      }
+    },
+    {
+      "id": "b4c7a849798c2c71a901e2e6",
+      "exampleId": "Savvyio.Domain.DomainEventDispatcherExtensions#1",
+      "uid": "Savvyio.Domain.DomainEventDispatcherExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Domain@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing System.Collections.Generic;\nusing System.Threading.Tasks;\nusing Savvyio;\nusing Savvyio.Dispatchers;\nusing Savvyio.Domain;\nusing Savvyio.Handlers;\n\nvar handler = new AccountOpenedHandler();\nvar dispatcher = new DomainEventDispatcher(new ServiceLocator(serviceType => serviceType == typeof(IDomainEventHandler) ? new[] { handler } : []));\n\nvar syncAggregate = new AccountAggregate();\nsyncAggregate.Record(new AccountOpenedEvent(\"ACC-42\"));\ndispatcher.RaiseMany(syncAggregate);\n\nvar asyncAggregate = new AccountAggregate();\nasyncAggregate.Record(new AccountOpenedEvent(\"ACC-43\"));\nawait dispatcher.RaiseManyAsync(asyncAggregate).ConfigureAwait(false);\n\nConsole.WriteLine($\"SyncCleared={syncAggregate.Events.Count == 0}\");\nConsole.WriteLine($\"AsyncCleared={asyncAggregate.Events.Count == 0}\");\nConsole.WriteLine($\"Raised={string.Join(\",\", handler.ProcessedAccounts)}\");\n\npublic sealed class AccountAggregate : IAggregateRoot<AccountOpenedEvent>\n{\n    private readonly List<AccountOpenedEvent> _events = new();\n    public IMetadataDictionary Metadata { get; } = new MetadataDictionary();\n    public IReadOnlyList<AccountOpenedEvent> Events => _events;\n    public void Record(AccountOpenedEvent e) => _events.Add(e);\n    public void RemoveAllEvents() => _events.Clear();\n}\n\npublic sealed class AccountOpenedHandler : IDomainEventHandler\n{\n    public List<string> ProcessedAccounts { get; } = new();\n\n    public IFireForgetActivator<IDomainEvent> Delegates => HandlerFactory.CreateFireForget<IDomainEvent>(registry =>\n    {\n        registry.Register<AccountOpenedEvent>(e => ProcessedAccounts.Add(e.AccountId));\n        registry.RegisterAsync<AccountOpenedEvent>(e =>\n        {\n            ProcessedAccounts.Add(e.AccountId);\n            return Task.CompletedTask;\n        });\n    });\n}\n\npublic sealed record AccountOpenedEvent(string AccountId) : Request, IDomainEvent;"
+      }
+    },
+    {
+      "id": "c35e2387a4ae767d7a60c5f7",
+      "exampleId": "Savvyio.EventDriven.Messaging.CloudEvents.MessageExtensions#1",
+      "uid": "Savvyio.EventDriven.Messaging.CloudEvents.MessageExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.EventDriven.Messaging@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Savvyio;\nusing Savvyio.EventDriven;\nusing Savvyio.EventDriven.Messaging.CloudEvents;\nusing Savvyio.Messaging;\n\nvar message = new Message<MemberCreatedEvent>(\"msg-42\", new Uri(\"https://api.example.com/members\"), \"members.created\", new MemberCreatedEvent(\"MEM-42\"));\nICloudEvent<MemberCreatedEvent> cloudEvent = message.ToCloudEvent();\n\nConsole.WriteLine($\"Specversion={cloudEvent.Specversion}\");\nConsole.WriteLine($\"Id={cloudEvent.Id}\");\nConsole.WriteLine($\"Type={cloudEvent.Type}\");\nConsole.WriteLine($\"MemberId={cloudEvent.Data.MemberId}\");\n\npublic sealed record MemberCreatedEvent(string MemberId) : Request, IIntegrationEvent;"
+      }
+    },
+    {
+      "id": "cde76dcc341c33fac53c64a1",
+      "exampleId": "Savvyio.Domain.DomainEventExtensions#1",
+      "uid": "Savvyio.Domain.DomainEventExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Domain@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Savvyio;\nusing Savvyio.Domain;\n\nvar e = new AccountOpenedEvent(\"ACC-42\")\n    .SetEventId(\"evt-42\")\n    .SetTimestamp(new DateTime(2026, 7, 1, 0, 0, 0, DateTimeKind.Utc));\n\nConsole.WriteLine($\"EventId={e.GetEventId()}\");\nConsole.WriteLine($\"Timestamp={e.GetTimestamp():O}\");\n\npublic sealed record AccountOpenedEvent(string AccountId) : Request, IDomainEvent;"
+      }
+    },
+    {
+      "id": "de56d5c535cda26f0cffabd7",
+      "exampleId": "Savvyio.Domain.DomainException#1",
+      "uid": "Savvyio.Domain.DomainException",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Savvyio.Domain;\n\ntry\n{\n    EnsurePositiveQuantity(0);\n}\ncatch (DomainException exception)\n{\n    Console.WriteLine($\"Domain violation: {exception.Message}\");\n}\n\nstatic void EnsurePositiveQuantity(int quantity)\n{\n    if (quantity <= 0) { throw new DomainException(\"Order quantity must be greater than zero.\"); }\n}"
+      }
+    },
+    {
+      "id": "e2518eddbe89aae635907ae5",
+      "exampleId": "Savvyio.EventDriven.SavvyioOptionsExtensions#1",
+      "uid": "Savvyio.EventDriven.SavvyioOptionsExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.EventDriven@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Savvyio;\nusing Savvyio.EventDriven;\nusing Savvyio.Handlers;\n\nvar options = new SavvyioOptions()\n    .AddIntegrationEventHandler<MemberCreatedHandler>()\n    .AddIntegrationEventDispatcher();\n\nConsole.WriteLine($\"HandlerImplementationTypes={options.HandlerImplementationTypes.Count}\");\nConsole.WriteLine($\"DispatcherImplementationTypes={options.DispatcherImplementationTypes.Count}\");\n\npublic sealed class MemberCreatedHandler : IIntegrationEventHandler\n{\n    public IFireForgetActivator<IIntegrationEvent> Delegates => HandlerFactory.CreateFireForget<IIntegrationEvent>(registry => registry.Register<MemberCreatedEvent>(_ => { }));\n}\n\npublic sealed record MemberCreatedEvent(string MemberId) : Request, IIntegrationEvent;"
+      }
+    },
+    {
+      "id": "ec9e613118f9f95bd690753a",
+      "exampleId": "Savvyio.EventDriven.IntegrationEventDispatcher#1",
+      "uid": "Savvyio.EventDriven.IntegrationEventDispatcher",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.EventDriven@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing System.Collections.Generic;\nusing Savvyio;\nusing Savvyio.Dispatchers;\nusing Savvyio.EventDriven;\nusing Savvyio.Handlers;\n\nvar handler = new AccountCreatedHandler();\nvar locator = new ServiceLocator(serviceType =>\n    serviceType == typeof(IIntegrationEventHandler) ? new[] { handler } : Array.Empty<object>());\nvar dispatcher = new IntegrationEventDispatcher(locator);\ndispatcher.Publish(new AccountCreatedEvent(\"ACC-42\", \"alice@example.com\"));\n\nConsole.WriteLine($\"NotifiedEmails={string.Join(\",\", handler.NotifiedEmails)}\");\n\npublic sealed class AccountCreatedHandler : IIntegrationEventHandler\n{\n    public List<string> NotifiedEmails { get; } = new();\n\n    public IFireForgetActivator<IIntegrationEvent> Delegates =>\n        HandlerFactory.CreateFireForget<IIntegrationEvent>(r =>\n            r.Register<AccountCreatedEvent>(e => NotifiedEmails.Add(e.Email)));\n}\n\npublic sealed record AccountCreatedEvent(string AccountId, string Email) : Request, IIntegrationEvent;"
+      }
+    },
+    {
+      "id": "f32ec00dcd6975496a3b2bbf",
+      "exampleId": "Savvyio.EventDriven.Messaging.CloudEvents.Cryptography.SignedCloudEventExtensions#1",
+      "uid": "Savvyio.EventDriven.Messaging.CloudEvents.Cryptography.SignedCloudEventExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.EventDriven.Messaging@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing System.IO;\nusing System.Text;\nusing Savvyio;\nusing Savvyio.EventDriven;\nusing Savvyio.EventDriven.Messaging.CloudEvents;\nusing Savvyio.EventDriven.Messaging.CloudEvents.Cryptography;\nusing Savvyio.Messaging;\nusing Savvyio.Messaging.Cryptography;\n\nvar message = new Message<MemberCreatedEvent>(\n    \"msg-42\",\n    new Uri(\"https://api.example.com/members\"),\n    \"members.created\",\n    new MemberCreatedEvent(\"MEM-42\"),\n    new DateTime(2026, 7, 1, 0, 0, 0, DateTimeKind.Utc));\nvar marshaller = new DemoMarshaller();\nvar signed = message.ToCloudEvent().SignCloudEvent(marshaller, options => options.SignatureSecret = new byte[] { 1, 2, 3 });\nsigned.CheckCloudEventSignature(marshaller, options => options.SignatureSecret = new byte[] { 1, 2, 3 });\n\nConsole.WriteLine(\"SignatureValid=True\");\nConsole.WriteLine($\"EventId={signed.Id}\");\n\npublic sealed class DemoMarshaller : IMarshaller\n{\n    public Stream Serialize<TValue>(TValue value) => new MemoryStream(Encoding.UTF8.GetBytes(value?.ToString() ?? string.Empty));\n    public Stream Serialize(object value, Type inputType) => Serialize(value?.ToString() ?? string.Empty);\n    public TValue Deserialize<TValue>(Stream data) => throw new NotSupportedException();\n    public object Deserialize(Stream data, Type returnType) => throw new NotSupportedException();\n}\n\npublic sealed record MemberCreatedEvent(string MemberId) : Request, IIntegrationEvent;"
+      }
+    },
+    {
+      "id": "f6031e5157678cc3f67243e8",
+      "exampleId": "Savvyio.EventDriven.IntegrationEventExtensions#1",
+      "uid": "Savvyio.EventDriven.IntegrationEventExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.EventDriven@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Savvyio.EventDriven;\n\nvar e = new MemberCreatedEvent(\"MEM-42\");\nSavvyio.MetadataExtensions.SetEventId(e, \"evt-42\");\nSavvyio.MetadataExtensions.SetTimestamp(e, new DateTime(2026, 7, 1, 0, 0, 0, DateTimeKind.Utc));\ne.Metadata[Savvyio.MetadataDictionary.MemberType] = \"MemberCreatedEvent\";\n\nConsole.WriteLine($\"EventId={e.GetEventId<MemberCreatedEvent>()}\");\nConsole.WriteLine($\"Timestamp={e.GetTimestamp<MemberCreatedEvent>():O}\");\nConsole.WriteLine($\"MemberType={e.GetMemberType<MemberCreatedEvent>()}\");\n\npublic sealed record MemberCreatedEvent(string MemberId) : IntegrationEvent;"
+      }
+    },
+    {
+      "id": "f961fac3e52d8f0bb3aa0c1b",
+      "exampleId": "Savvyio.Commands.SavvyioOptionsExtensions#1",
+      "uid": "Savvyio.Commands.SavvyioOptionsExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Commands@6.0.0",
+          "Savvyio.Core@6.0.0"
+        ],
+        "source": "// Program.cs\nusing System;\nusing Savvyio;\nusing Savvyio.Commands;\nusing Savvyio.Handlers;\n\nvar options = new SavvyioOptions()\n    .AddCommandHandler<CreateOrderHandler>()\n    .AddCommandDispatcher();\n\nConsole.WriteLine($\"HandlerServiceTypes={options.HandlerServiceTypes.Count}\");\nConsole.WriteLine($\"HandlerImplementationTypes={options.HandlerImplementationTypes.Count}\");\nConsole.WriteLine($\"DispatcherServiceTypes={options.DispatcherServiceTypes.Count}\");\nConsole.WriteLine($\"DispatcherImplementationTypes={options.DispatcherImplementationTypes.Count}\");\n\npublic sealed class CreateOrderHandler : ICommandHandler\n{\n    public IFireForgetActivator<ICommand> Delegates => HandlerFactory.CreateFireForget<ICommand>(registry => registry.Register<CreateOrderCommand>(_ => { }));\n}\n\npublic sealed record CreateOrderCommand(string OrderId) : Request, ICommand;"
+      }
+    }
+  ]
+}

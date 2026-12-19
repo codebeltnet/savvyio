@@ -1,0 +1,1122 @@
+{
+  "examples": [
+    {
+      "uid": "Savvyio.Commands.Messaging.CommandExtensions",
+      "exampleId": "Savvyio.Commands.Messaging.CommandExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "7EAEE71C9F007500F10025464C9407379CCE33897A9890329E68B5BD3763277A",
+      "whitespaceSha256": "7EAEE71C9F007500F10025464C9407379CCE33897A9890329E68B5BD3763277A",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Commands@6.0.0",
+          "Savvyio.Commands.Messaging@6.0.0",
+          "Savvyio.Core@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Commands.Messaging.InMemoryCommandQueue",
+      "exampleId": "Savvyio.Commands.Messaging.InMemoryCommandQueue#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "A6B30AE4CD86D2C872623A05724CF3AF9F5F463D8B8DD330982BBBB43CDC0C27",
+      "whitespaceSha256": "A6B30AE4CD86D2C872623A05724CF3AF9F5F463D8B8DD330982BBBB43CDC0C27",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Commands@6.0.0",
+          "Savvyio.Commands.Messaging@6.0.0",
+          "Savvyio.Core@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Commands.CommandDispatcher",
+      "exampleId": "Savvyio.Commands.CommandDispatcher#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "A64A2A4890FDD6B2E4F1C19687CB9A8FF86E0BD4AAFA3AC0E492410335C4463C",
+      "whitespaceSha256": "A64A2A4890FDD6B2E4F1C19687CB9A8FF86E0BD4AAFA3AC0E492410335C4463C",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Commands@6.0.0",
+          "Savvyio.Core@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Commands.SavvyioOptionsExtensions",
+      "exampleId": "Savvyio.Commands.SavvyioOptionsExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "FD4A88BD8AE008E0436A1385C53163AB7F3E983B22D62CA45772C0EFC7F9233F",
+      "whitespaceSha256": "FD4A88BD8AE008E0436A1385C53163AB7F3E983B22D62CA45772C0EFC7F9233F",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Commands@6.0.0",
+          "Savvyio.Core@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Dispatchers.ServiceLocator",
+      "exampleId": "Savvyio.Dispatchers.ServiceLocator#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "C1ACAC6D7A6E94DEA203C29D79E60803A314D8DBD8900AEC14997A6A8E33CE4C",
+      "whitespaceSha256": "C1ACAC6D7A6E94DEA203C29D79E60803A314D8DBD8900AEC14997A6A8E33CE4C",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Domain.DomainEventDispatcher",
+      "exampleId": "Savvyio.Domain.DomainEventDispatcher#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "A3FD15AD15F233611FEFF34BF760E1B82C182D858B046335AFA1CE3D522FE5C2",
+      "whitespaceSha256": "A3FD15AD15F233611FEFF34BF760E1B82C182D858B046335AFA1CE3D522FE5C2",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Domain@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Domain.DomainEventDispatcherExtensions",
+      "exampleId": "Savvyio.Domain.DomainEventDispatcherExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "BBC083F2140473C2478B1E9205592E3FF07E8BC4841E21E98900ECF01C393D99",
+      "whitespaceSha256": "BBC083F2140473C2478B1E9205592E3FF07E8BC4841E21E98900ECF01C393D99",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Domain@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Domain.DomainEventExtensions",
+      "exampleId": "Savvyio.Domain.DomainEventExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "9B67BD851FCFC17FE3020ADBD1FFBA6D0F5004F8C7ED5BF33BC33EBDF94A98AC",
+      "whitespaceSha256": "9B67BD851FCFC17FE3020ADBD1FFBA6D0F5004F8C7ED5BF33BC33EBDF94A98AC",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Domain@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Domain.DomainException",
+      "exampleId": "Savvyio.Domain.DomainException#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "C17355D223999939EA0C64A3739A6657B138AF5069B277A25D72383D67027746",
+      "whitespaceSha256": "C17355D223999939EA0C64A3739A6657B138AF5069B277A25D72383D67027746",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Domain.EventSourcing.TracedDomainEventExtensions",
+      "exampleId": "Savvyio.Domain.EventSourcing.TracedDomainEventExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "9F0DAB51A52CD168E05B6714E20E401DAA076055327C7EE7F4683DF04C5E8B3A",
+      "whitespaceSha256": "9F0DAB51A52CD168E05B6714E20E401DAA076055327C7EE7F4683DF04C5E8B3A",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Domain.EventSourcing@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Domain.SavvyioOptionsExtensions",
+      "exampleId": "Savvyio.Domain.SavvyioOptionsExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "2FF7E1262726A86A6F1299B90F264DD421CFAFC2ABFD4B27750164209A81BBC2",
+      "whitespaceSha256": "2FF7E1262726A86A6F1299B90F264DD421CFAFC2ABFD4B27750164209A81BBC2",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Domain@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.EventDriven.IntegrationEventDispatcher",
+      "exampleId": "Savvyio.EventDriven.IntegrationEventDispatcher#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "6F05E3DFB9970BBED5E23BF622602FB37E640B15686C8A90E1328EB43FC285CD",
+      "whitespaceSha256": "6F05E3DFB9970BBED5E23BF622602FB37E640B15686C8A90E1328EB43FC285CD",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.EventDriven@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.EventDriven.IntegrationEventExtensions",
+      "exampleId": "Savvyio.EventDriven.IntegrationEventExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "79C852BDDF97B327B5880350C23A5BECD02B46D5E962F57BB002957C0EE4E247",
+      "whitespaceSha256": "79C852BDDF97B327B5880350C23A5BECD02B46D5E962F57BB002957C0EE4E247",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.EventDriven@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.EventDriven.Messaging.CloudEvents.CloudEvent`1",
+      "exampleId": "Savvyio.EventDriven.Messaging.CloudEvents.CloudEvent`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "66FCA4849217254CB84FF7B32FE9BDACD8F7B50D877789FDBD8B0A8EEB5C5A3C",
+      "whitespaceSha256": "66FCA4849217254CB84FF7B32FE9BDACD8F7B50D877789FDBD8B0A8EEB5C5A3C",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.EventDriven.Messaging@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.EventDriven.Messaging.CloudEvents.Cryptography.CloudEventExtensions",
+      "exampleId": "Savvyio.EventDriven.Messaging.CloudEvents.Cryptography.CloudEventExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "196B5D48422212D981458259C79D77205F93D20FD7121AEA57A4C1A09FBEA9BE",
+      "whitespaceSha256": "196B5D48422212D981458259C79D77205F93D20FD7121AEA57A4C1A09FBEA9BE",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.EventDriven.Messaging@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.EventDriven.Messaging.CloudEvents.Cryptography.SignedCloudEventExtensions",
+      "exampleId": "Savvyio.EventDriven.Messaging.CloudEvents.Cryptography.SignedCloudEventExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "C141FEA37541FCB72C868C4500E2590426E77CF8A022644EA452B035E0DD5C19",
+      "whitespaceSha256": "C141FEA37541FCB72C868C4500E2590426E77CF8A022644EA452B035E0DD5C19",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.EventDriven.Messaging@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.EventDriven.Messaging.CloudEvents.Cryptography.SignedCloudEvent`1",
+      "exampleId": "Savvyio.EventDriven.Messaging.CloudEvents.Cryptography.SignedCloudEvent`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "B28C0BBFE13C428D467126544FFAE70EC737D9F182FBCDCE689BE68236A6CA96",
+      "whitespaceSha256": "B28C0BBFE13C428D467126544FFAE70EC737D9F182FBCDCE689BE68236A6CA96",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.EventDriven.Messaging@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.EventDriven.Messaging.CloudEvents.MessageExtensions",
+      "exampleId": "Savvyio.EventDriven.Messaging.CloudEvents.MessageExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "A4B08ADEC295EB675BF60695861F41ED2C4A4BDE2EC1E8992E468F6DD3B3A11A",
+      "whitespaceSha256": "A4B08ADEC295EB675BF60695861F41ED2C4A4BDE2EC1E8992E468F6DD3B3A11A",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.EventDriven.Messaging@6.0.0",
+          "Savvyio.Messaging@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.EventDriven.Messaging.IntegrationEventExtensions",
+      "exampleId": "Savvyio.EventDriven.Messaging.IntegrationEventExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "1D67AC945606B8869313298DE56EB70F2BC1140B51029DD330223B788302BCF0",
+      "whitespaceSha256": "1D67AC945606B8869313298DE56EB70F2BC1140B51029DD330223B788302BCF0",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.EventDriven@6.0.0",
+          "Savvyio.EventDriven.Messaging@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.EventDriven.SavvyioOptionsExtensions",
+      "exampleId": "Savvyio.EventDriven.SavvyioOptionsExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "67C3567191EB79DBA0CEF4357C8D41F89DACE6DE4D04E0F9EEB9ED0FFC8B524D",
+      "whitespaceSha256": "67C3567191EB79DBA0CEF4357C8D41F89DACE6DE4D04E0F9EEB9ED0FFC8B524D",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.EventDriven@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.Dapper.DapperDataSource",
+      "exampleId": "Savvyio.Extensions.Dapper.DapperDataSource#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "2F6686E3EDB4D2EC4E5BAC9449F1CB2CE44D26A10247AB590B95EE6D7C8CCDD4",
+      "whitespaceSha256": "2F6686E3EDB4D2EC4E5BAC9449F1CB2CE44D26A10247AB590B95EE6D7C8CCDD4",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.Dapper@6.0.0",
+          "Microsoft.Data.Sqlite@11.0.1"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.Dapper.DapperDataSourceOptions",
+      "exampleId": "Savvyio.Extensions.Dapper.DapperDataSourceOptions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "360616E69B3065DDF7D4A817E1F118A8BCDA8D73FB9FCCDDF36B1919AC4E0787",
+      "whitespaceSha256": "360616E69B3065DDF7D4A817E1F118A8BCDA8D73FB9FCCDDF36B1919AC4E0787",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.Dapper@6.0.0",
+          "Microsoft.Data.Sqlite@11.0.1"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.Dapper.DapperQueryOptions",
+      "exampleId": "Savvyio.Extensions.Dapper.DapperQueryOptions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "C3FE5D81D8A63EF9217A5E481E458461015A88B7562E4493413F4A17D7C3F0BC",
+      "whitespaceSha256": "C3FE5D81D8A63EF9217A5E481E458461015A88B7562E4493413F4A17D7C3F0BC",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.Dapper@6.0.0",
+          "Dapper.StrongName@2.1.100"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DapperExtensions.DapperExtensionsQueryOptions`1",
+      "exampleId": "Savvyio.Extensions.DapperExtensions.DapperExtensionsQueryOptions`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "A4F32411A4F40EC2CC790B9590EBEBB854E46168AAF4372516C45C1165FD0788",
+      "whitespaceSha256": "A4F32411A4F40EC2CC790B9590EBEBB854E46168AAF4372516C45C1165FD0788",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DapperExtensions@6.0.0",
+          "DapperExtensions.StrongNameReference@1.12.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.Dapper.DapperDataSourceOptions`1",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.Dapper.DapperDataSourceOptions`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "0AF7EDD4E41D01678A755F1BA976827F01642CDCE38C377C4CA7264814DEED58",
+      "whitespaceSha256": "0AF7EDD4E41D01678A755F1BA976827F01642CDCE38C377C4CA7264814DEED58",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection.Dapper@6.0.0",
+          "Microsoft.Data.Sqlite@11.0.1"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.Dapper.DapperDataSource`1",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.Dapper.DapperDataSource`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "D54D488C40DB2F16AC7F61372CBF14DE10864A14AEB6C92D9437F755636DB6CA",
+      "whitespaceSha256": "D54D488C40DB2F16AC7F61372CBF14DE10864A14AEB6C92D9437F755636DB6CA",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection.Dapper@6.0.0",
+          "Microsoft.Data.Sqlite@11.0.1"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.Dapper.ServiceCollectionExtensions",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.Dapper.ServiceCollectionExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "180E3ADD734520B86C756CA4B799CBB65A436E77D7C8AA9A19D72204A88FF994",
+      "whitespaceSha256": "180E3ADD734520B86C756CA4B799CBB65A436E77D7C8AA9A19D72204A88FF994",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.Dapper@6.0.0",
+          "Cuemon.Extensions.IO@11.0.1",
+          "Microsoft.Data.Sqlite@11.0.1"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.DapperExtensions.DapperExtensionsDataStore`2",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.DapperExtensions.DapperExtensionsDataStore`2#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "D2892CD475F85D55138159EE94A1EE8001424FD05CA47B1BD156E8662F10EEF8",
+      "whitespaceSha256": "D2892CD475F85D55138159EE94A1EE8001424FD05CA47B1BD156E8662F10EEF8",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DapperExtensions@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.Dapper@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.DapperExtensions@6.0.0",
+          "Microsoft.Data.Sqlite@11.0.1"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.DapperExtensions.ServiceCollectionExtensions",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.DapperExtensions.ServiceCollectionExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "3AAD280392A2EFAE77DD04FC8D8F6B14DD49303702D93402A8E29B11EC61A264",
+      "whitespaceSha256": "3AAD280392A2EFAE77DD04FC8D8F6B14DD49303702D93402A8E29B11EC61A264",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DapperExtensions@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.Dapper@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.DapperExtensions@6.0.0",
+          "Microsoft.Data.Sqlite@11.0.1"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.Data.ServiceCollectionExtensions",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.Data.ServiceCollectionExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "5B75342D0E86EBBD99A7882F14885A9D9DBA4A9F28431B3BFCF9BA65F579C949",
+      "whitespaceSha256": "5B75342D0E86EBBD99A7882F14885A9D9DBA4A9F28431B3BFCF9BA65F579C949",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Cuemon.Extensions.IO@11.0.1"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.Domain.EventSourcing.ServiceCollectionExtensions",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.Domain.EventSourcing.ServiceCollectionExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "6D60E5DEDF501DB2E20B4CA01E56F9A6F8D96834F09E80612A7EEC78AB9042BC",
+      "whitespaceSha256": "6D60E5DEDF501DB2E20B4CA01E56F9A6F8D96834F09E80612A7EEC78AB9042BC",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.Domain@6.0.0",
+          "Cuemon.Extensions.IO@11.0.1"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.Domain.ServiceCollectionExtensions",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.Domain.ServiceCollectionExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "87F5C789028365AAE6AE3AED912C1B78F4EFB95AB75CF220FB60A06D1F5A6002",
+      "whitespaceSha256": "87F5C789028365AAE6AE3AED912C1B78F4EFB95AB75CF220FB60A06D1F5A6002",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Domain@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.Domain@6.0.0",
+          "Cuemon.Extensions.IO@11.0.1"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.Messaging.ServiceCollectionExtensions",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.Messaging.ServiceCollectionExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "991FC4A0BA41A3F3FCD28B6EB3A7E777B317518205F46D93B52EA0AF94ABFBC5",
+      "whitespaceSha256": "991FC4A0BA41A3F3FCD28B6EB3A7E777B317518205F46D93B52EA0AF94ABFBC5",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Commands@6.0.0",
+          "Savvyio.Commands.Messaging@6.0.0",
+          "Savvyio.Core@6.0.0",
+          "Savvyio.EventDriven@6.0.0",
+          "Savvyio.EventDriven.Messaging@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Cuemon.Extensions.IO@11.0.1"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.NATS.Commands.NatsCommandQueue`1",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.NATS.Commands.NatsCommandQueue`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "A08A89AD475237987B1E928C48309B8F1386F646DEE5437CA3D1105C1F787ECE",
+      "whitespaceSha256": "A08A89AD475237987B1E928C48309B8F1386F646DEE5437CA3D1105C1F787ECE",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.NATS@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.NATS.Commands.NatsCommandQueueOptions`1",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.NATS.Commands.NatsCommandQueueOptions`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "A695E44C14376BD860E7AFFDF56369E85EF13DC956B31D338E98B950B08553C8",
+      "whitespaceSha256": "A695E44C14376BD860E7AFFDF56369E85EF13DC956B31D338E98B950B08553C8",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection.NATS@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.NATS.EventDriven.NatsEventBus`1",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.NATS.EventDriven.NatsEventBus`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "8F55847F3AA688C7289B07FE43936AC0C2B16EC056395F9A5303906DA1AAE28F",
+      "whitespaceSha256": "8F55847F3AA688C7289B07FE43936AC0C2B16EC056395F9A5303906DA1AAE28F",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.NATS@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.NATS.EventDriven.NatsEventBusOptions`1",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.NATS.EventDriven.NatsEventBusOptions`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "0D6FFDB02E15847FAA34FA67DD9600F2A0FC2C744CA7FA4F98389DDCF1B4E6D0",
+      "whitespaceSha256": "0D6FFDB02E15847FAA34FA67DD9600F2A0FC2C744CA7FA4F98389DDCF1B4E6D0",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection.NATS@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.NATS.ServiceCollectionExtensions",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.NATS.ServiceCollectionExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "79543258E1BFF13A4029942D6ED3D6EF322420E628058FDA98F75A37F639B406",
+      "whitespaceSha256": "79543258E1BFF13A4029942D6ED3D6EF322420E628058FDA98F75A37F639B406",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.NATS@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.Newtonsoft.Json.ServiceCollectionExtensions",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.Newtonsoft.Json.ServiceCollectionExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "B2124D773FEC66821C24FA091A142C6CBC4D95C670852991084A1407CEFBBA8F",
+      "whitespaceSha256": "B2124D773FEC66821C24FA091A142C6CBC4D95C670852991084A1407CEFBBA8F",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.Newtonsoft.Json@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.QueueStorage.AzureQueueOptions`1",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.QueueStorage.AzureQueueOptions`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "2A6D8135E44F7942F47A85B55889ABAFEFD395C96A0D14F491A949DA495320A4",
+      "whitespaceSha256": "2A6D8135E44F7942F47A85B55889ABAFEFD395C96A0D14F491A949DA495320A4",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection.QueueStorage@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.QueueStorage.Commands.AzureCommandQueue`1",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.QueueStorage.Commands.AzureCommandQueue`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "4DE2D605FB654687986B8270F6837959F946A34ABFCF651D1D3D9D02D3BD91C1",
+      "whitespaceSha256": "4DE2D605FB654687986B8270F6837959F946A34ABFCF651D1D3D9D02D3BD91C1",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.QueueStorage@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.QueueStorage.EventDriven.AzureEventBus`1",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.QueueStorage.EventDriven.AzureEventBus`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "1C5BD07FA6C376D0A024DDB38FD26A2791E75C248BD8998A7E348B851A59024E",
+      "whitespaceSha256": "1C5BD07FA6C376D0A024DDB38FD26A2791E75C248BD8998A7E348B851A59024E",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.QueueStorage@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.QueueStorage.EventDriven.AzureEventBusOptions`1",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.QueueStorage.EventDriven.AzureEventBusOptions`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "703D76B0DF137E842D6D1D0C7D8E53FD56AFF9A5E4CBD3C13C8050512216830B",
+      "whitespaceSha256": "703D76B0DF137E842D6D1D0C7D8E53FD56AFF9A5E4CBD3C13C8050512216830B",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection.QueueStorage@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.QueueStorage.ServiceCollectionExtensions",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.QueueStorage.ServiceCollectionExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "9D6B460952A14459B3717B0BDFB6CC2FF4531622AFD4201BFA015D7BEF0215DE",
+      "whitespaceSha256": "9D6B460952A14459B3717B0BDFB6CC2FF4531622AFD4201BFA015D7BEF0215DE",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Commands@6.0.0",
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.QueueStorage@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.RabbitMQ.Commands.RabbitMqCommandQueue`1",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.RabbitMQ.Commands.RabbitMqCommandQueue`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "98A47F364C8CAB81B91D2821CD81F36BA37FFA7E106CF91B890F44F84E52D0DB",
+      "whitespaceSha256": "98A47F364C8CAB81B91D2821CD81F36BA37FFA7E106CF91B890F44F84E52D0DB",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.RabbitMQ@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.RabbitMQ.Commands.RabbitMqCommandQueueOptions`1",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.RabbitMQ.Commands.RabbitMqCommandQueueOptions`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "EFCE2F51C015C2E3BBA65BD695B9F33A9D817B6881521357D29FCD6BF7741F0F",
+      "whitespaceSha256": "EFCE2F51C015C2E3BBA65BD695B9F33A9D817B6881521357D29FCD6BF7741F0F",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection.RabbitMQ@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.RabbitMQ.EventDriven.RabbitMqEventBus`1",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.RabbitMQ.EventDriven.RabbitMqEventBus`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "DC4256901800DBB56ED37E838C37F4982134B439081DAA1E5E02ED6B0BF3DE21",
+      "whitespaceSha256": "DC4256901800DBB56ED37E838C37F4982134B439081DAA1E5E02ED6B0BF3DE21",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.RabbitMQ@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.RabbitMQ.EventDriven.RabbitMqEventBusOptions`1",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.RabbitMQ.EventDriven.RabbitMqEventBusOptions`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "F89A5FB367A89455EABF589EDDB8AD936C328781AD93F9AAD08ED2043756C8B0",
+      "whitespaceSha256": "F89A5FB367A89455EABF589EDDB8AD936C328781AD93F9AAD08ED2043756C8B0",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection.RabbitMQ@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.RabbitMQ.ServiceCollectionExtensions",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.RabbitMQ.ServiceCollectionExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "642D91BA1A30FFCB76F635CF95C9CFDFD7A23C3561F6AD7D824E99BA4D87F506",
+      "whitespaceSha256": "642D91BA1A30FFCB76F635CF95C9CFDFD7A23C3561F6AD7D824E99BA4D87F506",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Commands@6.0.0",
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.RabbitMQ@6.0.0",
+          "Savvyio.Extensions.RabbitMQ@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.SavvyioDependencyInjectionOptions",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.SavvyioDependencyInjectionOptions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "9BD8911A9E2B9EEC1F6A6E4FA2CAE341A96947CA62D2E40EAFDFA6402E97DAE4",
+      "whitespaceSha256": "9BD8911A9E2B9EEC1F6A6E4FA2CAE341A96947CA62D2E40EAFDFA6402E97DAE4",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.ServiceCollectionExtensions",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.ServiceCollectionExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "EC016E3D6B673F79D9E1EFBE0E0A651B906D8359515369D1892B71C5FDCC57DE",
+      "whitespaceSha256": "EC016E3D6B673F79D9E1EFBE0E0A651B906D8359515369D1892B71C5FDCC57DE",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.ServiceLocatorOptions",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.ServiceLocatorOptions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "981F10872ECE381DAB4C081BC846B1E6EA142CB02DFE4F78BFAE7072250FB35D",
+      "whitespaceSha256": "981F10872ECE381DAB4C081BC846B1E6EA142CB02DFE4F78BFAE7072250FB35D",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.ServiceProviderExtensions",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.ServiceProviderExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "3CB9CEBF987F6617E87F331E6450ACFB68037850C087AE546AD1767DF48ED7DA",
+      "whitespaceSha256": "3CB9CEBF987F6617E87F331E6450ACFB68037850C087AE546AD1767DF48ED7DA",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.DependencyInjection@6.0.0",
+          "Microsoft.Extensions.Logging.Abstractions@11.0.1"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.DependencyInjection.Text.Json.ServiceCollectionExtensions",
+      "exampleId": "Savvyio.Extensions.DependencyInjection.Text.Json.ServiceCollectionExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "AC831C4C74BCF083E7BE0EE14A29D242BE8249B64BC1748610C67286DE83BFE2",
+      "whitespaceSha256": "AC831C4C74BCF083E7BE0EE14A29D242BE8249B64BC1748610C67286DE83BFE2",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Extensions.DependencyInjection.Text.Json@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.EFCore.Domain.DomainEventDispatcherExtensions",
+      "exampleId": "Savvyio.Extensions.EFCore.Domain.DomainEventDispatcherExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "E2B074C490EF59502A1D6D8DE943586A0D76D32177DD1EA0F72262B828682F51",
+      "whitespaceSha256": "E2B074C490EF59502A1D6D8DE943586A0D76D32177DD1EA0F72262B828682F51",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net11.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Domain@6.0.0",
+          "Savvyio.Extensions.EFCore.Domain@6.0.0",
+          "Microsoft.EntityFrameworkCore@11.0.1",
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
+        ]
+      },
+      "csrunImage": "codebeltnet/csrun:11"
+    },
+    {
+      "uid": "Savvyio.Extensions.EFCore.Domain.EfCoreAggregateDataSource",
+      "exampleId": "Savvyio.Extensions.EFCore.Domain.EfCoreAggregateDataSource#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "5C680A90CB3416454F1AFB744D192D8C803631A9076BE7DA95996EE6E904FB69",
+      "whitespaceSha256": "5C680A90CB3416454F1AFB744D192D8C803631A9076BE7DA95996EE6E904FB69",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net11.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Domain@6.0.0",
+          "Savvyio.Extensions.EFCore@6.0.0",
+          "Savvyio.Extensions.EFCore.Domain@6.0.0",
+          "Microsoft.EntityFrameworkCore@11.0.1",
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
+        ]
+      },
+      "csrunImage": "codebeltnet/csrun:11"
+    },
+    {
+      "uid": "Savvyio.Extensions.EFCore.Domain.EfCoreAggregateRepository`2",
+      "exampleId": "Savvyio.Extensions.EFCore.Domain.EfCoreAggregateRepository`2#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "656CF78F74406C3C2E6240CF30E6FE8624432755CC42DAD22824A58D021FA754",
+      "whitespaceSha256": "656CF78F74406C3C2E6240CF30E6FE8624432755CC42DAD22824A58D021FA754",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net11.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Domain@6.0.0",
+          "Savvyio.Extensions.EFCore@6.0.0",
+          "Savvyio.Extensions.EFCore.Domain@6.0.0",
+          "Microsoft.EntityFrameworkCore@11.0.1",
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
+        ]
+      },
+      "csrunImage": "codebeltnet/csrun:11"
+    },
+    {
+      "uid": "Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateEntityOptions",
+      "exampleId": "Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateEntityOptions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "CC04992D8616EEF12FA84518743878DE8609DC3858ADECF62FF4EA566E8C3CB5",
+      "whitespaceSha256": "CC04992D8616EEF12FA84518743878DE8609DC3858ADECF62FF4EA566E8C3CB5",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net11.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Domain.EventSourcing@6.0.0",
+          "Savvyio.Extensions.EFCore.Domain.EventSourcing@6.0.0",
+          "Microsoft.EntityFrameworkCore@11.0.1",
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
+        ]
+      },
+      "csrunImage": "codebeltnet/csrun:11"
+    },
+    {
+      "uid": "Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateRepository`2",
+      "exampleId": "Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateRepository`2#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "710004D0C8404DDCC829B4932AE64BA8675DD6FF556824B6BC0469E68BE909CC",
+      "whitespaceSha256": "710004D0C8404DDCC829B4932AE64BA8675DD6FF556824B6BC0469E68BE909CC",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net11.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Domain.EventSourcing@6.0.0",
+          "Savvyio.Extensions.EFCore@6.0.0",
+          "Savvyio.Extensions.EFCore.Domain.EventSourcing@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0",
+          "Microsoft.EntityFrameworkCore@11.0.1",
+          "Microsoft.EntityFrameworkCore.InMemory@11.0.1"
+        ]
+      },
+      "csrunImage": "codebeltnet/csrun:11"
+    },
+    {
+      "uid": "Savvyio.Extensions.DapperExtensions.DapperExtensionsDataStore`1",
+      "exampleId": "Savvyio.Extensions.DapperExtensions.DapperExtensionsDataStore`1#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "28DC85937DA8FBFE875D04C91251E325D565B6FF5F2BBB68F165FDB61D41F4D9",
+      "whitespaceSha256": "28DC85937DA8FBFE875D04C91251E325D565B6FF5F2BBB68F165FDB61D41F4D9",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Extensions.Dapper@6.0.0",
+          "Savvyio.Extensions.DapperExtensions@6.0.0",
+          "DapperExtensions.StrongNameReference@1.12.0",
+          "Microsoft.Data.Sqlite@11.0.1"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateEntityExtensions",
+      "exampleId": "Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateEntityExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "D4DEB6C38AE9BC09D9E902356FDA45B59F772C83D732DAFE6EE5DBD7477692CB",
+      "whitespaceSha256": "D4DEB6C38AE9BC09D9E902356FDA45B59F772C83D732DAFE6EE5DBD7477692CB",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Domain.EventSourcing@6.0.0",
+          "Savvyio.Extensions.EFCore.Domain.EventSourcing@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateEntity`2",
+      "exampleId": "Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateEntity`2#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "A2ED0DAC1692FD3E21D9B8DD4F6C5BDED97DB23833AF54087972E81A9EC06B71",
+      "whitespaceSha256": "A2ED0DAC1692FD3E21D9B8DD4F6C5BDED97DB23833AF54087972E81A9EC06B71",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Savvyio.Core@6.0.0",
+          "Savvyio.Domain.EventSourcing@6.0.0",
+          "Savvyio.Extensions.EFCore.Domain.EventSourcing@6.0.0",
+          "Savvyio.Extensions.Text.Json@6.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.EFCore.Domain.EventSourcing.ModelBuilderExtensions",
+      "exampleId": "Savvyio.Extensions.EFCore.Domain.EventSourcing.ModelBuilderExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "4E70149A8F7B86619638DB710BF811726FE31B563972517918F40ED503E91B40",
+      "whitespaceSha256": "4E70149A8F7B86619638DB710BF811726FE31B563972517918F40ED503E91B40",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net11.0",
+        "dependsOn": []
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.EFCore.EfCoreDataSource",
+      "exampleId": "Savvyio.Extensions.EFCore.EfCoreDataSource#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "353A8126A561960C00E09277E96DFBF74D9267938D1648533E63B92A2AAF4422",
+      "whitespaceSha256": "353A8126A561960C00E09277E96DFBF74D9267938D1648533E63B92A2AAF4422",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net11.0",
+        "dependsOn": []
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.EFCore.EfCoreDataSourceOptions",
+      "exampleId": "Savvyio.Extensions.EFCore.EfCoreDataSourceOptions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "10100174CD7DEEDA42A529E4AE03346DF8A7A4D3E47AA6253E790E88666752C8",
+      "whitespaceSha256": "10100174CD7DEEDA42A529E4AE03346DF8A7A4D3E47AA6253E790E88666752C8",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net11.0",
+        "dependsOn": []
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.EFCore.EfCoreDbContext",
+      "exampleId": "Savvyio.Extensions.EFCore.EfCoreDbContext#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "D7DE92E1012B5AE08B233382941665147AD983BBDAB985988777F23D29827EF1",
+      "whitespaceSha256": "D7DE92E1012B5AE08B233382941665147AD983BBDAB985988777F23D29827EF1",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net11.0",
+        "dependsOn": []
+      }
+    },
+    {
+      "uid": "Savvyio.Extensions.EFCore.EfCoreRepository`2",
+      "exampleId": "Savvyio.Extensions.EFCore.EfCoreRepository`2#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "D45F50C6439B8FD39997F492F49E0065E833B615133DC6959C86E53DEAE80125",
+      "whitespaceSha256": "D45F50C6439B8FD39997F492F49E0065E833B615133DC6959C86E53DEAE80125",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net11.0",
+        "dependsOn": []
+      }
+    }
+  ]
+}
