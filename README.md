@@ -8,6 +8,8 @@
 
 [![Lines of Code](https://sonarcloud.io/api/project_badges/measure?project=savvyio&metric=ncloc)](https://sonarcloud.io/dashboard?id=savvyio) [![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=savvyio&metric=code_smells)](https://sonarcloud.io/dashboard?id=savvyio) [![Technical Debt](https://sonarcloud.io/api/project_badges/measure?project=savvyio&metric=sqale_index)](https://sonarcloud.io/dashboard?id=savvyio) [![Bugs](https://sonarcloud.io/api/project_badges/measure?project=savvyio&metric=bugs)](https://sonarcloud.io/dashboard?id=savvyio) [![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=savvyio&metric=vulnerabilities)](https://sonarcloud.io/dashboard?id=savvyio) [![Duplicated Lines (%)](https://sonarcloud.io/api/project_badges/measure?project=savvyio&metric=duplicated_lines_density)](https://sonarcloud.io/dashboard?id=savvyio)
 
+[![Greptile: The War on Bugs](https://www.greptile.com/badge.svg)](https://www.greptile.com/?utm_source=oss_badge&utm_medium=readme&utm_campaign=greptile_for_open_source)
+
 ![Savvy I/O Flow](.assets/savvyio.png)
 
 ## ℹ️ About
