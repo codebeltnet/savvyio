@@ -3,44 +3,37 @@ uid: Savvyio.EventDriven.Messaging.InMemoryEventBus
 example:
 - *content
 ---
-`InMemoryEventBus` publishes and drains `IMessage<IIntegrationEvent>` envelopes in the same process without a real broker, making it the test-time substitute for NATS, RabbitMQ, or Azure Queue Storage. The setup requires an integration event wrapped in `IMessage<IIntegrationEvent>` via `IntegrationEventExtensions.ToMessage`; after `PublishAsync`, call `SubscribeAsync` to drain the internal queue and receive the delivered payloads. The expected outcome is that the subscriber callback fires with the original event data so you can assert message-level behavior in isolation.
+`InMemoryEventBus` publishes and drains `IMessage<IIntegrationEvent>` envelopes in the same process without a broker. The example wraps an integration event with `ToMessage`, publishes it, subscribes to drain the queue, and prints the delivered email address.
 
 ```csharp
+// Program.cs
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Savvyio.EventDriven;
 using Savvyio.EventDriven.Messaging;
 using Savvyio.Messaging;
 
-namespace ExampleApp.InMemoryEventBusSample;
-
-public sealed class InMemoryEventBusUsage
+var bus = new InMemoryEventBus();
+var delivered = new List<string>();
+IMessage<IIntegrationEvent> message = new MemberInvitedEvent("jane@example.com")
+    .ToMessage(new Uri("https://api.example.com/invitations"), nameof(MemberInvitedEvent));
+await bus.PublishAsync(message);
+await bus.SubscribeAsync((received, _) =>
 {
-    public InMemoryEventBusUsage()
+    if (received.Data is MemberInvitedEvent invited)
     {
-        RunAsync().GetAwaiter().GetResult();
+        delivered.Add(invited.EmailAddress);
     }
 
-    public string DeliveredEmailAddress { get; private set; } = string.Empty;
+    return Task.CompletedTask;
+});
 
-    private async Task RunAsync()
-    {
-        var bus = new InMemoryEventBus();
-        IMessage<IIntegrationEvent> message = new MemberInvitedEventBusMessage("jane@example.com")
-            .ToMessage(new Uri("https://api.example.com/invitations"), nameof(MemberInvitedEventBusMessage));
+Console.WriteLine($"Delivered={string.Join(",", delivered)}");
 
-        await bus.PublishAsync(message);
-        await bus.SubscribeAsync((received, _) =>
-        {
-            if (received.Data is MemberInvitedEventBusMessage invited)
-            {
-                DeliveredEmailAddress = invited.EmailAddress;
-            }
-
-            return Task.CompletedTask;
-        });
-    }
-}
-
-public sealed record MemberInvitedEventBusMessage(string EmailAddress) : IntegrationEvent;
+public sealed record MemberInvitedEvent(string EmailAddress) : IntegrationEvent;
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="bba01ba05f48fabe119c77e4"><a href="~/run-actions/bba01ba05f48fabe119c77e4/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/bba01ba05f48fabe119c77e4/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

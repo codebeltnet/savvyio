@@ -3,69 +3,82 @@ uid: Savvyio.Extensions.EFCore.EfCoreQueryOptions`1
 example:
 - *content
 ---
-`EfCoreQueryOptions<T>` carries the predicate used by `EfCoreDataStore<T>` read operations. The test creates query options with an active-product predicate, applies it through `FindAllAsync`, and asserts that only the active product is returned.
+`EfCoreQueryOptions<T>` carries the predicate used by `EfCoreDataStore<T>` read operations. The example creates query options with an active-product predicate, applies it through `FindAllAsync`, and confirms that only the active product is returned.
 
 ```csharp
-using System;
+// Program.cs
+using System.Globalization;
 using System.Linq;
+using System.Reflection;
+using System;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.InMemory;
-using Savvyio;
+using Microsoft.EntityFrameworkCore.InMemory.Compatibility;
 using Savvyio.Extensions.EFCore;
-using Xunit;
+using Savvyio;
 
-namespace Savvyio.Extensions.EFCore;
-
-public class EfCoreQueryOptionsTest
+var query = new EfCoreQueryOptions<Product>
 {
-    [Fact]
-    public async Task Predicate_ShouldFilterEntitiesReturnedByFindAllAsync()
+    Predicate = product => product.IsActive
+};
+var options = new EfCoreDataSourceOptions
+{
+    ContextConfigurator = builder => InMemoryDatabase.Use(builder, "catalog-query"),
+    ModelConstructor = modelBuilder => modelBuilder.Entity<Product>().HasKey(product => product.Id)
+};
+using var source = new CatalogDataSource(options);
+var store = new EfCoreDataStore<Product>(source);
+await store.CreateAsync(new Product(Guid.Parse("11111111-1111-1111-1111-111111111111"), "Starter kit", true));
+await store.CreateAsync(new Product(Guid.Parse("22222222-2222-2222-2222-222222222222"), "Desk lamp", false));
+
+var active = await store.FindAllAsync(o => o.Predicate = query.Predicate);
+
+Console.WriteLine(string.Join(",", active.Select(product => product.Name).ToArray()));
+
+public sealed class CatalogDataSource : EfCoreDataSource
+{
+    public CatalogDataSource(EfCoreDataSourceOptions options) : base(options)
     {
-        var query = new EfCoreQueryOptions<Product>
-        {
-            Predicate = product => product.IsActive
-        };
-        var options = new EfCoreDataSourceOptions
-        {
-            ContextConfigurator = builder => builder.UseInMemoryDatabase("catalog-query"),
-            ModelConstructor = modelBuilder => modelBuilder.Entity<Product>().HasKey(product => product.Id)
-        };
-        using var source = new CatalogDataSource(options);
-        var store = new EfCoreDataStore<Product>(source);
-        await store.CreateAsync(new Product(Guid.Parse("11111111-1111-1111-1111-111111111111"), "Starter kit", true));
-        await store.CreateAsync(new Product(Guid.Parse("22222222-2222-2222-2222-222222222222"), "Desk lamp", false));
+    }
+}
 
-        var active = await store.FindAllAsync(o => o.Predicate = query.Predicate);
-
-        Assert.NotNull(query.Predicate);
-        Assert.Equal(new[] { "Starter kit" }, active.Select(product => product.Name).ToArray());
+public sealed class Product : IIdentity<Guid>
+{
+    private Product()
+    {
     }
 
-    public sealed class CatalogDataSource : EfCoreDataSource
+    public Product(Guid id, string name, bool isActive)
     {
-        public CatalogDataSource(EfCoreDataSourceOptions options) : base(options)
-        {
-        }
+        Id = id;
+        Name = name;
+        IsActive = isActive;
     }
 
-    public sealed class Product : IIdentity<Guid>
+    public Guid Id { get; private set; }
+
+    public string Name { get; private set; } = string.Empty;
+
+    public bool IsActive { get; private set; }
+}
+
+public static class InMemoryDatabase
+{
+    public static DbContextOptionsBuilder Use(DbContextOptionsBuilder builder, string databaseName)
     {
-        private Product()
-        {
-        }
+        var assembly = Assembly.Load("Microsoft.EntityFrameworkCore.InMemory");
+        var extensionType = assembly.GetType("Microsoft.EntityFrameworkCore.InMemoryDbContextOptionsExtensions");
+        var method = Array.Find(extensionType.GetMethods(), candidate =>
+            candidate.Name == "UseInMemoryDatabase" &&
+            candidate.GetParameters().Length == 3 &&
+            candidate.GetParameters()[0].ParameterType == typeof(DbContextOptionsBuilder));
+        return (DbContextOptionsBuilder)method.Invoke(null, new object[] { builder, databaseName, null });
+    }
+}
 
-        public Product(Guid id, string name, bool isActive)
-        {
-            Id = id;
-            Name = name;
-            IsActive = isActive;
-        }
-
-        public Guid Id { get; private set; }
-
-        public string Name { get; private set; } = string.Empty;
-
-        public bool IsActive { get; private set; }
+namespace Microsoft.EntityFrameworkCore.InMemory.Compatibility.Marker
+{
+    internal static class PackageReference
+    {
     }
 }
 ```

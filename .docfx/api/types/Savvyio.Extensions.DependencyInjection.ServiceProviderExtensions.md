@@ -40,3 +40,7 @@ public sealed class CapturingLogger : ILogger<HandlerDiscoveryLogCategory>
 }
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="d2c41943d689be3ef12798a0"><a href="~/run-actions/d2c41943d689be3ef12798a0/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/d2c41943d689be3ef12798a0/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+

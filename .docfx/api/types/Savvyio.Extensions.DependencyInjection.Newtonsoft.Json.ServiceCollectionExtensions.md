@@ -3,7 +3,7 @@ uid: Savvyio.Extensions.DependencyInjection.Newtonsoft.Json.ServiceCollectionExt
 example:
 - *content
 ---
-Register `NewtonsoftJsonMarshaller` in the DI container with `AddNewtonsoftJsonMarshaller`.
+Register `NewtonsoftJsonMarshaller` in the DI container with `AddNewtonsoftJsonMarshaller`, configuring Newtonsoft.Json formatting and null-value handling through the options setup callback. The example builds a service provider, resolves the registered `IMarshaller`, serializes an order document with a null note, and prints the formatted JSON to show the configured behavior of the DI registration.
 
 ```csharp
 // Program.cs
@@ -36,3 +36,7 @@ public sealed class OrderDocument
     public string Note { get; set; }
 }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="2fa6f5ea1f3c20bfeb12b521"><a href="~/run-actions/2fa6f5ea1f3c20bfeb12b521/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/2fa6f5ea1f3c20bfeb12b521/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

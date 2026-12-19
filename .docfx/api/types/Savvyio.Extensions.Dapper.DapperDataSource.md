@@ -8,18 +8,37 @@ example:
 ```csharp
 // Program.cs
 using System;
-using Microsoft.Data.Sqlite;
+using System.Data.Common;
+using System.Reflection;
+using Microsoft.Data.Sqlite.Compatibility;
 using Savvyio.Extensions.Dapper;
 
 using var source = new DapperDataSource(new DapperDataSourceOptions
 {
-    ConnectionFactory = () => new SqliteConnection("Data Source=:memory:")
+    ConnectionFactory = () => SqliteProvider.CreateConnection("Data Source=:memory:")
 });
 
 using var transaction = source.BeginTransaction();
 Console.WriteLine($"State={source.State}");
 Console.WriteLine($"Database={source.Database}");
 Console.WriteLine($"IsolationLevel={transaction.IsolationLevel}");
+
+public static class SqliteProvider
+{
+    public static DbConnection CreateConnection(string connectionString)
+    {
+        var assembly = Assembly.Load("Microsoft.Data.Sqlite");
+        var connectionType = assembly.GetType("Microsoft.Data.Sqlite.SqliteConnection");
+        return (DbConnection)Activator.CreateInstance(connectionType, connectionString);
+    }
+}
+
+namespace Microsoft.Data.Sqlite.Compatibility.Marker
+{
+    internal static class PackageReference
+    {
+    }
+}
 ```
 
 <!-- docfx-run-actions:start -->

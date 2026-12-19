@@ -3,31 +3,41 @@ uid: Savvyio.HandlerServiceAssemblyModel
 example:
 - *content
 ---
-`HandlerServiceAssemblyModel` exposes the assembly name and namespace of a discovered handler implementation, populated during the handler discovery phase at startup. Create one by passing the handler implementation type to the constructor. The example creates a model from a concrete handler type and prints the assembly name and namespace.
+`HandlerServiceAssemblyModel` identifies the assembly and namespace that contain discovered handler implementations. The example resolves the descriptor from dependency injection and prints the assembly model summary for a command handler.
 
 ```csharp
+// Program.cs
 using System;
+using System.Linq;
+using Microsoft.Extensions.DependencyInjection;
 using Savvyio;
 using Savvyio.Commands;
+using Savvyio.Extensions.DependencyInjection;
 using Savvyio.Handlers;
 
-namespace ExampleApp;
+var services = new ServiceCollection();
+services.AddSavvyIO(options => options.EnableHandlerServicesDescriptor().AddHandlers(typeof(CreateOrderHandler).Assembly));
+services.AddHandlerServicesDescriptor();
+using var provider = services.BuildServiceProvider();
+var descriptor = provider.GetRequiredService<HandlerServicesDescriptor>();
+var discovery = descriptor.GenerateHandlerDiscoveries().Single(model => model.AbstractionType == nameof(ICommandHandler));
+HandlerServiceAssemblyModel assemblyModel = discovery.Assemblies.Single();
 
-public sealed class HandlerServiceAssemblyModelExample
+Console.WriteLine($"HasAssemblyName={!string.IsNullOrWhiteSpace(assemblyModel.Name)}");
+Console.WriteLine($"Implementations={assemblyModel.Implementations.Count()}");
+
+public sealed class CreateOrderHandler : CommandHandler
 {
-    public void Describe()
+    protected override void RegisterDelegates(IFireForgetRegistry<ICommand> handlers)
     {
-        var model = new HandlerServiceAssemblyModel(typeof(CreateOrderHandler));
-        Console.WriteLine($"Assembly: {model.Name}, Namespace: {model.Namespace}");
+        handlers.Register<CreateOrderCommand>(_ => { });
     }
-}
-
-public sealed class CreateOrderHandler : ICommandHandler
-{
-    public IFireForgetActivator<ICommand> Delegates =>
-        HandlerFactory.CreateFireForget<ICommand>(r => r.Register<CreateOrderCommand>(_ => { }));
 }
 
 public sealed record CreateOrderCommand(string OrderId) : Request, ICommand;
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="d6b92d01ac2afeb82780fbe1"><a href="~/run-actions/d6b92d01ac2afeb82780fbe1/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/d6b92d01ac2afeb82780fbe1/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 

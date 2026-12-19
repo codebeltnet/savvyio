@@ -3,60 +3,52 @@ uid: Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateEntityE
 example:
 - *content
 ---
-`ToTracedDomainEvent` deserializes the stored payload of an `EfCoreTracedAggregateEntity` back into the domain event type. The test creates an entity from an order event, rehydrates it with `ToTracedDomainEvent`, and asserts its order ID and number.
+`ToTracedDomainEvent` deserializes the stored payload of an `EfCoreTracedAggregateEntity` back into the domain event type. The example creates an entity from an order event, rehydrates it with `ToTracedDomainEvent`, and confirms its order ID and number.
 
 ```csharp
-using System;
+// Program.cs
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System;
 using Savvyio.Domain.EventSourcing;
 using Savvyio.Extensions.EFCore.Domain.EventSourcing;
 using Savvyio.Extensions.Text.Json;
 using Savvyio.Handlers;
-using Xunit;
 
-namespace Savvyio.Extensions.EFCore.Domain.EventSourcing;
+var id = Guid.Parse("11111111-1111-1111-1111-111111111111");
+var aggregate = new OrderTimeline(id, "PO-7001");
+var marshaller = new JsonMarshaller();
+var entity = new EfCoreTracedAggregateEntity<OrderTimeline, Guid>(aggregate, aggregate.Events.Single(), marshaller);
+var rehydrated = (OrderPlaced)entity.ToTracedDomainEvent(typeof(OrderPlaced), marshaller);
 
-public class EfCoreTracedAggregateEntityExtensionsTest
+Console.WriteLine(Convert.ToString(rehydrated.OrderId, CultureInfo.InvariantCulture));
+Console.WriteLine(Convert.ToString(rehydrated.OrderNumber, CultureInfo.InvariantCulture));
+
+public sealed class OrderTimeline : TracedAggregateRoot<Guid>
 {
-    [Fact]
-    public void ToTracedDomainEvent_ShouldRehydrateSerializedDomainEvent()
+    public OrderTimeline(Guid id, string orderNumber) : base()
     {
-        var id = Guid.Parse("11111111-1111-1111-1111-111111111111");
-        var aggregate = new OrderTimeline(id, "PO-7001");
-        var marshaller = new JsonMarshaller();
-        var entity = new EfCoreTracedAggregateEntity<OrderTimeline, Guid>(aggregate, aggregate.Events.Single(), marshaller);
-        var rehydrated = (OrderPlaced)entity.ToTracedDomainEvent(typeof(OrderPlaced), marshaller);
-
-        Assert.Equal(id, rehydrated.OrderId);
-        Assert.Equal("PO-7001", rehydrated.OrderNumber);
+        AddEvent(new OrderPlaced(id, orderNumber));
     }
 
-    public sealed class OrderTimeline : TracedAggregateRoot<Guid>
+    private OrderTimeline(Guid id, IEnumerable<ITracedDomainEvent> events) : base(id, events)
     {
-        public OrderTimeline(Guid id, string orderNumber) : base()
-        {
-            AddEvent(new OrderPlaced(id, orderNumber));
-        }
-
-        private OrderTimeline(Guid id, IEnumerable<ITracedDomainEvent> events) : base(id, events)
-        {
-        }
-
-        public string OrderNumber { get; private set; } = string.Empty;
-
-        protected override void RegisterDelegates(IFireForgetRegistry<ITracedDomainEvent> handler)
-        {
-            handler.Register<OrderPlaced>(orderEvent =>
-            {
-                Id = orderEvent.OrderId;
-                OrderNumber = orderEvent.OrderNumber;
-            });
-        }
     }
 
-    public sealed record OrderPlaced(Guid OrderId, string OrderNumber) : TracedDomainEvent;
+    public string OrderNumber { get; private set; } = string.Empty;
+
+    protected override void RegisterDelegates(IFireForgetRegistry<ITracedDomainEvent> handler)
+    {
+        handler.Register<OrderPlaced>(orderEvent =>
+        {
+            Id = orderEvent.OrderId;
+            OrderNumber = orderEvent.OrderNumber;
+        });
+    }
 }
+
+public sealed record OrderPlaced(Guid OrderId, string OrderNumber) : TracedDomainEvent;
 ```
 
 <!-- docfx-run-actions:start -->

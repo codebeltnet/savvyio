@@ -6,6 +6,7 @@ example:
 `AmazonEventBusOptions` configures the AWS endpoint, source queue, and receive polling behavior for an SNS/SQS event bus. The example sets the queue URL and timeouts, validates the options, and prints the resulting values.
 
 ```csharp
+// Program.cs
 using System;
 using Savvyio.Extensions.SimpleQueueService.EventDriven;
 

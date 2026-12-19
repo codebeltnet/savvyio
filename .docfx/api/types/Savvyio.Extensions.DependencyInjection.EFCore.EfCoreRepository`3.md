@@ -3,64 +3,78 @@ uid: Savvyio.Extensions.DependencyInjection.EFCore.EfCoreRepository`3
 example:
 - *content
 ---
-`EfCoreRepository<TEntity, TKey, TMarker>` registers a marked persistent repository over an EF Core data source. The test resolves the marked repository, adds a product, saves the source, loads the product by ID, and asserts its name.
+`EfCoreRepository<TEntity, TKey, TMarker>` registers a marked persistent repository over an EF Core data source. The example resolves the marked repository, adds a product, saves the source, loads the product by ID, and confirms its name.
 
 ```csharp
-using System;
+// Program.cs
+using System.Globalization;
+using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
+using System;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.InMemory;
+using Microsoft.EntityFrameworkCore.InMemory.Compatibility;
 using Microsoft.Extensions.DependencyInjection;
-using Savvyio;
 using Savvyio.Extensions.DependencyInjection.EFCore;
-using Xunit;
+using Savvyio;
 
-namespace Savvyio.Extensions.DependencyInjection.EFCore;
-
-public class EfCoreRepositoryTest
+var services = new ServiceCollection();
+services.AddEfCoreDataSource<CatalogMarker>(options =>
 {
-    [Fact]
-    public async Task AddEfCoreRepository_ShouldResolveMarkedRepositoryAndPersistEntity()
-    {
-        var services = new ServiceCollection();
-        services.AddEfCoreDataSource<CatalogMarker>(options =>
-        {
-            options.ContextConfigurator = builder => builder.UseInMemoryDatabase("di-repository");
-            options.ModelConstructor = modelBuilder => modelBuilder.Entity<Product>().HasKey(product => product.Id);
-        });
-        services.AddEfCoreRepository<Product, Guid, CatalogMarker>();
-        using var provider = services.BuildServiceProvider();
-        var repository = provider.GetRequiredService<Savvyio.Extensions.DependencyInjection.Domain.IPersistentRepository<Product, Guid, CatalogMarker>>();
-        var source = provider.GetRequiredService<IEfCoreDataSource<CatalogMarker>>();
-        var id = Guid.Parse("99999999-9999-9999-9999-999999999999");
-        repository.Add(new Product(id, "Starter kit"));
-        await source.SaveChangesAsync();
+    options.ContextConfigurator = builder => InMemoryDatabase.Use(builder, "di-repository");
+    options.ModelConstructor = modelBuilder => modelBuilder.Entity<Product>().HasKey(product => product.Id);
+});
+services.AddEfCoreRepository<Product, Guid, CatalogMarker>();
+using var provider = services.BuildServiceProvider();
+var repository = provider.GetRequiredService<Savvyio.Extensions.DependencyInjection.Domain.IPersistentRepository<Product, Guid, CatalogMarker>>();
+var source = provider.GetRequiredService<IEfCoreDataSource<CatalogMarker>>();
+var id = Guid.Parse("99999999-9999-9999-9999-999999999999");
+repository.Add(new Product(id, "Starter kit"));
+await source.SaveChangesAsync();
 
-        var stored = await repository.GetByIdAsync(id);
+var stored = await repository.GetByIdAsync(id);
 
-        Assert.NotNull(stored);
-        Assert.Equal("Starter kit", stored!.Name);
-    }
+Console.WriteLine(Convert.ToString(stored!.Name, CultureInfo.InvariantCulture));
 
-    public sealed class CatalogMarker
+public sealed class CatalogMarker
+{
+}
+
+public sealed class Product : IIdentity<Guid>
+{
+    private Product()
     {
     }
 
-    public sealed class Product : IIdentity<Guid>
+    public Product(Guid id, string name)
     {
-        private Product()
-        {
-        }
+        Id = id;
+        Name = name;
+    }
 
-        public Product(Guid id, string name)
-        {
-            Id = id;
-            Name = name;
-        }
+    public Guid Id { get; private set; }
 
-        public Guid Id { get; private set; }
+    public string Name { get; private set; } = string.Empty;
+}
 
-        public string Name { get; private set; } = string.Empty;
+public static class InMemoryDatabase
+{
+    public static DbContextOptionsBuilder Use(DbContextOptionsBuilder builder, string databaseName)
+    {
+        var assembly = Assembly.Load("Microsoft.EntityFrameworkCore.InMemory");
+        var extensionType = assembly.GetType("Microsoft.EntityFrameworkCore.InMemoryDbContextOptionsExtensions");
+        var method = Array.Find(extensionType.GetMethods(), candidate =>
+            candidate.Name == "UseInMemoryDatabase" &&
+            candidate.GetParameters().Length == 3 &&
+            candidate.GetParameters()[0].ParameterType == typeof(DbContextOptionsBuilder));
+        return (DbContextOptionsBuilder)method.Invoke(null, new object[] { builder, databaseName, null });
+    }
+}
+
+namespace Microsoft.EntityFrameworkCore.InMemory.Compatibility.Marker
+{
+    internal static class PackageReference
+    {
     }
 }
 ```

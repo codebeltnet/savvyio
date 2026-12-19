@@ -6,6 +6,7 @@ example:
 `AzureCommandQueue` sends and receives `IMessage<ICommand>` envelopes through Azure Queue Storage. The example configures the development storage emulator, constructs the queue with a `JsonMarshaller`, and verifies its channel and health check target.
 
 ```csharp
+// Program.cs
 using System;
 using Savvyio.Commands;
 using Savvyio.Extensions.QueueStorage;

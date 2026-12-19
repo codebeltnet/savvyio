@@ -38,3 +38,7 @@ Console.WriteLine($"ConsumerName={options.ConsumerName}");
 public sealed class AccountMarker { }
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="6c09d60635438bc931032d6c"><a href="~/run-actions/6c09d60635438bc931032d6c/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/6c09d60635438bc931032d6c/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+

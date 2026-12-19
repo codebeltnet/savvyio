@@ -90,3 +90,7 @@ public sealed record CreateOrderCommand(string OrderId) : Command;
 
 public sealed record OrderPlacedEvent(string OrderId) : IntegrationEvent;
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="a70b3c76a6c3f5d578222441"><a href="~/run-actions/a70b3c76a6c3f5d578222441/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/a70b3c76a6c3f5d578222441/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

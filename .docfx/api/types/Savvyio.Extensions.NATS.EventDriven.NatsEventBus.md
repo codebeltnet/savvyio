@@ -6,6 +6,7 @@ example:
 `NatsEventBus` publishes and subscribes to `IMessage<IIntegrationEvent>` envelopes through NATS JetStream. The example configures the NATS URL and subject, constructs the bus with a `JsonMarshaller`, and verifies its publish-subscribe channel assignment.
 
 ```csharp
+// Program.cs
 using System;
 using Savvyio.EventDriven;
 using Savvyio.Extensions.NATS.EventDriven;

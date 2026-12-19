@@ -3,41 +3,34 @@ uid: Savvyio.Extensions.Newtonsoft.Json.NewtonsoftJsonMarshaller
 example:
 - *content
 ---
-`NewtonsoftJsonMarshaller` serializes and deserializes Savvy I/O requests through streams. The test creates an indented marshaller, serializes a `ShipOrderCommand`, deserializes it back through the marshaller, and asserts the restored order ID and indentation.
+`NewtonsoftJsonMarshaller` serializes and deserializes Savvy I/O requests through streams. The example creates an indented marshaller, serializes a `ShipOrderCommand`, deserializes it back through the marshaller, and confirms the restored order ID and indentation.
 
 ```csharp
-using System;
+// Program.cs
+using System.Globalization;
 using System.IO;
+using System.Linq;
+using System;
 using Newtonsoft.Json;
-using Savvyio;
 using Savvyio.Extensions.Newtonsoft.Json;
-using Xunit;
+using Savvyio;
 
-namespace Savvyio.Extensions.Newtonsoft.Json;
-
-public class NewtonsoftJsonMarshallerTest
+var marshaller = NewtonsoftJsonMarshaller.Create(options =>
 {
-    [Fact]
-    public void SerializeAndDeserialize_ShouldHonorConfiguredFormatting()
-    {
-        var marshaller = NewtonsoftJsonMarshaller.Create(options =>
-        {
-            options.Settings.Formatting = Formatting.Indented;
-        });
-        var command = new ShipOrderCommand("SO-42");
+    options.Settings.Formatting = Formatting.Indented;
+});
+var command = new ShipOrderCommand("SO-42");
 
-        using var serializeStream = marshaller.Serialize(command);
-        using var reader = new StreamReader(serializeStream);
-        var json = reader.ReadToEnd();
-        using var deserializeStream = marshaller.Serialize(command);
-        var roundTripped = marshaller.Deserialize<ShipOrderCommand>(deserializeStream);
+using var serializeStream = marshaller.Serialize(command);
+using var reader = new StreamReader(serializeStream);
+var json = reader.ReadToEnd();
+using var deserializeStream = marshaller.Serialize(command);
+var roundTripped = marshaller.Deserialize<ShipOrderCommand>(deserializeStream);
 
-        Assert.Equal("SO-42", roundTripped.OrderId);
-        Assert.Contains(Environment.NewLine, json);
-    }
+Console.WriteLine(Convert.ToString(roundTripped.OrderId, CultureInfo.InvariantCulture));
+Console.WriteLine(json);
 
-    public sealed record ShipOrderCommand(string OrderId) : Request;
-}
+public sealed record ShipOrderCommand(string OrderId) : Request;
 ```
 
 <!-- docfx-run-actions:start -->

@@ -6,6 +6,7 @@ example:
 `AmazonCommandQueue` sends and receives commands through Amazon SQS. The example configures anonymous credentials and a region endpoint, constructs the queue with a `JsonMarshaller`, and verifies its channel and health check target.
 
 ```csharp
+// Program.cs
 using System;
 using Savvyio.Commands;
 using Savvyio.Extensions.SimpleQueueService;

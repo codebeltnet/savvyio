@@ -3,68 +3,81 @@ uid: Savvyio.Extensions.DependencyInjection.EFCore.ServiceCollectionExtensions
 example:
 - *content
 ---
-`AddEfCoreDataSource`, `AddEfCoreDataStore`, and `AddEfCoreRepository` register the EF Core services for a shared context. The test registers all three, adds a product through the repository, saves the source, and asserts the store and repository can read it.
+`AddEfCoreDataSource`, `AddEfCoreDataStore`, and `AddEfCoreRepository` register the EF Core services for a shared context. The example registers all three, adds a product through the repository, saves the source, and confirms the store and repository can read it.
 
 ```csharp
-using System;
+// Program.cs
+using System.Globalization;
+using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
+using System;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.InMemory;
+using Microsoft.EntityFrameworkCore.InMemory.Compatibility;
 using Microsoft.Extensions.DependencyInjection;
-using Savvyio;
 using Savvyio.Data;
 using Savvyio.Domain;
 using Savvyio.Extensions.DependencyInjection.EFCore;
 using Savvyio.Extensions.EFCore;
-using Xunit;
+using Savvyio;
 
-namespace Savvyio.Extensions.DependencyInjection.EFCore;
-
-public class ServiceCollectionExtensionsTest
+var services = new ServiceCollection();
+services.AddEfCoreDataSource(options =>
 {
-    [Fact]
-    public async Task AddEfCoreServices_ShouldResolveSourceStoreAndRepositoryForSameEntity()
+    options.ContextConfigurator = builder => InMemoryDatabase.Use(builder, "di-efcore-extensions");
+    options.ModelConstructor = modelBuilder => modelBuilder.Entity<Product>().HasKey(product => product.Id);
+});
+services.AddEfCoreDataStore<Product>();
+services.AddEfCoreRepository<Product, Guid>();
+using var provider = services.BuildServiceProvider();
+var source = provider.GetRequiredService<IEfCoreDataSource>();
+var store = provider.GetRequiredService<IPersistentDataStore<Product, EfCoreQueryOptions<Product>>>();
+var repository = provider.GetRequiredService<IPersistentRepository<Product, Guid>>();
+var id = Guid.Parse("AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA");
+repository.Add(new Product(id, "Starter kit"));
+await source.SaveChangesAsync();
+
+var fromStore = await store.GetByIdAsync(id);
+var fromRepository = await repository.GetByIdAsync(id);
+
+Console.WriteLine(Convert.ToString(fromStore!.Name, CultureInfo.InvariantCulture));
+Console.WriteLine(Convert.ToString(fromRepository!.Name, CultureInfo.InvariantCulture));
+
+public sealed class Product : IIdentity<Guid>
+{
+    private Product()
     {
-        var services = new ServiceCollection();
-        services.AddEfCoreDataSource(options =>
-        {
-            options.ContextConfigurator = builder => builder.UseInMemoryDatabase("di-efcore-extensions");
-            options.ModelConstructor = modelBuilder => modelBuilder.Entity<Product>().HasKey(product => product.Id);
-        });
-        services.AddEfCoreDataStore<Product>();
-        services.AddEfCoreRepository<Product, Guid>();
-        using var provider = services.BuildServiceProvider();
-        var source = provider.GetRequiredService<IEfCoreDataSource>();
-        var store = provider.GetRequiredService<IPersistentDataStore<Product, EfCoreQueryOptions<Product>>>();
-        var repository = provider.GetRequiredService<IPersistentRepository<Product, Guid>>();
-        var id = Guid.Parse("AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA");
-        repository.Add(new Product(id, "Starter kit"));
-        await source.SaveChangesAsync();
-
-        var fromStore = await store.GetByIdAsync(id);
-        var fromRepository = await repository.GetByIdAsync(id);
-
-        Assert.NotNull(fromStore);
-        Assert.NotNull(fromRepository);
-        Assert.Equal("Starter kit", fromStore!.Name);
-        Assert.Equal("Starter kit", fromRepository!.Name);
     }
 
-    public sealed class Product : IIdentity<Guid>
+    public Product(Guid id, string name)
     {
-        private Product()
-        {
-        }
+        Id = id;
+        Name = name;
+    }
 
-        public Product(Guid id, string name)
-        {
-            Id = id;
-            Name = name;
-        }
+    public Guid Id { get; private set; }
 
-        public Guid Id { get; private set; }
+    public string Name { get; private set; } = string.Empty;
+}
 
-        public string Name { get; private set; } = string.Empty;
+public static class InMemoryDatabase
+{
+    public static DbContextOptionsBuilder Use(DbContextOptionsBuilder builder, string databaseName)
+    {
+        var assembly = Assembly.Load("Microsoft.EntityFrameworkCore.InMemory");
+        var extensionType = assembly.GetType("Microsoft.EntityFrameworkCore.InMemoryDbContextOptionsExtensions");
+        var method = Array.Find(extensionType.GetMethods(), candidate =>
+            candidate.Name == "UseInMemoryDatabase" &&
+            candidate.GetParameters().Length == 3 &&
+            candidate.GetParameters()[0].ParameterType == typeof(DbContextOptionsBuilder));
+        return (DbContextOptionsBuilder)method.Invoke(null, new object[] { builder, databaseName, null });
+    }
+}
+
+namespace Microsoft.EntityFrameworkCore.InMemory.Compatibility.Marker
+{
+    internal static class PackageReference
+    {
     }
 }
 ```

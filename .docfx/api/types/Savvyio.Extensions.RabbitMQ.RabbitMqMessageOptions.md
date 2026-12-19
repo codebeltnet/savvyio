@@ -6,6 +6,7 @@ example:
 `RabbitMqMessageOptions` holds the AMQP URL and message persistence shared by RabbitMQ queues and event buses. The example sets both values, validates the options, and prints the configured endpoint and persistence flag.
 
 ```csharp
+// Program.cs
 using System;
 using Savvyio.Extensions.RabbitMQ;
 

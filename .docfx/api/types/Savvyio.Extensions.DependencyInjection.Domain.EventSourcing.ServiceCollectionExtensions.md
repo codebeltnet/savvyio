@@ -71,6 +71,10 @@ public sealed class OrderHistoryRepository : ITracedAggregateRepository
 }
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="99893237118458f3abd6def9"><a href="~/run-actions/99893237118458f3abd6def9/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/99893237118458f3abd6def9/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+
 
 
 

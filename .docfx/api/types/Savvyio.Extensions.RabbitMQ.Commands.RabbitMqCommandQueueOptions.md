@@ -6,6 +6,7 @@ example:
 `RabbitMqCommandQueueOptions` configures the AMQP URL, queue durability, message persistence, and acknowledgement mode for command delivery. The example validates the options and prints the resulting queue settings.
 
 ```csharp
+// Program.cs
 using System;
 using Savvyio.Extensions.RabbitMQ.Commands;
 

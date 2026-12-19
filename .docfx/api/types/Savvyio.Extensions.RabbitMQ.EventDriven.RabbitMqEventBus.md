@@ -6,6 +6,7 @@ example:
 `RabbitMqEventBus` publishes and subscribes to integration events through RabbitMQ. The example configures an exchange with persistent messages, constructs the bus with a `JsonMarshaller`, and verifies its publish-subscribe channel assignment.
 
 ```csharp
+// Program.cs
 using System;
 using Savvyio.EventDriven;
 using Savvyio.Extensions.RabbitMQ.EventDriven;

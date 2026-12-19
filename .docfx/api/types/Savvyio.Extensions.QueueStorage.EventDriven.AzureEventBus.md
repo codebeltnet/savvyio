@@ -6,6 +6,7 @@ example:
 `AzureEventBus` publishes integration events through Azure Event Grid and receives them through Azure Queue Storage. The example configures both clients, constructs the bus with a `JsonMarshaller`, and verifies its channel and topic endpoint health target.
 
 ```csharp
+// Program.cs
 using System;
 using Savvyio.EventDriven;
 using Savvyio.Extensions.QueueStorage;

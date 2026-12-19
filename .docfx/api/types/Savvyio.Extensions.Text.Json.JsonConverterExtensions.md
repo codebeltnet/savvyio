@@ -3,54 +3,50 @@ uid: Savvyio.Extensions.Text.Json.JsonConverterExtensions
 example:
 - *content
 ---
-`JsonConverterExtensions` adds the Savvy I/O converters to `JsonSerializerOptions.Converters` through chained calls. The test registers all six converters, round-trips a message with a command payload, and asserts the converter count and restored message.
+`JsonConverterExtensions` adds the Savvy I/O converters to `JsonSerializerOptions.Converters` through chained calls. The example registers all six converters, round-trips a message with a command payload, and confirms the converter count and restored message.
 
 ```csharp
-using System;
-using System.Text.Json;
+// Program.cs
+using System.Globalization;
+using System.Linq;
 using System.Text.Json.Serialization;
-using Savvyio;
+using System.Text.Json;
+using System;
 using Savvyio.Extensions.Text.Json;
 using Savvyio.Messaging;
-using Xunit;
+using Savvyio;
 
-namespace Savvyio.Extensions.Text.Json;
-
-public class JsonConverterExtensionsTest
+var options = new JsonSerializerOptions
 {
-    [Fact]
-    public void AddConverters_ShouldRegisterAllSavvyioConvertersForMessageRoundTrip()
-    {
-        var options = new JsonSerializerOptions
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-        };
-        options.Converters.RemoveAllOf<JsonConverter>();
-        options.Converters.RemoveAllOf(typeof(JsonConverter));
-        options.Converters.AddMetadataDictionaryConverter();
-        options.Converters.AddMessageConverter();
-        options.Converters.AddRequestConverter();
-        options.Converters.AddSingleValueObjectConverter();
-        options.Converters.AddDateTimeConverter();
-        options.Converters.AddDateTimeOffsetConverter();
-        var message = new Message<PlaceOrderCommand>(
-            "msg-001",
-            new Uri("urn:orders"),
-            nameof(PlaceOrderCommand),
-            new PlaceOrderCommand("SO-42"),
-            new DateTime(2026, 3, 15, 9, 30, 0, DateTimeKind.Utc));
+    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+};
+options.Converters.RemoveAllOf<JsonConverter>();
+options.Converters.RemoveAllOf(typeof(JsonConverter));
+options.Converters.AddMetadataDictionaryConverter();
+options.Converters.AddMessageConverter();
+options.Converters.AddRequestConverter();
+options.Converters.AddSingleValueObjectConverter();
+options.Converters.AddDateTimeConverter();
+options.Converters.AddDateTimeOffsetConverter();
+var message = new Message<PlaceOrderCommand>(
+    "msg-001",
+    new Uri("urn:orders"),
+    nameof(PlaceOrderCommand),
+    new PlaceOrderCommand("SO-42"),
+    new DateTime(2026, 3, 15, 9, 30, 0, DateTimeKind.Utc));
 
-        var json = JsonSerializer.Serialize(message, options);
-        var restored = JsonSerializer.Deserialize<Message<PlaceOrderCommand>>(json, options);
+var json = JsonSerializer.Serialize(message, options);
+var restored = JsonSerializer.Deserialize<Message<PlaceOrderCommand>>(json, options);
 
-        Assert.Equal(6, options.Converters.Count);
-        Assert.Contains("SO-42", json);
-        Assert.NotNull(restored);
-        Assert.Equal("msg-001", restored!.Id);
-        Assert.Equal("SO-42", restored.Data.OrderId);
-    }
+Console.WriteLine(Convert.ToString(options.Converters.Count, CultureInfo.InvariantCulture));
+Console.WriteLine(json);
+Console.WriteLine(Convert.ToString(restored!.Id, CultureInfo.InvariantCulture));
+Console.WriteLine(Convert.ToString(restored.Data.OrderId, CultureInfo.InvariantCulture));
 
-    public sealed record PlaceOrderCommand(string OrderId) : IRequest;
-}
+public sealed record PlaceOrderCommand(string OrderId) : IRequest;
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="856528d3ef3dceccb4231bc4"><a href="~/run-actions/856528d3ef3dceccb4231bc4/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/856528d3ef3dceccb4231bc4/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
 

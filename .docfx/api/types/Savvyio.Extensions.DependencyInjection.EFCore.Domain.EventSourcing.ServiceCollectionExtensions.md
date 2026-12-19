@@ -3,78 +3,92 @@ uid: Savvyio.Extensions.DependencyInjection.EFCore.Domain.EventSourcing.ServiceC
 example:
 - *content
 ---
-`AddEfCoreTracedAggregateRepository` wires a traced aggregate repository and its data source into dependency injection. The test registers the services, stores an order timeline through the resolved repository, loads it by ID, and asserts the restored state.
+`AddEfCoreTracedAggregateRepository` wires a traced aggregate repository and its data source into dependency injection. The example registers the services, stores an order timeline through the resolved repository, loads it by ID, and confirms the restored state.
 
 ```csharp
-using System;
+// Program.cs
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
+using System;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.InMemory;
+using Microsoft.EntityFrameworkCore.InMemory.Compatibility;
 using Microsoft.Extensions.DependencyInjection;
 using Savvyio.Domain.EventSourcing;
-using Savvyio.Extensions.DependencyInjection;
-using Savvyio.Extensions.DependencyInjection.EFCore;
 using Savvyio.Extensions.DependencyInjection.EFCore.Domain.EventSourcing;
-using Savvyio.Extensions.EFCore;
+using Savvyio.Extensions.DependencyInjection.EFCore;
+using Savvyio.Extensions.DependencyInjection;
 using Savvyio.Extensions.EFCore.Domain.EventSourcing;
+using Savvyio.Extensions.EFCore;
 using Savvyio.Extensions.Text.Json;
 using Savvyio.Handlers;
-using Xunit;
 
-namespace Savvyio.Extensions.DependencyInjection.EFCore.Domain.EventSourcing;
-
-public class ServiceCollectionExtensionsTest
+var services = new ServiceCollection();
+services.AddMarshaller<JsonMarshaller>();
+services.AddEfCoreDataSource(options =>
 {
-    [Fact]
-    public async Task AddEfCoreTracedAggregateRepository_ShouldStoreAndLoadTracedAggregate()
+    options.ContextConfigurator = builder => InMemoryDatabase.Use(builder, "di-traced-extensions");
+    options.ModelConstructor = modelBuilder => modelBuilder.AddEventSourcing<OrderTimeline, Guid>();
+});
+services.AddEfCoreTracedAggregateRepository<OrderTimeline, Guid>();
+using var provider = services.BuildServiceProvider();
+var repository = provider.GetRequiredService<ITracedAggregateRepository<OrderTimeline, Guid>>();
+var source = provider.GetRequiredService<IEfCoreDataSource>();
+var id = Guid.Parse("44444444-4444-4444-4444-444444444444");
+repository.Add(new OrderTimeline(id, "PO-3004"));
+await source.SaveChangesAsync();
+
+var loaded = await repository.GetByIdAsync(id);
+
+Console.WriteLine(Convert.ToString(loaded!.OrderNumber, CultureInfo.InvariantCulture));
+Console.WriteLine(Convert.ToString(loaded.Version, CultureInfo.InvariantCulture));
+
+public sealed class OrderTimeline : TracedAggregateRoot<Guid>
+{
+    public OrderTimeline(Guid id, string orderNumber) : base()
     {
-        var services = new ServiceCollection();
-        services.AddMarshaller<JsonMarshaller>();
-        services.AddEfCoreDataSource(options =>
+        AddEvent(new OrderPlaced(id, orderNumber));
+    }
+
+    private OrderTimeline(Guid id, IEnumerable<ITracedDomainEvent> events) : base(id, events)
+    {
+    }
+
+    public string OrderNumber { get; private set; } = string.Empty;
+
+    protected override void RegisterDelegates(IFireForgetRegistry<ITracedDomainEvent> handler)
+    {
+        handler.Register<OrderPlaced>(orderEvent =>
         {
-            options.ContextConfigurator = builder => builder.UseInMemoryDatabase("di-traced-extensions");
-            options.ModelConstructor = modelBuilder => modelBuilder.AddEventSourcing<OrderTimeline, Guid>();
+            Id = orderEvent.OrderId;
+            OrderNumber = orderEvent.OrderNumber;
         });
-        services.AddEfCoreTracedAggregateRepository<OrderTimeline, Guid>();
-        using var provider = services.BuildServiceProvider();
-        var repository = provider.GetRequiredService<ITracedAggregateRepository<OrderTimeline, Guid>>();
-        var source = provider.GetRequiredService<IEfCoreDataSource>();
-        var id = Guid.Parse("44444444-4444-4444-4444-444444444444");
-        repository.Add(new OrderTimeline(id, "PO-3004"));
-        await source.SaveChangesAsync();
-
-        var loaded = await repository.GetByIdAsync(id);
-
-        Assert.NotNull(loaded);
-        Assert.Equal("PO-3004", loaded!.OrderNumber);
-        Assert.Equal(1L, loaded.Version);
     }
+}
 
-    public sealed class OrderTimeline : TracedAggregateRoot<Guid>
+public sealed record OrderPlaced(Guid OrderId, string OrderNumber) : TracedDomainEvent;
+
+public static class InMemoryDatabase
+{
+    public static DbContextOptionsBuilder Use(DbContextOptionsBuilder builder, string databaseName)
     {
-        public OrderTimeline(Guid id, string orderNumber) : base()
-        {
-            AddEvent(new OrderPlaced(id, orderNumber));
-        }
-
-        private OrderTimeline(Guid id, IEnumerable<ITracedDomainEvent> events) : base(id, events)
-        {
-        }
-
-        public string OrderNumber { get; private set; } = string.Empty;
-
-        protected override void RegisterDelegates(IFireForgetRegistry<ITracedDomainEvent> handler)
-        {
-            handler.Register<OrderPlaced>(orderEvent =>
-            {
-                Id = orderEvent.OrderId;
-                OrderNumber = orderEvent.OrderNumber;
-            });
-        }
+        var assembly = Assembly.Load("Microsoft.EntityFrameworkCore.InMemory");
+        var extensionType = assembly.GetType("Microsoft.EntityFrameworkCore.InMemoryDbContextOptionsExtensions");
+        var method = Array.Find(extensionType.GetMethods(), candidate =>
+            candidate.Name == "UseInMemoryDatabase" &&
+            candidate.GetParameters().Length == 3 &&
+            candidate.GetParameters()[0].ParameterType == typeof(DbContextOptionsBuilder));
+        return (DbContextOptionsBuilder)method.Invoke(null, new object[] { builder, databaseName, null });
     }
+}
 
-    public sealed record OrderPlaced(Guid OrderId, string OrderNumber) : TracedDomainEvent;
+namespace Microsoft.EntityFrameworkCore.InMemory.Compatibility.Marker
+{
+    internal static class PackageReference
+    {
+    }
 }
 ```
 

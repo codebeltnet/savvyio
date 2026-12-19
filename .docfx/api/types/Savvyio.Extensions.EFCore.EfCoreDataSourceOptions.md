@@ -3,58 +3,71 @@ uid: Savvyio.Extensions.EFCore.EfCoreDataSourceOptions
 example:
 - *content
 ---
-`EfCoreDataSourceOptions` configures how `EfCoreDataSource` builds its `DbContext` model and provider. The test configures an in-memory provider with a required product name, inspects the built model, and asserts the provider, entity type, and required property.
+`EfCoreDataSourceOptions` configures how `EfCoreDataSource` builds its `DbContext` model and provider. The example configures an in-memory provider with a required product name, inspects the built model, and confirms the provider, entity type, and required property.
 
 ```csharp
+// Program.cs
+using System.Globalization;
+using System.Linq;
+using System.Reflection;
 using System;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.InMemory;
-using Savvyio;
+using Microsoft.EntityFrameworkCore.InMemory.Compatibility;
 using Savvyio.Extensions.EFCore;
-using Xunit;
+using Savvyio;
 
-namespace Savvyio.Extensions.EFCore;
-
-public class EfCoreDataSourceOptionsTest
+var options = new EfCoreDataSourceOptions
 {
-    [Fact]
-    public void ModelConstructor_ShouldConfigureModelWithRequiredProperties()
+    ContextConfigurator = builder => InMemoryDatabase.Use(builder, "catalog-options"),
+    ModelConstructor = modelBuilder =>
     {
-        var options = new EfCoreDataSourceOptions
-        {
-            ContextConfigurator = builder => builder.UseInMemoryDatabase("catalog-options"),
-            ModelConstructor = modelBuilder =>
-            {
-                modelBuilder.Entity<Product>().HasKey(product => product.Id);
-                modelBuilder.Entity<Product>().Property(product => product.Name).IsRequired();
-            }
-        };
-        using var source = new EfCoreDataSource(options);
-        var entityType = source.DbContext.Model.FindEntityType(typeof(Product));
+        modelBuilder.Entity<Product>().HasKey(product => product.Id);
+        modelBuilder.Entity<Product>().Property(product => product.Name).IsRequired();
+    }
+};
+using var source = new EfCoreDataSource(options);
+var entityType = source.DbContext.Model.FindEntityType(typeof(Product));
 
-        Assert.NotNull(entityType);
-        var nameProperty = entityType!.FindProperty(nameof(Product.Name));
-        Assert.NotNull(nameProperty);
-        Assert.Equal("Microsoft.EntityFrameworkCore.InMemory", source.DbContext.Database.ProviderName);
-        Assert.Equal(typeof(Product), entityType.ClrType);
-        Assert.False(nameProperty!.IsNullable);
+var nameProperty = entityType!.FindProperty(nameof(Product.Name));
+Console.WriteLine(Convert.ToString(source.DbContext.Database.ProviderName, CultureInfo.InvariantCulture));
+Console.WriteLine(Convert.ToString(entityType.ClrType, CultureInfo.InvariantCulture));
+Console.WriteLine(!(nameProperty!.IsNullable));
+
+public sealed class Product : IIdentity<Guid>
+{
+    private Product()
+    {
     }
 
-    public sealed class Product : IIdentity<Guid>
+    public Product(Guid id, string name)
     {
-        private Product()
-        {
-        }
+        Id = id;
+        Name = name;
+    }
 
-        public Product(Guid id, string name)
-        {
-            Id = id;
-            Name = name;
-        }
+    public Guid Id { get; private set; }
 
-        public Guid Id { get; private set; }
+    public string Name { get; private set; } = string.Empty;
+}
 
-        public string Name { get; private set; } = string.Empty;
+public static class InMemoryDatabase
+{
+    public static DbContextOptionsBuilder Use(DbContextOptionsBuilder builder, string databaseName)
+    {
+        var assembly = Assembly.Load("Microsoft.EntityFrameworkCore.InMemory");
+        var extensionType = assembly.GetType("Microsoft.EntityFrameworkCore.InMemoryDbContextOptionsExtensions");
+        var method = Array.Find(extensionType.GetMethods(), candidate =>
+            candidate.Name == "UseInMemoryDatabase" &&
+            candidate.GetParameters().Length == 3 &&
+            candidate.GetParameters()[0].ParameterType == typeof(DbContextOptionsBuilder));
+        return (DbContextOptionsBuilder)method.Invoke(null, new object[] { builder, databaseName, null });
+    }
+}
+
+namespace Microsoft.EntityFrameworkCore.InMemory.Compatibility.Marker
+{
+    internal static class PackageReference
+    {
     }
 }
 ```

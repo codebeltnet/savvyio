@@ -6,6 +6,7 @@ example:
 `AddAmazonCommandQueue` and `AddAmazonEventBus` register non-generic AWS SQS and SNS services in dependency injection. The example configures both with anonymous credentials, resolves the queue and bus, and prints their source queue URLs.
 
 ```csharp
+// Program.cs
 using System;
 using Microsoft.Extensions.DependencyInjection;
 using Savvyio.Extensions.DependencyInjection;

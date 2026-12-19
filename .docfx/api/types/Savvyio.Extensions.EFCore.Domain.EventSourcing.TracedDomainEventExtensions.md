@@ -3,31 +3,25 @@ uid: Savvyio.Extensions.EFCore.Domain.EventSourcing.TracedDomainEventExtensions
 example:
 - *content
 ---
-`ToByteArray` serializes a traced domain event with the supplied marshaller. The test serializes an order event and asserts that the payload is non-empty and contains the serialized order number.
+`ToByteArray` serializes a traced domain event with the supplied marshaller. The example serializes an order event and confirms that the payload is non-empty and contains the serialized order number.
 
 ```csharp
+// Program.cs
+using System.Globalization;
+using System.Linq;
 using System.Text;
+using System;
 using Savvyio.Domain.EventSourcing;
 using Savvyio.Extensions.EFCore.Domain.EventSourcing;
 using Savvyio.Extensions.Text.Json;
-using Xunit;
 
-namespace Savvyio.Extensions.EFCore.Domain.EventSourcing;
+var domainEvent = new OrderPlaced("PO-9001");
+var payload = domainEvent.ToByteArray(new JsonMarshaller());
 
-public class TracedDomainEventExtensionsTest
-{
-    [Fact]
-    public void ToByteArray_ShouldSerializeTracedDomainEventPayload()
-    {
-        var domainEvent = new OrderPlaced("PO-9001");
-        var payload = domainEvent.ToByteArray(new JsonMarshaller());
+Console.WriteLine(payload.Any());
+Console.WriteLine(Encoding.UTF8.GetString(payload));
 
-        Assert.NotEmpty(payload);
-        Assert.Contains("PO-9001", Encoding.UTF8.GetString(payload));
-    }
-
-    public sealed record OrderPlaced(string OrderNumber) : TracedDomainEvent;
-}
+public sealed record OrderPlaced(string OrderNumber) : TracedDomainEvent;
 ```
 
 <!-- docfx-run-actions:start -->

@@ -6,6 +6,7 @@ example:
 `NatsCommandQueue` publishes and receives `IMessage<ICommand>` envelopes through NATS JetStream. The example configures stream and consumer options, constructs the queue with a `JsonMarshaller`, and verifies its command channel assignment.
 
 ```csharp
+// Program.cs
 using System;
 using Savvyio.Commands;
 using Savvyio.Extensions.NATS.Commands;

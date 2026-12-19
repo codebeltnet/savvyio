@@ -3,68 +3,81 @@ uid: Savvyio.Extensions.DependencyInjection.EFCore.Domain.EfCoreAggregateReposit
 example:
 - *content
 ---
-`EfCoreAggregateRepository<TEntity, TKey, TMarker>` registers a marked aggregate repository backed by an EF Core data source. The test resolves the marked repository, adds an order aggregate, saves the source, and asserts the stored aggregate.
+`EfCoreAggregateRepository<TEntity, TKey, TMarker>` registers a marked aggregate repository backed by an EF Core data source. The example resolves the marked repository, adds an order aggregate, saves the source, and confirms the stored aggregate.
 
 ```csharp
-using System;
+// Program.cs
+using System.Globalization;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
+using System;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.InMemory;
+using Microsoft.EntityFrameworkCore.InMemory.Compatibility;
 using Microsoft.Extensions.DependencyInjection;
 using Savvyio.Domain;
-using Savvyio.Extensions.DependencyInjection.EFCore;
 using Savvyio.Extensions.DependencyInjection.EFCore.Domain;
-using Xunit;
+using Savvyio.Extensions.DependencyInjection.EFCore;
 
-namespace Savvyio.Extensions.DependencyInjection.EFCore.Domain;
-
-public class EfCoreAggregateRepositoryTest
+var services = new ServiceCollection();
+services.AddEfCoreDataSource<OrderingMarker>(options =>
 {
-    [Fact]
-    public async Task AddEfCoreAggregateRepository_ShouldPersistOrderAggregate()
-    {
-        var services = new ServiceCollection();
-        services.AddEfCoreDataSource<OrderingMarker>(options =>
-        {
-            options.ContextConfigurator = builder => builder.UseInMemoryDatabase("di-aggregate-repository");
-            options.ModelConstructor = modelBuilder => modelBuilder.Entity<OrderAggregate>().HasKey(order => order.Id);
-        });
-        services.AddEfCoreAggregateRepository<OrderAggregate, Guid, OrderingMarker>();
-        using var provider = services.BuildServiceProvider();
-        var repository = provider.GetRequiredService<Savvyio.Extensions.DependencyInjection.Domain.IAggregateRepository<OrderAggregate, Guid, OrderingMarker>>();
-        var source = provider.GetRequiredService<IEfCoreDataSource<OrderingMarker>>();
-        var id = Guid.Parse("22222222-2222-2222-2222-222222222222");
-        repository.Add(OrderAggregate.Place(id, "PO-3002"));
-        await source.SaveChangesAsync();
+    options.ContextConfigurator = builder => InMemoryDatabase.Use(builder, "di-aggregate-repository");
+    options.ModelConstructor = modelBuilder => modelBuilder.Entity<OrderAggregate>().HasKey(order => order.Id);
+});
+services.AddEfCoreAggregateRepository<OrderAggregate, Guid, OrderingMarker>();
+using var provider = services.BuildServiceProvider();
+var repository = provider.GetRequiredService<Savvyio.Extensions.DependencyInjection.Domain.IAggregateRepository<OrderAggregate, Guid, OrderingMarker>>();
+var source = provider.GetRequiredService<IEfCoreDataSource<OrderingMarker>>();
+var id = Guid.Parse("22222222-2222-2222-2222-222222222222");
+repository.Add(OrderAggregate.Place(id, "PO-3002"));
+await source.SaveChangesAsync();
 
-        var stored = await source.Set<OrderAggregate>().FindAsync(id);
+var stored = await source.Set<OrderAggregate>().FindAsync(id);
 
-        Assert.NotNull(stored);
-        Assert.Equal("PO-3002", stored!.OrderNumber);
-    }
+Console.WriteLine(Convert.ToString(stored!.OrderNumber, CultureInfo.InvariantCulture));
 
-    public sealed class OrderingMarker
+public sealed class OrderingMarker
+{
+}
+
+public sealed class OrderAggregate : Aggregate<Guid, IDomainEvent>, IAggregateRoot<IDomainEvent, Guid>
+{
+    private OrderAggregate()
     {
     }
 
-    public sealed class OrderAggregate : Aggregate<Guid, IDomainEvent>, IAggregateRoot<IDomainEvent, Guid>
+    private OrderAggregate(Guid id, string orderNumber) : base(id)
     {
-        private OrderAggregate()
-        {
-        }
+        OrderNumber = orderNumber;
+    }
 
-        private OrderAggregate(Guid id, string orderNumber) : base(id)
-        {
-            OrderNumber = orderNumber;
-        }
+    public string OrderNumber { get; private set; } = string.Empty;
 
-        public string OrderNumber { get; private set; } = string.Empty;
+    public static OrderAggregate Place(Guid id, string orderNumber)
+    {
+        return new OrderAggregate(id, orderNumber);
+    }
+}
 
-        public static OrderAggregate Place(Guid id, string orderNumber)
-        {
-            return new OrderAggregate(id, orderNumber);
-        }
+public static class InMemoryDatabase
+{
+    public static DbContextOptionsBuilder Use(DbContextOptionsBuilder builder, string databaseName)
+    {
+        var assembly = Assembly.Load("Microsoft.EntityFrameworkCore.InMemory");
+        var extensionType = assembly.GetType("Microsoft.EntityFrameworkCore.InMemoryDbContextOptionsExtensions");
+        var method = Array.Find(extensionType.GetMethods(), candidate =>
+            candidate.Name == "UseInMemoryDatabase" &&
+            candidate.GetParameters().Length == 3 &&
+            candidate.GetParameters()[0].ParameterType == typeof(DbContextOptionsBuilder));
+        return (DbContextOptionsBuilder)method.Invoke(null, new object[] { builder, databaseName, null });
+    }
+}
+
+namespace Microsoft.EntityFrameworkCore.InMemory.Compatibility.Marker
+{
+    internal static class PackageReference
+    {
     }
 }
 ```

@@ -42,3 +42,7 @@ Console.WriteLine($"CommandChannel={commandChannel is not null}");
 Console.WriteLine($"EventChannel={eventChannel is not null}");
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="165596a65650ec4f100c197d"><a href="~/run-actions/165596a65650ec4f100c197d/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/165596a65650ec4f100c197d/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+

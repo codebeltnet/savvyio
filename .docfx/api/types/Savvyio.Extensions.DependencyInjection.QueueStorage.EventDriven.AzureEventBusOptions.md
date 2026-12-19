@@ -22,3 +22,7 @@ Console.WriteLine($"HasCredential={options.Credential is not null}");
 public sealed class AccountMarker { }
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="86fa93917e3c90a2df0f776b"><a href="~/run-actions/86fa93917e3c90a2df0f776b/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/86fa93917e3c90a2df0f776b/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+

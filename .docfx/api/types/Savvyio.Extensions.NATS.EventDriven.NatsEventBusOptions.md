@@ -6,6 +6,7 @@ example:
 `NatsEventBusOptions` configures the NATS server URL and subject for integration event delivery. The example sets both values, validates the options, and prints the configured endpoint and subject.
 
 ```csharp
+// Program.cs
 using System;
 using Savvyio.Extensions.NATS.EventDriven;
 

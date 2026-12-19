@@ -3,59 +3,51 @@ uid: Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateEntity`
 example:
 - *content
 ---
-`EfCoreTracedAggregateEntity<TEntity, TKey>` turns a traced aggregate event into an EF Core-compatible row. The test constructs an entity from an order event and asserts the captured identifier, version, and serialized payload.
+`EfCoreTracedAggregateEntity<TEntity, TKey>` turns a traced aggregate event into an EF Core-compatible row. The example constructs an entity from an order event and confirms the captured identifier, version, and serialized payload.
 
 ```csharp
-using System;
+// Program.cs
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System;
 using Savvyio.Domain.EventSourcing;
 using Savvyio.Extensions.EFCore.Domain.EventSourcing;
 using Savvyio.Extensions.Text.Json;
 using Savvyio.Handlers;
-using Xunit;
 
-namespace Savvyio.Extensions.EFCore.Domain.EventSourcing;
+var id = Guid.Parse("11111111-1111-1111-1111-111111111111");
+var aggregate = new OrderTimeline(id, "PO-6001");
+var entity = new EfCoreTracedAggregateEntity<OrderTimeline, Guid>(aggregate, aggregate.Events.Single(), new JsonMarshaller());
 
-public class EfCoreTracedAggregateEntityTest
+Console.WriteLine(Convert.ToString(entity.Id, CultureInfo.InvariantCulture));
+Console.WriteLine(Convert.ToString(entity.Version, CultureInfo.InvariantCulture));
+Console.WriteLine(entity.Payload.Any());
+
+public sealed class OrderTimeline : TracedAggregateRoot<Guid>
 {
-    [Fact]
-    public void Constructor_ShouldCaptureAggregateIdentityVersionAndPayload()
+    public OrderTimeline(Guid id, string orderNumber) : base()
     {
-        var id = Guid.Parse("11111111-1111-1111-1111-111111111111");
-        var aggregate = new OrderTimeline(id, "PO-6001");
-        var entity = new EfCoreTracedAggregateEntity<OrderTimeline, Guid>(aggregate, aggregate.Events.Single(), new JsonMarshaller());
-
-        Assert.Equal(id, entity.Id);
-        Assert.Equal(1L, entity.Version);
-        Assert.NotEmpty(entity.Payload);
+        AddEvent(new OrderPlaced(id, orderNumber));
     }
 
-    public sealed class OrderTimeline : TracedAggregateRoot<Guid>
+    private OrderTimeline(Guid id, IEnumerable<ITracedDomainEvent> events) : base(id, events)
     {
-        public OrderTimeline(Guid id, string orderNumber) : base()
-        {
-            AddEvent(new OrderPlaced(id, orderNumber));
-        }
-
-        private OrderTimeline(Guid id, IEnumerable<ITracedDomainEvent> events) : base(id, events)
-        {
-        }
-
-        public string OrderNumber { get; private set; } = string.Empty;
-
-        protected override void RegisterDelegates(IFireForgetRegistry<ITracedDomainEvent> handler)
-        {
-            handler.Register<OrderPlaced>(orderEvent =>
-            {
-                Id = orderEvent.OrderId;
-                OrderNumber = orderEvent.OrderNumber;
-            });
-        }
     }
 
-    public sealed record OrderPlaced(Guid OrderId, string OrderNumber) : TracedDomainEvent;
+    public string OrderNumber { get; private set; } = string.Empty;
+
+    protected override void RegisterDelegates(IFireForgetRegistry<ITracedDomainEvent> handler)
+    {
+        handler.Register<OrderPlaced>(orderEvent =>
+        {
+            Id = orderEvent.OrderId;
+            OrderNumber = orderEvent.OrderNumber;
+        });
+    }
 }
+
+public sealed record OrderPlaced(Guid OrderId, string OrderNumber) : TracedDomainEvent;
 ```
 
 <!-- docfx-run-actions:start -->

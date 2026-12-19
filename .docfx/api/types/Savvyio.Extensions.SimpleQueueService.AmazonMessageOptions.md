@@ -6,6 +6,7 @@ example:
 `AmazonMessageOptions` holds the AWS credentials, region endpoint, and SQS queue URL shared by SQS and SNS message types. The example configures all three values, validates the options, and prints the endpoint region and queue URL.
 
 ```csharp
+// Program.cs
 using System;
 using Savvyio.Extensions.SimpleQueueService;
 

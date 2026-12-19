@@ -6,6 +6,7 @@ example:
 `AddAmazonEventBus<TMarker>` registers a marked AWS SNS/SQS event bus for dependency injection. The example configures anonymous credentials and a queue URL, resolves the marked bus, and verifies its publish-subscribe channel registration.
 
 ```csharp
+// Program.cs
 using System;
 using Microsoft.Extensions.DependencyInjection;
 using Savvyio.EventDriven;

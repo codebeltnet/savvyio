@@ -47,3 +47,7 @@ Console.WriteLine($"EventChannel={eventChannel is not null}");
 Console.WriteLine($"QueueName={commandOptions.QueueName}");
 Console.WriteLine($"ExchangeName={eventOptions.ExchangeName}");
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="2145e0d349e269442b14c219"><a href="~/run-actions/2145e0d349e269442b14c219/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/2145e0d349e269442b14c219/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

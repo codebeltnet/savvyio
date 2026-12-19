@@ -6,6 +6,7 @@ example:
 `RabbitMqCommandQueue` publishes and receives commands through RabbitMQ. The example configures a durable queue with persistent messages, constructs the queue with a `JsonMarshaller`, and verifies its command channel assignment.
 
 ```csharp
+// Program.cs
 using System;
 using Savvyio.Commands;
 using Savvyio.Extensions.RabbitMQ.Commands;

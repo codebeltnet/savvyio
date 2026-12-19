@@ -6,6 +6,7 @@ example:
 `NatsMessageOptions` holds the NATS server URL and subject shared by NATS queues and event buses. The example sets both values, validates the options, and prints the configured endpoint and subject.
 
 ```csharp
+// Program.cs
 using System;
 using Savvyio.Extensions.NATS;
 

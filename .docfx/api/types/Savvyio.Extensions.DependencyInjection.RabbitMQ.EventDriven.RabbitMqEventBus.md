@@ -35,3 +35,7 @@ Console.WriteLine($"Persistent={options.Persistent}");
 
 public sealed class AccountMarker { }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="818ee278515f2d71b84eaf9d"><a href="~/run-actions/818ee278515f2d71b84eaf9d/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/818ee278515f2d71b84eaf9d/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

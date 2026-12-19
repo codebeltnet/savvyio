@@ -3,45 +3,37 @@ uid: Savvyio.Extensions.Newtonsoft.Json.Converters.MessageConverter
 example:
 - *content
 ---
-Add `MessageConverter` to `JsonSerializerSettings` to serialize and deserialize Savvy I/O message envelopes. The test round-trips a message carrying a `ShipOrderCommand` and asserts the envelope ID, type, and payload order ID.
+Add `MessageConverter` to `JsonSerializerSettings` to serialize and deserialize Savvy I/O message envelopes. The example round-trips a message carrying a `ShipOrderCommand` and confirms the envelope ID, type, and payload order ID.
 
 ```csharp
+// Program.cs
+using System.Globalization;
+using System.Linq;
 using System;
 using Newtonsoft.Json;
-using Savvyio;
-using Savvyio.Extensions.Newtonsoft.Json;
 using Savvyio.Extensions.Newtonsoft.Json.Converters;
+using Savvyio.Extensions.Newtonsoft.Json;
 using Savvyio.Messaging;
-using Xunit;
+using Savvyio;
 
-namespace Savvyio.Extensions.Newtonsoft.Json.Converters;
+var settings = new JsonSerializerSettings();
+settings.Converters.AddMetadataDictionaryConverter();
+settings.Converters.AddMessageConverter();
+settings.Converters.AddRequestConverter();
+var message = new Message<ShipOrderCommand>(
+    "msg-001",
+    new Uri("urn:orders"),
+    nameof(ShipOrderCommand),
+    new ShipOrderCommand("SO-42"),
+    new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc));
+var json = JsonConvert.SerializeObject(message, settings);
+var roundTripped = JsonConvert.DeserializeObject<Message<ShipOrderCommand>>(json, settings);
 
-public class MessageConverterTest
-{
-    [Fact]
-    public void MessageConverter_ShouldRoundTripMessageEnvelope()
-    {
-        var settings = new JsonSerializerSettings();
-        settings.Converters.AddMetadataDictionaryConverter();
-        settings.Converters.AddMessageConverter();
-        settings.Converters.AddRequestConverter();
-        var message = new Message<ShipOrderCommand>(
-            "msg-001",
-            new Uri("urn:orders"),
-            nameof(ShipOrderCommand),
-            new ShipOrderCommand("SO-42"),
-            new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc));
-        var json = JsonConvert.SerializeObject(message, settings);
-        var roundTripped = JsonConvert.DeserializeObject<Message<ShipOrderCommand>>(json, settings);
+Console.WriteLine(Convert.ToString(roundTripped!.Id, CultureInfo.InvariantCulture));
+Console.WriteLine(Convert.ToString(roundTripped.Type, CultureInfo.InvariantCulture));
+Console.WriteLine(Convert.ToString(roundTripped.Data.OrderId, CultureInfo.InvariantCulture));
 
-        Assert.NotNull(roundTripped);
-        Assert.Equal("msg-001", roundTripped!.Id);
-        Assert.Equal(nameof(ShipOrderCommand), roundTripped.Type);
-        Assert.Equal("SO-42", roundTripped.Data.OrderId);
-    }
-
-    public sealed record ShipOrderCommand(string OrderId) : Request;
-}
+public sealed record ShipOrderCommand(string OrderId) : Request;
 ```
 
 <!-- docfx-run-actions:start -->

@@ -6,6 +6,7 @@ example:
 `SavvyioOptionsExtensions` registers `Mediator` and enables automatic dispatcher and handler discovery on `SavvyioOptions`. The example chains the calls and verifies that the mediator, the command dispatcher, and a sample handler are registered.
 
 ```csharp
+// Program.cs
 using System;
 using System.Linq;
 using Savvyio;

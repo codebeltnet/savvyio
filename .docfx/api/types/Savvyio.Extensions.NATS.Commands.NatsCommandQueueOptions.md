@@ -6,6 +6,7 @@ example:
 `NatsCommandQueueOptions` configures the NATS JetStream subject, stream, consumer, batch size, and message expiry for a command queue. The example validates the options and shows that a 60-second expiry enables the 5-second heartbeat.
 
 ```csharp
+// Program.cs
 using System;
 using Savvyio.Extensions.NATS.Commands;
 

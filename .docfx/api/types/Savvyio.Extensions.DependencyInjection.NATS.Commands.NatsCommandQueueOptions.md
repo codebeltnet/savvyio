@@ -28,3 +28,7 @@ Console.WriteLine($"Heartbeat={options.Heartbeat}");
 
 public sealed class AccountMarker { }
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="a6012d25e6b57fdb7de66c3c"><a href="~/run-actions/a6012d25e6b57fdb7de66c3c/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/a6012d25e6b57fdb7de66c3c/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

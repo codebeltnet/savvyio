@@ -3,78 +3,92 @@ uid: Savvyio.Extensions.EFCore.EfCoreDataStore`1
 example:
 - *content
 ---
-`EfCoreDataStore<T>` provides EF Core-backed create, read, update, and delete operations for an entity type. The test uses a store subclass with a featured-product query, creates two products with `CreateAsync`, and asserts the filtered result of `FindAllAsync`.
+`EfCoreDataStore<T>` provides EF Core-backed create, read, update, and delete operations for an entity type. The example uses a store subclass with a featured-product query, creates two products with `CreateAsync`, and confirms the filtered result of `FindAllAsync`.
 
 ```csharp
-using System;
+// Program.cs
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
+using System;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.InMemory;
-using Savvyio;
+using Microsoft.EntityFrameworkCore.InMemory.Compatibility;
 using Savvyio.Extensions.EFCore;
-using Xunit;
+using Savvyio;
 
-namespace Savvyio.Extensions.EFCore;
-
-public class EfCoreDataStoreTest
+var options = new EfCoreDataSourceOptions
 {
-    [Fact]
-    public async Task FindAllAsync_ShouldFilterEntitiesByPredicate()
+    ContextConfigurator = builder => InMemoryDatabase.Use(builder, "catalog-store"),
+    ModelConstructor = modelBuilder => modelBuilder.Entity<Product>().HasKey(product => product.Id)
+};
+using var source = new CatalogDataSource(options);
+var store = new CatalogDataStore(source);
+await store.CreateAsync(new Product(Guid.Parse("11111111-1111-1111-1111-111111111111"), "Starter kit", true));
+await store.CreateAsync(new Product(Guid.Parse("22222222-2222-2222-2222-222222222222"), "Desk lamp", false));
+
+var featured = await store.FindFeaturedAsync();
+
+Console.WriteLine(string.Join(",", featured.Select(product => product.Name).ToArray()));
+
+public sealed class CatalogDataSource : EfCoreDataSource
+{
+    public CatalogDataSource(EfCoreDataSourceOptions options) : base(options)
     {
-        var options = new EfCoreDataSourceOptions
-        {
-            ContextConfigurator = builder => builder.UseInMemoryDatabase("catalog-store"),
-            ModelConstructor = modelBuilder => modelBuilder.Entity<Product>().HasKey(product => product.Id)
-        };
-        using var source = new CatalogDataSource(options);
-        var store = new CatalogDataStore(source);
-        await store.CreateAsync(new Product(Guid.Parse("11111111-1111-1111-1111-111111111111"), "Starter kit", true));
-        await store.CreateAsync(new Product(Guid.Parse("22222222-2222-2222-2222-222222222222"), "Desk lamp", false));
+    }
+}
 
-        var featured = await store.FindFeaturedAsync();
-
-        Assert.Equal(new[] { "Starter kit" }, featured.Select(product => product.Name).ToArray());
+public sealed class CatalogDataStore : EfCoreDataStore<Product>
+{
+    public CatalogDataStore(IEfCoreDataSource source) : base(source)
+    {
     }
 
-    public sealed class CatalogDataSource : EfCoreDataSource
+    public Task<IEnumerable<Product>> FindFeaturedAsync()
     {
-        public CatalogDataSource(EfCoreDataSourceOptions options) : base(options)
-        {
-        }
+        return FindAllAsync(options => options.Predicate = product => product.IsFeatured);
+    }
+}
+
+public sealed class Product : IIdentity<Guid>
+{
+    private Product()
+    {
     }
 
-    public sealed class CatalogDataStore : EfCoreDataStore<Product>
+    public Product(Guid id, string name, bool isFeatured)
     {
-        public CatalogDataStore(IEfCoreDataSource source) : base(source)
-        {
-        }
-
-        public Task<IEnumerable<Product>> FindFeaturedAsync()
-        {
-            return FindAllAsync(options => options.Predicate = product => product.IsFeatured);
-        }
+        Id = id;
+        Name = name;
+        IsFeatured = isFeatured;
     }
 
-    public sealed class Product : IIdentity<Guid>
+    public Guid Id { get; private set; }
+
+    public string Name { get; private set; } = string.Empty;
+
+    public bool IsFeatured { get; private set; }
+}
+
+public static class InMemoryDatabase
+{
+    public static DbContextOptionsBuilder Use(DbContextOptionsBuilder builder, string databaseName)
     {
-        private Product()
-        {
-        }
+        var assembly = Assembly.Load("Microsoft.EntityFrameworkCore.InMemory");
+        var extensionType = assembly.GetType("Microsoft.EntityFrameworkCore.InMemoryDbContextOptionsExtensions");
+        var method = Array.Find(extensionType.GetMethods(), candidate =>
+            candidate.Name == "UseInMemoryDatabase" &&
+            candidate.GetParameters().Length == 3 &&
+            candidate.GetParameters()[0].ParameterType == typeof(DbContextOptionsBuilder));
+        return (DbContextOptionsBuilder)method.Invoke(null, new object[] { builder, databaseName, null });
+    }
+}
 
-        public Product(Guid id, string name, bool isFeatured)
-        {
-            Id = id;
-            Name = name;
-            IsFeatured = isFeatured;
-        }
-
-        public Guid Id { get; private set; }
-
-        public string Name { get; private set; } = string.Empty;
-
-        public bool IsFeatured { get; private set; }
+namespace Microsoft.EntityFrameworkCore.InMemory.Compatibility.Marker
+{
+    internal static class PackageReference
+    {
     }
 }
 ```

@@ -6,6 +6,7 @@ example:
 `AmazonCommandQueueOptions` configures AWS credentials, the region endpoint, source queue, and receive settings for an SQS command queue. The example sets the queue URL and batch size, validates the options, and prints the resolved settings.
 
 ```csharp
+// Program.cs
 using System;
 using Savvyio.Extensions.SimpleQueueService.Commands;
 

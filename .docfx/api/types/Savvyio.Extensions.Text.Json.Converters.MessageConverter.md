@@ -3,45 +3,41 @@ uid: Savvyio.Extensions.Text.Json.Converters.MessageConverter
 example:
 - *content
 ---
-`MessageConverter` serializes and deserializes `IMessage<T>` envelopes with their source, type, timestamp, and typed payload. The test round-trips a message carrying a ship-order command and asserts the envelope ID and command order ID.
+`MessageConverter` serializes and deserializes `IMessage<T>` envelopes with their source, type, timestamp, and typed payload. The example round-trips a message carrying a ship-order command and confirms the envelope ID and command order ID.
 
 ```csharp
-using System;
+// Program.cs
+using System.Globalization;
+using System.Linq;
 using System.Text.Json;
-using Savvyio;
+using System;
 using Savvyio.Extensions.Text.Json.Converters;
 using Savvyio.Messaging;
-using Xunit;
+using Savvyio;
 
-namespace Savvyio.Extensions.Text.Json.Converters;
-
-public class MessageConverterTest
+var options = new JsonSerializerOptions
 {
-    [Fact]
-    public void MessageConverter_ShouldRoundTripMessageEnvelope()
-    {
-        var options = new JsonSerializerOptions
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-        };
-        options.Converters.Add(new MessageConverter());
-        var message = new Message<ShipOrderCommand>(
-            "msg-001",
-            new Uri("urn:orders"),
-            nameof(ShipOrderCommand),
-            new ShipOrderCommand("SO-42"),
-            new DateTime(2026, 3, 15, 9, 30, 0, DateTimeKind.Utc));
+    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+};
+options.Converters.Add(new MessageConverter());
+var message = new Message<ShipOrderCommand>(
+    "msg-001",
+    new Uri("urn:orders"),
+    nameof(ShipOrderCommand),
+    new ShipOrderCommand("SO-42"),
+    new DateTime(2026, 3, 15, 9, 30, 0, DateTimeKind.Utc));
 
-        var json = JsonSerializer.Serialize(message, options);
-        var restored = JsonSerializer.Deserialize<Message<ShipOrderCommand>>(json, options);
+var json = JsonSerializer.Serialize(message, options);
+var restored = JsonSerializer.Deserialize<Message<ShipOrderCommand>>(json, options);
 
-        Assert.Contains("\"msg-001\"", json);
-        Assert.Contains("SO-42", json);
-        Assert.NotNull(restored);
-        Assert.Equal("msg-001", restored!.Id);
-        Assert.Equal("SO-42", restored.Data.OrderId);
-    }
+Console.WriteLine(json);
+Console.WriteLine(json);
+Console.WriteLine(Convert.ToString(restored!.Id, CultureInfo.InvariantCulture));
+Console.WriteLine(Convert.ToString(restored.Data.OrderId, CultureInfo.InvariantCulture));
 
-    public sealed record ShipOrderCommand(string OrderId) : IRequest;
-}
+public sealed record ShipOrderCommand(string OrderId) : IRequest;
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="113e05468f16580fca66e044"><a href="~/run-actions/113e05468f16580fca66e044/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/113e05468f16580fca66e044/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

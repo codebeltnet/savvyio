@@ -3,45 +3,39 @@ uid: Savvyio.Extensions.DependencyInjection.Text.Json.ServiceCollectionExtension
 example:
 - *content
 ---
-Register `JsonMarshaller` in the DI container with `AddJsonMarshaller`. The example configures camel-case property names and indented output, resolves `IMarshaller`, serializes an order document, and asserts the configured JSON layout.
+Register `JsonMarshaller` in the DI container with `AddJsonMarshaller`. The example configures camel-case property names and indented output, resolves `IMarshaller`, serializes an order document, and confirms the configured JSON layout.
 
 ```csharp
+// Program.cs
+using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
+using System;
 using Microsoft.Extensions.DependencyInjection;
-using Savvyio;
 using Savvyio.Extensions.DependencyInjection.Text.Json;
-using Xunit;
+using Savvyio;
 
-namespace Savvyio.Extensions.DependencyInjection.Text.Json;
-
-public class ServiceCollectionExtensionsTest
+var services = new ServiceCollection();
+services.AddJsonMarshaller(options =>
 {
-    [Fact]
-    public void AddJsonMarshaller_ShouldSerializeWithConfiguredJsonLayout()
-    {
-        var services = new ServiceCollection();
-        services.AddJsonMarshaller(options =>
-        {
-            options.Settings.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
-            options.Settings.WriteIndented = true;
-        });
+    options.Settings.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+    options.Settings.WriteIndented = true;
+});
 
-        using var provider = services.BuildServiceProvider();
-        var marshaller = provider.GetRequiredService<IMarshaller>();
-        using var stream = marshaller.Serialize(new OrderDocument { Id = "ORD-42", Customer = "alice" });
-        using var reader = new StreamReader(stream);
-        var json = reader.ReadToEnd().Replace("\r\n", "\n").Trim();
+using var provider = services.BuildServiceProvider();
+var marshaller = provider.GetRequiredService<IMarshaller>();
+using var stream = marshaller.Serialize(new OrderDocument { Id = "ORD-42", Customer = "alice" });
+using var reader = new StreamReader(stream);
+var json = reader.ReadToEnd().Replace("\r\n", "\n").Trim();
 
-        Assert.Equal("{\n  \"id\": \"ORD-42\",\n  \"customer\": \"alice\"\n}", json);
-    }
+Console.WriteLine(Convert.ToString(json, CultureInfo.InvariantCulture));
 
-    public sealed class OrderDocument
-    {
-        public string Id { get; set; } = string.Empty;
+public sealed class OrderDocument
+{
+    public string Id { get; set; } = string.Empty;
 
-        public string Customer { get; set; } = string.Empty;
-    }
+    public string Customer { get; set; } = string.Empty;
 }
 ```
 

@@ -11,13 +11,15 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Cuemon.Threading;
-using Microsoft.Data.Sqlite;
+using System.Data.Common;
+using System.Reflection;
+using Microsoft.Data.Sqlite.Compatibility;
 using Microsoft.Extensions.DependencyInjection;
 using Savvyio.Data;
 using Savvyio.Extensions.DependencyInjection.Dapper;
 
 var services = new ServiceCollection();
-services.AddDapperDataSource(options => options.ConnectionFactory = () => new SqliteConnection("Data Source=:memory:"));
+services.AddDapperDataSource(options => options.ConnectionFactory = () => SqliteProvider.CreateConnection("Data Source=:memory:"));
 services.AddDapperDataStore<OrderProjectionStore, OrderProjection>();
 
 using var provider = services.BuildServiceProvider();
@@ -57,4 +59,25 @@ public sealed class OrderProjectionStore : Savvyio.Extensions.Dapper.DapperDataS
 
     public override Task DeleteAsync(OrderProjection dto, Action<AsyncOptions> setup = null) => Task.CompletedTask;
 }
+
+public static class SqliteProvider
+{
+    public static DbConnection CreateConnection(string connectionString)
+    {
+        var assembly = Assembly.Load("Microsoft.Data.Sqlite");
+        var connectionType = assembly.GetType("Microsoft.Data.Sqlite.SqliteConnection");
+        return (DbConnection)Activator.CreateInstance(connectionType, connectionString);
+    }
+}
+
+namespace Microsoft.Data.Sqlite.Compatibility.Marker
+{
+    internal static class PackageReference
+    {
+    }
+}
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="eb3e8007c6fcfd4fcf76e0c3"><a href="~/run-actions/eb3e8007c6fcfd4fcf76e0c3/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/eb3e8007c6fcfd4fcf76e0c3/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

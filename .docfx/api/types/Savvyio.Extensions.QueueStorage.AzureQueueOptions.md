@@ -6,6 +6,7 @@ example:
 `AzureQueueOptions` configures an Azure Storage Queue client using either a connection string or a storage account name. The example validates both credential configurations and prints the configured queue names.
 
 ```csharp
+// Program.cs
 using System;
 using Savvyio.Extensions.QueueStorage;
 

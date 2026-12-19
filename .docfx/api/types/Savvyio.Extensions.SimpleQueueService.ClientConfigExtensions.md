@@ -6,6 +6,7 @@ example:
 `ClientConfigExtensions` validates an AWS client configuration pair and resolves the SQS and SNS configurations. The example builds the pair through `ConfigureClient`, checks `IsValid`, and prints both resolved regions.
 
 ```csharp
+// Program.cs
 using System;
 using Savvyio.Extensions.SimpleQueueService;
 

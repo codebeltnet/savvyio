@@ -3,36 +3,32 @@ uid: Savvyio.Extensions.Text.Json.Converters.DateTimeConverter
 example:
 - *content
 ---
-`DateTimeConverter` serializes `DateTime` values in round-trip ISO8601 format. The test registers the converter, serializes a scheduling window, and asserts the ISO8601 payload and restored timestamp.
+`DateTimeConverter` serializes `DateTime` values in round-trip ISO8601 format. The example registers the converter, serializes a scheduling window, and confirms the ISO8601 payload and restored timestamp.
 
 ```csharp
-using System;
+// Program.cs
+using System.Globalization;
+using System.Linq;
 using System.Text.Json;
+using System;
 using Savvyio.Extensions.Text.Json.Converters;
-using Xunit;
 
-namespace Savvyio.Extensions.Text.Json.Converters;
-
-public class DateTimeConverterTest
+var options = new JsonSerializerOptions
 {
-    [Fact]
-    public void DateTimeConverter_ShouldRoundTripIso8601Timestamp()
-    {
-        var options = new JsonSerializerOptions
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-        };
-        options.Converters.Add(new DateTimeConverter());
-        var window = new SchedulingWindow(new DateTime(2026, 3, 15, 9, 30, 0, DateTimeKind.Utc));
+    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+};
+options.Converters.Add(new DateTimeConverter());
+var window = new SchedulingWindow(new DateTime(2026, 3, 15, 9, 30, 0, DateTimeKind.Utc));
 
-        var json = JsonSerializer.Serialize(window, options);
-        var restored = JsonSerializer.Deserialize<SchedulingWindow>(json, options);
+var json = JsonSerializer.Serialize(window, options);
+var restored = JsonSerializer.Deserialize<SchedulingWindow>(json, options);
 
-        Assert.Contains("2026-03-15T09:30:00.0000000Z", json);
-        Assert.NotNull(restored);
-        Assert.Equal(window.StartsAt, restored!.StartsAt);
-    }
+Console.WriteLine(json);
+Console.WriteLine(Convert.ToString(restored!.StartsAt, CultureInfo.InvariantCulture));
 
-    public sealed record SchedulingWindow(DateTime StartsAt);
-}
+public sealed record SchedulingWindow(DateTime StartsAt);
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="3ba5841c2428c73d66d0eabe"><a href="~/run-actions/3ba5841c2428c73d66d0eabe/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/3ba5841c2428c73d66d0eabe/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

@@ -6,6 +6,7 @@ example:
 `AzureEventBusOptions` configures the Event Grid topic endpoint and authentication used by `AzureEventBus`. The example sets a topic endpoint, validates the options, and prints the endpoint and credential availability.
 
 ```csharp
+// Program.cs
 using System;
 using Savvyio.Extensions.QueueStorage.EventDriven;
 

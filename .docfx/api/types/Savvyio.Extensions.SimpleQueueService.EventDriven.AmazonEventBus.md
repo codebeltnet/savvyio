@@ -6,6 +6,7 @@ example:
 `AmazonEventBus` publishes and subscribes to integration events through Amazon SNS and SQS. The example configures anonymous credentials and a region endpoint, constructs the bus with a `JsonMarshaller`, and verifies its channel and health check target.
 
 ```csharp
+// Program.cs
 using System;
 using Savvyio.EventDriven;
 using Savvyio.Extensions.SimpleQueueService;

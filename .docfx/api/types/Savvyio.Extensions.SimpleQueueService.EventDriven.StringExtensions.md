@@ -6,6 +6,7 @@ example:
 `ToSnsUri` converts an SNS topic name into an Amazon Resource Name URI using the configured partition, region, and account. The example builds the topic URI and prints it.
 
 ```csharp
+// Program.cs
 using System;
 using Savvyio.Extensions.SimpleQueueService.EventDriven;
 

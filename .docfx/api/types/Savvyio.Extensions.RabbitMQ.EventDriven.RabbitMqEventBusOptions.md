@@ -6,6 +6,7 @@ example:
 `RabbitMqEventBusOptions` configures the AMQP URL, exchange name, and message persistence for RabbitMQ event publishing and subscription. The example validates the options and prints the configured exchange settings.
 
 ```csharp
+// Program.cs
 using System;
 using Savvyio.Extensions.RabbitMQ.EventDriven;
 

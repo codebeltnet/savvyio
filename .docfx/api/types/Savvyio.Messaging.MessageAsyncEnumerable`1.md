@@ -3,41 +3,51 @@ uid: Savvyio.Messaging.MessageAsyncEnumerable`1
 example:
 - *content
 ---
-`MessageAsyncEnumerable<T>` enables async enumeration over a stream of `IMessage<T>` envelopes from a queue or bus. To use it, pass an async callback and options to its constructor; the callback is invoked for each page of messages. The example creates an enumerator over a small in-memory sequence to show the enumeration contract.
+`MessageAsyncEnumerable<T>` acknowledges messages and invokes callbacks as the asynchronous sequence is consumed. The example enumerates one order command, acknowledges it with tenant properties, and prints the message and acknowledgment counts.
 
 ```csharp
+// Program.cs
 using System;
-using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Savvyio;
 using Savvyio.Messaging;
 
-namespace ExampleApp;
-
-public sealed class MessageAsyncEnumerableExample
+var acknowledged = 0;
+var messages = new[]
 {
-    public async Task<int> ProcessAsync()
+    new Message<CreateOrderCommand>(
+        "msg-42",
+        new Uri("urn:orders"),
+        "orders.created",
+        new CreateOrderCommand("ORD-42"),
+        new DateTime(2026, 3, 15, 9, 30, 0, DateTimeKind.Utc))
+};
+var stream = new MessageAsyncEnumerable<CreateOrderCommand>(messages, options =>
+{
+    options.MessageCallback = async message =>
     {
-        var messages = new[]
-        {
-            new Message<CreateOrderCommand>("msg-42", new Uri("urn:orders"), "orders.created", new CreateOrderCommand("ORD-42"))
-        };
-
-        var stream = new MessageAsyncEnumerable<CreateOrderCommand>(messages, options =>
-        {
-            options.MessageCallback = async message => await message.AcknowledgeAsync().ConfigureAwait(false);
-            options.AcknowledgedPropertiesCallback = async acknowledged => await Task.CompletedTask.ConfigureAwait(false);
-        });
-
-        var count = 0;
-        await foreach (var message in stream.ConfigureAwait(false))
-        {
-            count++;
-        }
-
-        return count;
-    }
+        message.Properties["tenant"] = "eu-west";
+        await message.AcknowledgeAsync();
+    };
+    options.AcknowledgedPropertiesCallback = properties =>
+    {
+        acknowledged = properties.Count();
+        return Task.CompletedTask;
+    };
+});
+var count = 0;
+await foreach (var message in stream)
+{
+    count++;
+    Console.WriteLine($"Received={message.Data.OrderId}");
 }
+Console.WriteLine($"Messages={count}");
+Console.WriteLine($"Acknowledged={acknowledged}");
 
 public sealed record CreateOrderCommand(string OrderId) : Request;
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="14ac54b18d1e47440aee86e4"><a href="~/run-actions/14ac54b18d1e47440aee86e4/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/14ac54b18d1e47440aee86e4/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

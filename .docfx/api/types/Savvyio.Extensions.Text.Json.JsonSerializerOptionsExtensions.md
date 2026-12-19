@@ -3,40 +3,38 @@ uid: Savvyio.Extensions.Text.Json.JsonSerializerOptionsExtensions
 example:
 - *content
 ---
-`Clone` copies `JsonSerializerOptions` and applies additional settings to the copy. The test clones camel-case options with indentation enabled, serializes an order document, and asserts the clone and source remain independent.
+`Clone` copies `JsonSerializerOptions` and applies additional settings to the copy. The example clones camel-case options with indentation enabled, serializes an order document, and confirms the clone and source remain independent.
 
 ```csharp
+// Program.cs
+using System.Globalization;
+using System.Linq;
 using System.Text.Json;
-using Savvyio.Extensions.Text.Json;
+using System;
 using Savvyio.Extensions.Text.Json.Converters;
-using Xunit;
+using Savvyio.Extensions.Text.Json;
 
-namespace Savvyio.Extensions.Text.Json;
-
-public class JsonSerializerOptionsExtensionsTest
+var options = new JsonSerializerOptions
 {
-    [Fact]
-    public void Clone_ShouldCopyOptionsAndApplySetupWithoutChangingSource()
-    {
-        var options = new JsonSerializerOptions
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-        };
-        options.Converters.Add(new DateTimeConverter());
+    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+};
+options.Converters.Add(new DateTimeConverter());
 
-        var clone = options.Clone(copy => copy.WriteIndented = true);
-        var json = JsonSerializer.Serialize(new OrderDocument("ORD-42"), clone);
+var clone = options.Clone(copy => copy.WriteIndented = true);
+var json = JsonSerializer.Serialize(new OrderDocument("ORD-42"), clone);
 
-        Assert.NotSame(options, clone);
-        Assert.Equal(JsonNamingPolicy.CamelCase, clone.PropertyNamingPolicy);
-        Assert.True(clone.WriteIndented);
-        Assert.False(options.WriteIndented);
-        Assert.Single(clone.Converters);
-        Assert.Single(options.Converters);
-        Assert.Contains("\"id\": \"ORD-42\"", json);
-        Assert.Contains("\n", json);
-    }
+Console.WriteLine(!ReferenceEquals(options, clone));
+Console.WriteLine(clone.PropertyNamingPolicy == JsonNamingPolicy.CamelCase);
+Console.WriteLine(clone.WriteIndented);
+Console.WriteLine(!(options.WriteIndented));
+Console.WriteLine("Count=" + clone.Converters.Count());
+Console.WriteLine("Count=" + options.Converters.Count());
+Console.WriteLine(json);
+Console.WriteLine(json);
 
-    public sealed record OrderDocument(string Id);
-}
+public sealed record OrderDocument(string Id);
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="d578d6daedaf51f628be73a1"><a href="~/run-actions/d578d6daedaf51f628be73a1/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/d578d6daedaf51f628be73a1/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

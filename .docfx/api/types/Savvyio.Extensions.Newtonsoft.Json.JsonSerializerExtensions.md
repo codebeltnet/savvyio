@@ -3,33 +3,27 @@ uid: Savvyio.Extensions.Newtonsoft.Json.JsonSerializerExtensions
 example:
 - *content
 ---
-`ResolvePropertyKeyByConvention` and `ResolveDictionaryKeyByConvention` derive JSON property names and dictionary key names from the serializer's configured naming strategy. The test uses a snake-case naming strategy and asserts both resolved keys for `OrderId`.
+`ResolvePropertyKeyByConvention` and `ResolveDictionaryKeyByConvention` derive JSON property names and dictionary key names from the serializer's configured naming strategy. The example uses a snake-case naming strategy and confirms both resolved keys for `OrderId`.
 
 ```csharp
-using Newtonsoft.Json;
+// Program.cs
+using System.Globalization;
+using System.Linq;
+using System;
 using Newtonsoft.Json.Serialization;
+using Newtonsoft.Json;
 using Savvyio.Extensions.Newtonsoft.Json;
-using Xunit;
 
-namespace Savvyio.Extensions.Newtonsoft.Json;
-
-public class JsonSerializerExtensionsTest
+var serializer = JsonSerializer.Create(new JsonSerializerSettings
 {
-    [Fact]
-    public void ResolveKeysByConvention_ShouldUseConfiguredSnakeCaseNamingStrategy()
+    ContractResolver = new DefaultContractResolver
     {
-        var serializer = JsonSerializer.Create(new JsonSerializerSettings
-        {
-            ContractResolver = new DefaultContractResolver
-            {
-                NamingStrategy = new SnakeCaseNamingStrategy()
-            }
-        });
-
-        Assert.Equal("order_id", serializer.ResolvePropertyKeyByConvention("OrderId"));
-        Assert.Equal("OrderId", serializer.ResolveDictionaryKeyByConvention("OrderId"));
+        NamingStrategy = new SnakeCaseNamingStrategy()
     }
-}
+});
+
+Console.WriteLine(Convert.ToString(serializer.ResolvePropertyKeyByConvention("OrderId"), CultureInfo.InvariantCulture));
+Console.WriteLine(Convert.ToString(serializer.ResolveDictionaryKeyByConvention("OrderId"), CultureInfo.InvariantCulture));
 ```
 
 <!-- docfx-run-actions:start -->

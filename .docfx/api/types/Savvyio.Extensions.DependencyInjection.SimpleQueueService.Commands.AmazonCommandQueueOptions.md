@@ -6,6 +6,7 @@ example:
 `AmazonCommandQueueOptions<TMarker>` configures the AWS endpoint, credentials, and source queue for a marked command queue. The example creates valid options, calls `ValidateOptions`, and prints the queue URL and endpoint region.
 
 ```csharp
+// Program.cs
 using System;
 using Savvyio.Extensions.DependencyInjection.SimpleQueueService.Commands;
 

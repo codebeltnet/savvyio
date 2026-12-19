@@ -6,6 +6,7 @@ example:
 `AddAmazonCommandQueue<TMarker>` registers a marked AWS SQS command queue for dependency injection. The example configures anonymous credentials and a queue URL, resolves the marked queue, and verifies its channel registration and source queue.
 
 ```csharp
+// Program.cs
 using System;
 using Microsoft.Extensions.DependencyInjection;
 using Savvyio.Commands;

@@ -3,37 +3,34 @@ uid: Savvyio.Extensions.Text.Json.Converters.RequestConverter
 example:
 - *content
 ---
-`RequestConverter` serializes and rehydrates `IRequest` implementations without a message envelope. The test serializes a command through the `IRequest` interface, deserializes it back, and asserts the restored order ID and quantity.
+`RequestConverter` serializes and rehydrates `IRequest` implementations without a message envelope. The example serializes a command through the `IRequest` interface, deserializes it back, and confirms the restored order ID and quantity.
 
 ```csharp
+// Program.cs
+using System.Globalization;
+using System.Linq;
 using System.Text.Json;
-using Savvyio;
+using System;
 using Savvyio.Extensions.Text.Json.Converters;
-using Xunit;
+using Savvyio;
 
-namespace Savvyio.Extensions.Text.Json.Converters;
-
-public class RequestConverterTest
+var options = new JsonSerializerOptions
 {
-    [Fact]
-    public void RequestConverter_ShouldRoundTripCommandThroughRequestInterface()
-    {
-        var options = new JsonSerializerOptions
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-        };
-        options.Converters.Add(new RequestConverter());
-        IRequest request = new CreateOrderCommand("SO-42", 2);
+    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+};
+options.Converters.Add(new RequestConverter());
+IRequest request = new CreateOrderCommand("SO-42", 2);
 
-        var json = JsonSerializer.Serialize(request, options);
-        var restored = JsonSerializer.Deserialize<CreateOrderCommand>(json, options);
+var json = JsonSerializer.Serialize(request, options);
+var restored = JsonSerializer.Deserialize<CreateOrderCommand>(json, options);
 
-        Assert.Contains("\"orderId\":\"SO-42\"", json);
-        Assert.NotNull(restored);
-        Assert.Equal("SO-42", restored!.OrderId);
-        Assert.Equal(2, restored.Quantity);
-    }
+Console.WriteLine(json);
+Console.WriteLine(Convert.ToString(restored!.OrderId, CultureInfo.InvariantCulture));
+Console.WriteLine(Convert.ToString(restored.Quantity, CultureInfo.InvariantCulture));
 
-    public sealed record CreateOrderCommand(string OrderId, int Quantity) : IRequest;
-}
+public sealed record CreateOrderCommand(string OrderId, int Quantity) : IRequest;
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="eec614dc6b41db8ac6a49c2d"><a href="~/run-actions/eec614dc6b41db8ac6a49c2d/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/eec614dc6b41db8ac6a49c2d/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

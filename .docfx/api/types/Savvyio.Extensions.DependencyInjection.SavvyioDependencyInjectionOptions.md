@@ -31,3 +31,7 @@ Console.WriteLine($"HandlerServicesLifetime={options.HandlerServicesLifetime}");
 Console.WriteLine($"DispatcherServicesLifetime={options.DispatcherServicesLifetime}");
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="24c55c82f6d00faca3fc0407"><a href="~/run-actions/24c55c82f6d00faca3fc0407/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/24c55c82f6d00faca3fc0407/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+

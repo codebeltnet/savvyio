@@ -9,12 +9,14 @@ example:
 // Program.cs
 using System;
 using System.Data;
-using Microsoft.Data.Sqlite;
+using System.Data.Common;
+using System.Reflection;
+using Microsoft.Data.Sqlite.Compatibility;
 using Savvyio.Extensions.Dapper;
 
 var options = new DapperDataSourceOptions
 {
-    ConnectionFactory = () => new SqliteConnection("Data Source=:memory:")
+    ConnectionFactory = () => SqliteProvider.CreateConnection("Data Source=:memory:")
 };
 options.ValidateOptions();
 
@@ -22,6 +24,23 @@ using var connection = options.ConnectionFactory();
 connection.Open();
 Console.WriteLine("ValidateOptions=Passed");
 Console.WriteLine($"State={connection.State}");
+
+public static class SqliteProvider
+{
+    public static DbConnection CreateConnection(string connectionString)
+    {
+        var assembly = Assembly.Load("Microsoft.Data.Sqlite");
+        var connectionType = assembly.GetType("Microsoft.Data.Sqlite.SqliteConnection");
+        return (DbConnection)Activator.CreateInstance(connectionType, connectionString);
+    }
+}
+
+namespace Microsoft.Data.Sqlite.Compatibility.Marker
+{
+    internal static class PackageReference
+    {
+    }
+}
 ```
 
 <!-- docfx-run-actions:start -->

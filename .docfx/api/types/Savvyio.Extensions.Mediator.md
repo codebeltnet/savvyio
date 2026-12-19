@@ -6,6 +6,7 @@ example:
 `Mediator` routes commands, queries, domain events, and integration events through one entry point backed by a `ServiceLocator`. The example registers a command handler, commits a `CreateOrderCommand`, and prints the handled order IDs.
 
 ```csharp
+// Program.cs
 using System;
 using System.Collections.Generic;
 using Savvyio;

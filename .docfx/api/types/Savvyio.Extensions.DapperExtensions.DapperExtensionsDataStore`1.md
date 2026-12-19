@@ -11,7 +11,9 @@ using System;
 using System.Linq;
 using DapperExtensions;
 using DapperExtensions.Sql;
-using Microsoft.Data.Sqlite;
+using System.Data.Common;
+using System.Reflection;
+using Microsoft.Data.Sqlite.Compatibility;
 using Savvyio.Extensions.Dapper;
 using Savvyio.Extensions.DapperExtensions;
 
@@ -21,7 +23,7 @@ var options = new DapperDataSourceOptions
 {
     ConnectionFactory = () =>
     {
-        var connection = new SqliteConnection("Data Source=:memory:");
+        var connection = SqliteProvider.CreateConnection("Data Source=:memory:");
         connection.Open();
         using var command = connection.CreateCommand();
         command.CommandText = "CREATE TABLE OrderProjection (Id INTEGER PRIMARY KEY, Status VARCHAR(64))";
@@ -61,4 +63,25 @@ public sealed class OrderProjection
 
     public string Status { get; set; } = string.Empty;
 }
+
+public static class SqliteProvider
+{
+    public static DbConnection CreateConnection(string connectionString)
+    {
+        var assembly = Assembly.Load("Microsoft.Data.Sqlite");
+        var connectionType = assembly.GetType("Microsoft.Data.Sqlite.SqliteConnection");
+        return (DbConnection)Activator.CreateInstance(connectionType, connectionString);
+    }
+}
+
+namespace Microsoft.Data.Sqlite.Compatibility.Marker
+{
+    internal static class PackageReference
+    {
+    }
+}
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="09189a0edc78abf1fa9b0024"><a href="~/run-actions/09189a0edc78abf1fa9b0024/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/09189a0edc78abf1fa9b0024/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->

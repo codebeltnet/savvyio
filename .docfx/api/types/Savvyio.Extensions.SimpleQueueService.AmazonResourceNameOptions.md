@@ -6,6 +6,7 @@ example:
 `AmazonResourceNameOptions` supplies the partition, region, and account ID used to build Amazon Resource Names for SQS queues and SNS topics. The example validates the options and prints the resulting queue and topic ARNs.
 
 ```csharp
+// Program.cs
 using System;
 using Savvyio.Extensions.SimpleQueueService;
 

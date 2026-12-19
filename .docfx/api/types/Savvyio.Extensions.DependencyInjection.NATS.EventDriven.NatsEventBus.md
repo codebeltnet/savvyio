@@ -35,4 +35,8 @@ Console.WriteLine($"NatsUrl={options.NatsUrl}");
 public sealed class AccountMarker { }
 ```
 
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="014852551e811ecd4ccbb269"><a href="~/run-actions/014852551e811ecd4ccbb269/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/014852551e811ecd4ccbb269/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
+
 

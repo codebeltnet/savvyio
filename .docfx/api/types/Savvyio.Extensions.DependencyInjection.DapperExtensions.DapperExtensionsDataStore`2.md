@@ -8,14 +8,16 @@ The DI-registered `DapperExtensionsDataStore<T, TContext>` resolves as `IPersist
 ```csharp
 // Program.cs
 using System;
-using Microsoft.Data.Sqlite;
+using System.Data.Common;
+using System.Reflection;
+using Microsoft.Data.Sqlite.Compatibility;
 using Microsoft.Extensions.DependencyInjection;
 using Savvyio.Extensions.DapperExtensions;
 using Savvyio.Extensions.DependencyInjection.Dapper;
 using Savvyio.Extensions.DependencyInjection.DapperExtensions;
 
 var services = new ServiceCollection();
-services.AddDapperDataSource<OrdersMarker>(options => options.ConnectionFactory = () => new SqliteConnection("Data Source=:memory:"));
+services.AddDapperDataSource<OrdersMarker>(options => options.ConnectionFactory = () => SqliteProvider.CreateConnection("Data Source=:memory:"));
 services.AddDapperExtensionsDataStore<OrderProjection, OrdersMarker>();
 
 using var provider = services.BuildServiceProvider();
@@ -33,4 +35,25 @@ public sealed class OrderProjection
 
     public string Status { get; set; } = string.Empty;
 }
+
+public static class SqliteProvider
+{
+    public static DbConnection CreateConnection(string connectionString)
+    {
+        var assembly = Assembly.Load("Microsoft.Data.Sqlite");
+        var connectionType = assembly.GetType("Microsoft.Data.Sqlite.SqliteConnection");
+        return (DbConnection)Activator.CreateInstance(connectionType, connectionString);
+    }
+}
+
+namespace Microsoft.Data.Sqlite.Compatibility.Marker
+{
+    internal static class PackageReference
+    {
+    }
+}
 ```
+
+<!-- docfx-run-actions:start -->
+<div class="docfx-run-actions" data-example-id="548e6ddc623c67596a48a918"><a href="~/run-actions/548e6ddc623c67596a48a918/native.ps1" data-transport="native">View Native Script</a> · <a href="~/run-actions/548e6ddc623c67596a48a918/docker.ps1" data-transport="docker">View Docker Script</a></div>
+<!-- docfx-run-actions:end -->
