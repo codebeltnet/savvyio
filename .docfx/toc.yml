@@ -5,3 +5,5 @@
   href: api/dotnet/Savvyio.html
 - name: Ext. Savvy I/O API
   href: api/extensions/dotnet/Savvyio.Extensions.html
+- name: NuGet
+  href: packages
