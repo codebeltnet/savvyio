@@ -6,21 +6,20 @@ example:
 `NatsEventBusOptions` (or its DI generic variant) carries the NATS server URL and subject settings used when `AddNatsEventBus` registers the NATS event bus in DI.
 
 ```csharp
+// Program.cs
 using System;
-using Savvyio.Extensions.NATS.EventDriven;
+using Savvyio.Extensions.DependencyInjection.NATS.EventDriven;
 
-namespace ExampleApp;
-
-public class NatsEventBusOptionsExample
+var options = new NatsEventBusOptions<AccountMarker>
 {
-    public static NatsEventBusOptions CreateOptions()
-    {
-        return new NatsEventBusOptions
-        {
-            NatsUrl = new Uri("nats://localhost:4222"),
-            Subject = "events.account"
-        };
-    }
-}
+    NatsUrl = new Uri("nats://localhost:4222"),
+    Subject = "account-events"
+};
+options.ValidateOptions();
+
+Console.WriteLine($"Subject={options.Subject}");
+Console.WriteLine($"NatsUrl={options.NatsUrl}");
+
+public sealed class AccountMarker { }
 ```
 

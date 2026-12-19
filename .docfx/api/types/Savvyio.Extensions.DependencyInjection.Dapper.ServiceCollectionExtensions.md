@@ -3,44 +3,30 @@ uid: Savvyio.Extensions.DependencyInjection.Dapper.ServiceCollectionExtensions
 example:
 - *content
 ---
-Wiring Dapper persistence into Savvy I/O requires two sequential registrations: `AddDapperDataSource` to register the connection factory and `IDapperDataSource`, and `AddDapperDataStore` to bind each data store implementation to its service interface. The connection factory lambda must return an IDbConnection instance; the data source must be registered before the data stores. The example builds a provider with both registrations and confirms the data store resolves to the expected concrete type.
+Wiring Dapper persistence into Savvy I/O requires two sequential registrations: `AddDapperDataSource` to register the connection factory and `IDapperDataSource`, and `AddDapperDataStore` to bind each data store implementation to its service interface. The connection factory lambda must return an IDbConnection instance; the data source must be registered before the data stores. The example registers a SQLite-backed data source and a Dapper data store, then resolves both to show the open data source and a projection returned by the store.
 
 ```csharp
+// Program.cs
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Data;
-using System.IO;
 using System.Threading.Tasks;
+using Cuemon.Threading;
+using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
-using Savvyio;
 using Savvyio.Data;
-using Savvyio.Extensions.Dapper;
-using Savvyio.Extensions.DependencyInjection;
 using Savvyio.Extensions.DependencyInjection.Dapper;
 
-namespace ExampleApp;
+var services = new ServiceCollection();
+services.AddDapperDataSource(options => options.ConnectionFactory = () => new SqliteConnection("Data Source=:memory:"));
+services.AddDapperDataStore<OrderProjectionStore, OrderProjection>();
 
-public sealed class DapperRegistrationExample
-{
-    public ServiceProvider BuildProvider()
-    {
-        var services = new ServiceCollection();
-        services.AddMarshaller<FakeMarshaller>(p => new FakeMarshaller());
-        services.AddDapperDataSource(options => options.ConnectionFactory = () => new FakeDbConnection());
-        services.AddDapperDataStore<OrderProjectionStore, OrderProjection>();
+using var provider = services.BuildServiceProvider();
+var source = provider.GetRequiredService<Savvyio.Extensions.Dapper.IDapperDataSource>();
+var store = provider.GetRequiredService<IPersistentDataStore<OrderProjection, Savvyio.Extensions.Dapper.DapperQueryOptions>>();
+var projection = await store.GetByIdAsync(42);
 
-        return services.BuildServiceProvider();
-    }
-
-    public bool HasExpectedRegistration(ServiceProvider provider)
-    {
-        var source = provider.GetRequiredService<IDapperDataSource>();
-        var store = provider.GetRequiredService<IPersistentDataStore<OrderProjection, DapperQueryOptions>>();
-
-        return source is DapperDataSource && store is OrderProjectionStore;
-    }
-}
+Console.WriteLine($"DataSourceState={source.State}");
+Console.WriteLine($"Projection={projection.Id}:{projection.Status}");
 
 public sealed class OrderProjection
 {
@@ -49,198 +35,26 @@ public sealed class OrderProjection
     public string Status { get; set; } = string.Empty;
 }
 
-public sealed class OrderProjectionStore : DapperDataStore<OrderProjection, DapperQueryOptions>
+public sealed class OrderProjectionStore : Savvyio.Extensions.Dapper.DapperDataStore<OrderProjection, Savvyio.Extensions.Dapper.DapperQueryOptions>
 {
-    public OrderProjectionStore(IDapperDataSource source) : base(source)
+    public OrderProjectionStore(Savvyio.Extensions.Dapper.IDapperDataSource source) : base(source)
     {
     }
 
-    public override Task CreateAsync(OrderProjection dto, Action<Cuemon.Threading.AsyncOptions>? setup = null)
-    {
-        return Task.CompletedTask;
-    }
+    public override Task CreateAsync(OrderProjection dto, Action<AsyncOptions> setup = null) => Task.CompletedTask;
 
-    public override Task UpdateAsync(OrderProjection dto, Action<Cuemon.Threading.AsyncOptions>? setup = null)
-    {
-        return Task.CompletedTask;
-    }
+    public override Task UpdateAsync(OrderProjection dto, Action<AsyncOptions> setup = null) => Task.CompletedTask;
 
-    public override Task<OrderProjection> GetByIdAsync(object id, Action<Cuemon.Threading.AsyncOptions>? setup = null)
+    public override Task<OrderProjection> GetByIdAsync(object id, Action<AsyncOptions> setup = null)
     {
         return Task.FromResult(new OrderProjection { Id = Convert.ToInt64(id), Status = "Pending" });
     }
 
-    public override Task<IEnumerable<OrderProjection>> FindAllAsync(Action<DapperQueryOptions>? setup = null)
+    public override Task<IEnumerable<OrderProjection>> FindAllAsync(Action<Savvyio.Extensions.Dapper.DapperQueryOptions> setup = null)
     {
         return Task.FromResult<IEnumerable<OrderProjection>>(Array.Empty<OrderProjection>());
     }
 
-    public override Task DeleteAsync(OrderProjection dto, Action<Cuemon.Threading.AsyncOptions>? setup = null)
-    {
-        return Task.CompletedTask;
-    }
-}
-
-public sealed class FakeDbConnection : IDbConnection
-{
-    private ConnectionState _state;
-
-    public string ConnectionString { get; set; } = "Data Source=fake;";
-
-    public int ConnectionTimeout => 30;
-
-    public string Database => "Fake";
-
-    public ConnectionState State => _state;
-
-    public IDbTransaction BeginTransaction()
-    {
-        return new FakeDbTransaction(this, IsolationLevel.ReadCommitted);
-    }
-
-    public IDbTransaction BeginTransaction(IsolationLevel il)
-    {
-        return new FakeDbTransaction(this, il);
-    }
-
-    public void ChangeDatabase(string databaseName)
-    {
-    }
-
-    public void Close()
-    {
-        _state = ConnectionState.Closed;
-    }
-
-    public IDbCommand CreateCommand()
-    {
-        return new FakeDbCommand(this);
-    }
-
-    public void Open()
-    {
-        _state = ConnectionState.Open;
-    }
-
-    public void Dispose()
-    {
-        Close();
-    }
-}
-
-public sealed class FakeDbTransaction : IDbTransaction
-{
-    public FakeDbTransaction(IDbConnection connection, IsolationLevel isolationLevel)
-    {
-        Connection = connection;
-        IsolationLevel = isolationLevel;
-    }
-
-    public IDbConnection Connection { get; }
-
-    public IsolationLevel IsolationLevel { get; }
-
-    public void Commit()
-    {
-    }
-
-    public void Rollback()
-    {
-    }
-
-    public void Dispose()
-    {
-    }
-}
-
-public sealed class FakeDbCommand : IDbCommand
-{
-    public FakeDbCommand(IDbConnection connection)
-    {
-        Connection = connection;
-        Parameters = new FakeParameterCollection();
-    }
-
-    public string CommandText { get; set; } = string.Empty;
-
-    public int CommandTimeout { get; set; }
-
-    public CommandType CommandType { get; set; }
-
-    public IDbConnection Connection { get; set; }
-
-    public IDataParameterCollection Parameters { get; }
-
-    public IDbTransaction? Transaction { get; set; }
-
-    public UpdateRowSource UpdatedRowSource { get; set; }
-
-    public void Cancel()
-    {
-    }
-
-    public IDbDataParameter CreateParameter()
-    {
-        throw new NotSupportedException();
-    }
-
-    public void Dispose()
-    {
-    }
-
-    public int ExecuteNonQuery()
-    {
-        throw new NotSupportedException();
-    }
-
-    public IDataReader ExecuteReader()
-    {
-        throw new NotSupportedException();
-    }
-
-    public IDataReader ExecuteReader(CommandBehavior behavior)
-    {
-        throw new NotSupportedException();
-    }
-
-    public object ExecuteScalar()
-    {
-        throw new NotSupportedException();
-    }
-
-    public void Prepare()
-    {
-    }
-}
-
-public sealed class FakeParameterCollection : List<object>, IDataParameterCollection
-{
-    public object this[string parameterName]
-    {
-        get => throw new NotSupportedException();
-        set => throw new NotSupportedException();
-    }
-
-    public bool Contains(string parameterName)
-    {
-        return false;
-    }
-
-    public int IndexOf(string parameterName)
-    {
-        return -1;
-    }
-
-    public void RemoveAt(string parameterName)
-    {
-    }
-}
-
-public sealed class FakeMarshaller : IMarshaller
-{
-    public Stream Serialize<TValue>(TValue value) => Stream.Null;
-    public Stream Serialize(object value, Type inputType) => Stream.Null;
-    public TValue Deserialize<TValue>(Stream data) => default!;
-    public object Deserialize(Stream data, Type returnType) => null!;
+    public override Task DeleteAsync(OrderProjection dto, Action<AsyncOptions> setup = null) => Task.CompletedTask;
 }
 ```

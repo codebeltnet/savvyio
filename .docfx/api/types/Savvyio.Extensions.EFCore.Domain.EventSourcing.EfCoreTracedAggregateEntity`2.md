@@ -3,31 +3,25 @@ uid: Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateEntity`
 example:
 - *content
 ---
-`EfCoreTracedAggregateEntity<TEntity, TKey>` is the EF Core entity class that stores one traced domain event row in the event-store table. Each row carries the aggregate ID, version, event type, and serialized event payload. The example creates a traced entity directly from an aggregate and a domain event, then reads back the stored aggregate ID and version.
+`EfCoreTracedAggregateEntity<TEntity, TKey>` is the EF Core entity class that stores one traced domain event row in the event-store table. The example creates a traced entity from an aggregate and its domain event using `JsonMarshaller`, then prints the stored aggregate ID, version, and whether a payload was serialized.
 
 ```csharp
+// Program.cs
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Text.Json;
-using Savvyio;
 using Savvyio.Domain.EventSourcing;
 using Savvyio.Extensions.EFCore.Domain.EventSourcing;
+using Savvyio.Extensions.Text.Json;
 using Savvyio.Handlers;
 
-namespace ExampleApp;
+var id = Guid.Parse("11111111-1111-1111-1111-111111111111");
+var aggregate = new OrderTimeline(id, "PO-6001");
+var entity = new EfCoreTracedAggregateEntity<OrderTimeline, Guid>(aggregate, aggregate.Events.Single(), new JsonMarshaller());
 
-public sealed class EventRecordExample
-{
-    public EfCoreTracedAggregateEntity<OrderTimeline, Guid> CreateRecord()
-    {
-        var aggregate = new OrderTimeline(Guid.NewGuid(), "PO-6001");
-        var domainEvent = aggregate.Events.Single();
-
-        return new EfCoreTracedAggregateEntity<OrderTimeline, Guid>(aggregate, domainEvent, new SimpleMarshaller());
-    }
-}
+Console.WriteLine($"Id={entity.Id}");
+Console.WriteLine($"Version={entity.Version}");
+Console.WriteLine($"HasPayload={entity.Payload.Length > 0}");
 
 public sealed class OrderTimeline : TracedAggregateRoot<Guid>
 {
@@ -53,27 +47,4 @@ public sealed class OrderTimeline : TracedAggregateRoot<Guid>
 }
 
 public sealed record OrderPlaced(Guid OrderId, string OrderNumber) : TracedDomainEvent;
-
-public sealed class SimpleMarshaller : IMarshaller
-{
-    public Stream Serialize<TValue>(TValue value)
-    {
-        return new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(value));
-    }
-
-    public Stream Serialize(object value, Type inputType)
-    {
-        return new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(value, inputType));
-    }
-
-    public TValue Deserialize<TValue>(Stream data)
-    {
-        return JsonSerializer.Deserialize<TValue>(data)!;
-    }
-
-    public object Deserialize(Stream data, Type returnType)
-    {
-        return JsonSerializer.Deserialize(data, returnType)!;
-    }
-}
 ```

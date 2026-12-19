@@ -3,29 +3,29 @@ uid: Savvyio.Extensions.EFCore.Domain.EventSourcing.ModelBuilderExtensions
 example:
 - *content
 ---
-This example shows how `AddEventSourcing` can be applied in `OnModelCreating` to register the event table for a traced aggregate.
+`ModelBuilderExtensions.AddEventSourcing<TEntity, TKey>` registers the EF Core entity that stores traced domain events and configures its table name and key. The example calls `AddEventSourcing` in `OnModelCreating` for an `EfCoreDbContext`, builds the model with an in-memory provider, and prints the configured table name and primary key properties.
 
 ```csharp
+// Program.cs
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.InMemory;
 using Savvyio.Domain.EventSourcing;
 using Savvyio.Extensions.EFCore;
 using Savvyio.Extensions.EFCore.Domain.EventSourcing;
 using Savvyio.Handlers;
 
-namespace ExampleApp;
-
-public sealed class EventStoreContextFactory
+var options = new EfCoreDataSourceOptions
 {
-    public EventStoreContext Create()
-    {
-        return new EventStoreContext(new EfCoreDataSourceOptions
-        {
-            ContextConfigurator = builder => builder.EnableDetailedErrors()
-        });
-    }
-}
+    ContextConfigurator = builder => builder.UseInMemoryDatabase("orders-event-sourcing-schema")
+};
+using var context = new EventStoreContext(options);
+var entityType = context.Model.FindEntityType(typeof(EfCoreTracedAggregateEntity<OrderTimeline, Guid>));
+
+Console.WriteLine($"TableName={entityType?.GetTableName()}");
+Console.WriteLine($"PrimaryKey={string.Join(",", entityType?.FindPrimaryKey()?.Properties.Select(property => property.Name) ?? Array.Empty<string>())}");
 
 public sealed class EventStoreContext : EfCoreDbContext
 {
@@ -36,7 +36,7 @@ public sealed class EventStoreContext : EfCoreDbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-        modelBuilder.AddEventSourcing<OrderTimeline, Guid>(options => options.TableName = "OrderTimelineEvents");
+        modelBuilder.AddEventSourcing<OrderTimeline, Guid>(eventOptions => eventOptions.TableName = "OrderTimelineEvents");
     }
 }
 

@@ -3,70 +3,62 @@ uid: Savvyio.Extensions.EFCore.EfCoreDataSource
 example:
 - *content
 ---
-This example shows how a custom `EfCoreDataSource` can wrap a dedicated `DbContext` for a catalog workflow.
+`EfCoreDataSource` wraps a `DbContext` and exposes `Set<TEntity>` together with `SaveChangesAsync` for repository operations. The example subclasses `EfCoreDataSource` with a dedicated context, adds a product, saves it through the data source, and prints the context type and stored product.
 
 ```csharp
+// Program.cs
 using System;
+using System.Linq;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.InMemory;
 using Savvyio;
 using Savvyio.Extensions.EFCore;
 
-namespace ExampleApp;
-
-public sealed class CatalogWorkflow
+var options = new EfCoreDataSourceOptions
 {
-    public CatalogDataSource CreateDataSource()
-    {
-        var options = new EfCoreDataSourceOptions
-        {
-            ContextConfigurator = builder => builder.EnableDetailedErrors(),
-            ModelConstructor = modelBuilder => modelBuilder.Entity<Product>().HasKey(product => product.Id)
-        };
+    ContextConfigurator = builder => builder.UseInMemoryDatabase("catalog"),
+    ModelConstructor = modelBuilder => modelBuilder.Entity<Product>().HasKey(product => product.Id)
+};
+var id = Guid.Parse("11111111-1111-1111-1111-111111111111");
+using var dataSource = new CatalogDataSource(new CatalogDbContext(options));
+dataSource.Products.Add(new Product(id, "Starter kit"));
+await dataSource.SaveChangesAsync();
 
-        return new CatalogDataSource(new CatalogDbContext(options));
-    }
-}
+Console.WriteLine($"Context={dataSource.DbContext.GetType().Name}");
+Console.WriteLine($"Products={dataSource.Products.Count()}");
+Console.WriteLine($"Stored={dataSource.Products.Single().Name}");
 
 public sealed class CatalogDataSource : EfCoreDataSource
 {
-    public CatalogDataSource(CatalogDbContext dbContext) : base(dbContext)
+    public CatalogDataSource(DbContext dbContext) : base(dbContext)
     {
     }
 
     public DbSet<Product> Products => Set<Product>();
 }
 
-public sealed class CatalogDbContext : DbContext
+public sealed class CatalogDbContext : EfCoreDbContext
 {
-    private readonly EfCoreDataSourceOptions _options;
-
-    public CatalogDbContext(EfCoreDataSourceOptions options)
+    public CatalogDbContext(EfCoreDataSourceOptions options) : base(options)
     {
-        _options = options;
     }
 
     public DbSet<Product> Products => Set<Product>();
-
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-    {
-        _options.ContextConfigurator?.Invoke(optionsBuilder);
-    }
-
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        _options.ModelConstructor?.Invoke(modelBuilder);
-    }
 }
 
 public sealed class Product : IIdentity<Guid>
 {
+    private Product()
+    {
+    }
+
     public Product(Guid id, string name)
     {
         Id = id;
         Name = name;
     }
 
-    public Guid Id { get; }
+    public Guid Id { get; private set; }
 
     public string Name { get; private set; } = string.Empty;
 }

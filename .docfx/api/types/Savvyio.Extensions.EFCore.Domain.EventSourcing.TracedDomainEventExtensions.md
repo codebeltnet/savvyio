@@ -3,51 +3,21 @@ uid: Savvyio.Extensions.EFCore.Domain.EventSourcing.TracedDomainEventExtensions
 example:
 - *content
 ---
-`TracedDomainEventExtensions.ToByteArray` serializes an `ITracedDomainEvent` to a raw byte array using the registered marshaller, which is the format stored in the EF Core event-store table. This is called internally by the traced aggregate repository, but it can also be called directly when you need to inspect or archive event payloads. The example serializes a domain event and verifies the resulting byte array is non-empty.
+`TracedDomainEventExtensions.ToByteArray` serializes an `ITracedDomainEvent` to a raw byte array using the supplied marshaller, matching the format stored in the EF Core event-store table. The example serializes an order event with `JsonMarshaller` and shows that the payload contains the order number.
 
 ```csharp
+// Program.cs
 using System;
-using System.IO;
-using System.Text.Json;
-using Savvyio;
+using System.Text;
 using Savvyio.Domain.EventSourcing;
 using Savvyio.Extensions.EFCore.Domain.EventSourcing;
+using Savvyio.Extensions.Text.Json;
 
-namespace ExampleApp;
+var domainEvent = new OrderPlaced("PO-9001");
+var payload = domainEvent.ToByteArray(new JsonMarshaller());
 
-public sealed class EventPayloadExample
-{
-    public int CreatePayloadSize()
-    {
-        var domainEvent = new OrderPlaced("PO-9001");
-        var payload = domainEvent.ToByteArray(new SimpleMarshaller());
-
-        return payload.Length;
-    }
-}
+Console.WriteLine($"HasPayload={payload.Length > 0}");
+Console.WriteLine($"ContainsOrderNumber={Encoding.UTF8.GetString(payload).Contains("PO-9001")}");
 
 public sealed record OrderPlaced(string OrderNumber) : TracedDomainEvent;
-
-public sealed class SimpleMarshaller : IMarshaller
-{
-    public Stream Serialize<TValue>(TValue value)
-    {
-        return new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(value));
-    }
-
-    public Stream Serialize(object value, Type inputType)
-    {
-        return new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(value, inputType));
-    }
-
-    public TValue Deserialize<TValue>(Stream data)
-    {
-        return JsonSerializer.Deserialize<TValue>(data)!;
-    }
-
-    public object Deserialize(Stream data, Type returnType)
-    {
-        return JsonSerializer.Deserialize(data, returnType)!;
-    }
-}
 ```

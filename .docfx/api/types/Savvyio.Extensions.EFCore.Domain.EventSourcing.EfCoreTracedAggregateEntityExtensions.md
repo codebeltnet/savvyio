@@ -3,32 +3,26 @@ uid: Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateEntityE
 example:
 - *content
 ---
-`EfCoreTracedAggregateEntityExtensions.ToTracedDomainEvent<TEntity, TKey>` rehydrates an `EfCoreTracedAggregateEntity<TEntity, TKey>` row back into the corresponding `ITracedDomainEvent` by deserializing the payload with the registered marshaller. This is called internally by `EfCoreTracedAggregateRepository` when loading aggregate history. The example creates a traced entity, calls `ToTracedDomainEvent`, and verifies the deserialized event matches the original.
+`EfCoreTracedAggregateEntityExtensions.ToTracedDomainEvent<TEntity, TKey>` rehydrates an `EfCoreTracedAggregateEntity<TEntity, TKey>` row back into the corresponding `ITracedDomainEvent` by deserializing the payload with the supplied marshaller. The example creates a traced entity from an aggregate event, converts it back with `JsonMarshaller`, and prints the restored order ID and order number.
 
 ```csharp
+// Program.cs
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Text.Json;
-using Savvyio;
 using Savvyio.Domain.EventSourcing;
 using Savvyio.Extensions.EFCore.Domain.EventSourcing;
+using Savvyio.Extensions.Text.Json;
 using Savvyio.Handlers;
 
-namespace ExampleApp;
+var id = Guid.Parse("11111111-1111-1111-1111-111111111111");
+var aggregate = new OrderTimeline(id, "PO-7001");
+var marshaller = new JsonMarshaller();
+var entity = new EfCoreTracedAggregateEntity<OrderTimeline, Guid>(aggregate, aggregate.Events.Single(), marshaller);
+var rehydrated = (OrderPlaced)entity.ToTracedDomainEvent(typeof(OrderPlaced), marshaller);
 
-public sealed class EventHydrationExample
-{
-    public OrderPlaced Rehydrate()
-    {
-        var aggregate = new OrderTimeline(Guid.NewGuid(), "PO-7001");
-        var marshaller = new SimpleMarshaller();
-        var entity = new EfCoreTracedAggregateEntity<OrderTimeline, Guid>(aggregate, aggregate.Events.Single(), marshaller);
-
-        return (OrderPlaced)entity.ToTracedDomainEvent(typeof(OrderPlaced), marshaller);
-    }
-}
+Console.WriteLine($"OrderId={rehydrated.OrderId}");
+Console.WriteLine($"OrderNumber={rehydrated.OrderNumber}");
 
 public sealed class OrderTimeline : TracedAggregateRoot<Guid>
 {
@@ -54,27 +48,4 @@ public sealed class OrderTimeline : TracedAggregateRoot<Guid>
 }
 
 public sealed record OrderPlaced(Guid OrderId, string OrderNumber) : TracedDomainEvent;
-
-public sealed class SimpleMarshaller : IMarshaller
-{
-    public Stream Serialize<TValue>(TValue value)
-    {
-        return new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(value));
-    }
-
-    public Stream Serialize(object value, Type inputType)
-    {
-        return new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(value, inputType));
-    }
-
-    public TValue Deserialize<TValue>(Stream data)
-    {
-        return JsonSerializer.Deserialize<TValue>(data)!;
-    }
-
-    public object Deserialize(Stream data, Type returnType)
-    {
-        return JsonSerializer.Deserialize(data, returnType)!;
-    }
-}
 ```

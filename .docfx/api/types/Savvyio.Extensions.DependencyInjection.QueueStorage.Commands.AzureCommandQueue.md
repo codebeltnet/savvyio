@@ -3,27 +3,34 @@ uid: Savvyio.Extensions.DependencyInjection.QueueStorage.Commands.AzureCommandQu
 example:
 - *content
 ---
-`AzureCommandQueue<TMarker>` is the DI-registered Azure Queue Storage command queue with a lifetime marker. It implements both `ISender<ICommand>` and `IReceiver<ICommand>`. Inject it directly or through one of those interfaces to send and receive commands via Azure Storage queues.
+`AzureCommandQueue<TMarker>` is the DI-registered Azure Queue Storage command queue with a lifetime marker. Register it with `AddAzureCommandQueue<TMarker>` and resolve `AzureCommandQueue<TMarker>` from the provider; the example also applies the deferred options configuration and prints the configured queue name and connection string.
 
 ```csharp
-using Savvyio.Commands;
-using Savvyio.Extensions.QueueStorage.Commands;
-using Savvyio.Messaging;
+// Program.cs
+using System;
+using Microsoft.Extensions.DependencyInjection;
+using Savvyio.Extensions.DependencyInjection;
+using Savvyio.Extensions.DependencyInjection.QueueStorage;
+using Savvyio.Extensions.DependencyInjection.QueueStorage.Commands;
+using Savvyio.Extensions.Text.Json;
 
-namespace ExampleApp;
-
-public sealed class AzureCommandService
+var services = new ServiceCollection();
+services.AddMarshaller<JsonMarshaller>();
+services.AddAzureCommandQueue<AccountMarker>(options =>
 {
-    private readonly ISender<ICommand> _sender;
-    private readonly IReceiver<ICommand> _receiver;
+    options.ConnectionString = "UseDevelopmentStorage=true";
+    options.QueueName = "account-commands";
+});
 
-    public AzureCommandService(AzureCommandQueue queue)
-    {
-        _sender = queue;
-        _receiver = queue;
-    }
+await using var provider = services.BuildServiceProvider();
+var queue = provider.GetRequiredService<AzureCommandQueue<AccountMarker>>();
+var configure = provider.GetRequiredService<Action<AzureQueueOptions<AccountMarker>>>();
+var options = new AzureQueueOptions<AccountMarker>();
+configure(options);
 
-    public ISender<ICommand> Sender => _sender;
-    public IReceiver<ICommand> Receiver => _receiver;
-}
+Console.WriteLine($"QueueResolved={queue is not null}");
+Console.WriteLine($"QueueName={options.QueueName}");
+Console.WriteLine($"ConnectionString={options.ConnectionString}");
+
+public sealed class AccountMarker { }
 ```

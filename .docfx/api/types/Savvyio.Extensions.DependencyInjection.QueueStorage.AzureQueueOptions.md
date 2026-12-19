@@ -3,22 +3,23 @@ uid: Savvyio.Extensions.DependencyInjection.QueueStorage.AzureQueueOptions`1
 example:
 - *content
 ---
-`AzureQueueOptions` configured via `AddAzureCommandQueue` or `AddAzureEventBus` controls the Azure Storage connection and queue name used by the registered service.
+`AzureQueueOptions<TMarker>` configured via `AddAzureCommandQueue` or `AddAzureEventBus` controls the Azure Storage connection and queue name used by the registered service. The example sets a development storage connection string and queue name, validates the options, and prints the configured values and the Azure Queue Storage message limit.
 
 ```csharp
-using Savvyio.Extensions.QueueStorage;
+// Program.cs
+using System;
+using Savvyio.Extensions.DependencyInjection.QueueStorage;
 
-namespace ExampleApp;
-
-public class DependencyInjectionQueueOptionsExample
+var options = new AzureQueueOptions<AccountMarker>
 {
-    public static AzureQueueOptions CreateOptions()
-    {
-        return new AzureQueueOptions
-        {
-            ConnectionString = "UseDevelopmentStorage=true",
-            QueueName = "account-commands"
-        };
-    }
-}
+    ConnectionString = "UseDevelopmentStorage=true",
+    QueueName = "account-commands"
+};
+options.ValidateOptions();
+
+Console.WriteLine($"QueueName={options.QueueName}");
+Console.WriteLine($"ConnectionString={options.ConnectionString}");
+Console.WriteLine($"MaxNumberOfMessages={Savvyio.Extensions.QueueStorage.AzureQueueOptions.MaxNumberOfMessages}");
+
+public sealed class AccountMarker { }
 ```

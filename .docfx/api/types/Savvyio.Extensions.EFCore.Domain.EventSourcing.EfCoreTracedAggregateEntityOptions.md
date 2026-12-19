@@ -3,35 +3,48 @@ uid: Savvyio.Extensions.EFCore.Domain.EventSourcing.EfCoreTracedAggregateEntityO
 example:
 - *content
 ---
-``EfCoreTracedAggregateEntityOptions`` customizes the event-store table name and column names used by ``ModelBuilderExtensions.AddEventSourcing``. Configure it inside the setup lambda to override the defaults before EF Core creates the migration schema. The example applies custom column names and prints them to verify the configured values.
+`EfCoreTracedAggregateEntityOptions` customizes the event-store table name and column names used by `ModelBuilderExtensions.AddEventSourcing`. The example builds an EF Core in-memory model with custom table and column names and prints the configured values when the model is created.
 
 ```csharp
+// Program.cs
 using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.InMemory;
 using Savvyio.Domain.EventSourcing;
 using Savvyio.Extensions.EFCore.Domain.EventSourcing;
 using Savvyio.Handlers;
 
-namespace ExampleApp;
+var options = new DbContextOptionsBuilder<EventStoreContext>()
+    .UseInMemoryDatabase("orders-event-store-schema")
+    .Options;
+using var context = new EventStoreContext(options);
+_ = context.Model;
 
-public sealed class EventSchemaConfiguration
+public sealed class EventStoreContext : DbContext
 {
-    public ModelBuilder Configure(ModelBuilder modelBuilder)
+    public EventStoreContext(DbContextOptions<EventStoreContext> options) : base(options)
     {
-        return modelBuilder.AddEventSourcing<OrderTimeline, Guid>(ConfigureOptions);
     }
 
-    private static void ConfigureOptions(EfCoreTracedAggregateEntityOptions options)
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        options.TableName = "OrderTimelineEvents";
-        options.CompositePrimaryKeyIdColumnName = "order_id";
-        options.CompositePrimaryKeyVersionColumnName = "aggregate_version";
-        options.TimestampColumnName = "recorded_at";
-        options.TypeColumnName = "event_type";
-        options.PayloadColumnName = "event_payload";
+        modelBuilder.AddEventSourcing<OrderTimeline, Guid>(options =>
+        {
+            options.TableName = "OrderTimelineEvents";
+            options.CompositePrimaryKeyIdColumnName = "order_id";
+            options.CompositePrimaryKeyVersionColumnName = "aggregate_version";
+            options.TimestampColumnName = "recorded_at";
+            options.TypeColumnName = "event_type";
+            options.PayloadColumnName = "event_payload";
 
-        Console.WriteLine($"Event table: {options.TableName}, ID column: {options.CompositePrimaryKeyIdColumnName}");
+            Console.WriteLine($"TableName={options.TableName}");
+            Console.WriteLine($"IdColumn={options.CompositePrimaryKeyIdColumnName}");
+            Console.WriteLine($"VersionColumn={options.CompositePrimaryKeyVersionColumnName}");
+            Console.WriteLine($"TimestampColumn={options.TimestampColumnName}");
+            Console.WriteLine($"TypeColumn={options.TypeColumnName}");
+            Console.WriteLine($"PayloadColumn={options.PayloadColumnName}");
+        });
     }
 }
 

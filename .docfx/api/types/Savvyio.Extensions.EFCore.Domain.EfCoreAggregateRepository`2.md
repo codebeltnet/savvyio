@@ -3,29 +3,34 @@ uid: Savvyio.Extensions.EFCore.Domain.EfCoreAggregateRepository`2
 example:
 - *content
 ---
-`EfCoreAggregateRepository<TAggregateRoot, TKey, TContext>` provides EF Core persistence for aggregate roots with strict boundary enforcement. Subclass it by providing the aggregate root type and key type, then inject the aggregate data source. The example creates a concrete repository, calls `AddAsync`, and resolves the aggregate to verify the persistence workflow.
+`EfCoreAggregateRepository<TAggregateRoot, TKey>` provides EF Core persistence for aggregate roots. Subclass it to expose a query such as `FindPriorityOrdersAsync`, add aggregates, save through the data source, and read the filtered result. The example uses an EF Core in-memory database and prints the priority order number.
 
 ```csharp
+// Program.cs
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.InMemory;
 using Savvyio.Domain;
 using Savvyio.Extensions.EFCore;
 using Savvyio.Extensions.EFCore.Domain;
 
-namespace ExampleApp;
-
-public sealed class OrderingQueries
+var options = new EfCoreDataSourceOptions
 {
-    public Task<IEnumerable<OrderAggregate>> LoadPriorityOrdersAsync()
-    {
-        var source = new OrderingDataSource(new EfCoreDataSourceOptions());
-        var repository = new OrderingRepository(source);
+    ContextConfigurator = builder => builder.UseInMemoryDatabase("orders-priority"),
+    ModelConstructor = modelBuilder => modelBuilder.Entity<OrderAggregate>().HasKey(order => order.Id)
+};
+using var source = new OrderingDataSource(options);
+var repository = new OrderingRepository(source);
+repository.Add(OrderAggregate.Place(Guid.Parse("11111111-1111-1111-1111-111111111111"), "PO-4096", true));
+repository.Add(OrderAggregate.Place(Guid.Parse("22222222-2222-2222-2222-222222222222"), "PO-4097", false));
+await source.SaveChangesAsync();
 
-        repository.Add(OrderAggregate.Place(Guid.NewGuid(), "PO-4096", true));
-        return repository.FindPriorityOrdersAsync();
-    }
-}
+var priority = await repository.FindPriorityOrdersAsync();
+
+Console.WriteLine($"Priority={string.Join(",", priority.Select(order => order.OrderNumber))}");
 
 public sealed class OrderingDataSource : EfCoreDataSource
 {
